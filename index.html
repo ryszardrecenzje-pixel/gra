@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="10">
+<html lang="pl" data-wersja="11">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -106,6 +106,14 @@
   .znak { font-size: calc(var(--bok) * .7); line-height: 1.2; text-align: center; }
   .znak::before { z-index: -1; }
 
+  #towarzysz { --rozmiar: .7; --rzad: .06; z-index: 6; }
+
+  /* Miasto */
+  #miasto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; text-align: left; }
+  #miasto h2 { text-align: center; }
+  #miasto .przedmiot { grid-template-columns: 40px minmax(0, 1fr); }
+  #miasto .przedmiot-akcje { grid-column: 1 / -1; }
+
   /* Mapa */
   #mapa {
     position: relative; height: 400px; margin-bottom: 12px; overflow: hidden;
@@ -210,7 +218,7 @@
     #zakladki { gap: 4px; flex-wrap: wrap; }
 
     #zakladki button { flex: 1 1 auto; padding: 8px 4px; font-size: .9rem; }
-    #wybor, #drzewko, .dwie-kolumny, #przepisy { grid-template-columns: 1fr; }
+    #wybor, #drzewko, #miasto, .dwie-kolumny, #przepisy { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .na-polu canvas, .zamach { animation: none !important; }
@@ -245,6 +253,7 @@
     </div>
     <div id="pole" aria-hidden="true">
       <div id="bohater" class="na-polu"><progress></progress><canvas></canvas></div>
+      <div id="towarzysz" class="na-polu" hidden><canvas></canvas></div>
       <div id="wrogowie"></div>
     </div>
     <h2 id="scena-tytul"></h2>
@@ -260,6 +269,11 @@
       <progress id="energia" aria-label="Energia"></progress>
     </div>
     <div id="akcje"></div>
+    <div id="miasto" hidden>
+      <div><h2>Kupiec</h2><ul id="kupiec"></ul></div>
+      <div><h2>Kowal</h2><ul id="kowal"></ul></div>
+      <div><h2>Karczma</h2><ul id="karczma"></ul></div>
+    </div>
   </section>
 
   <section id="panel-postaci">
@@ -350,19 +364,21 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=10"></script>
-<script src="umiejetnosci.js?v=10"></script>
-<script src="zapis.js?v=10"></script>
-<script src="grafika.js?v=10"></script>
-<script src="animacje.js?v=10"></script>
-<script src="statystyki.js?v=10"></script>
-<script src="przedmioty.js?v=10"></script>
-<script src="ekwipunek.js?v=10"></script>
-<script src="lochy.js?v=10"></script>
-<script src="mapa.js?v=10"></script>
-<script src="wydarzenia.js?v=10"></script>
-<script src="walka.js?v=10"></script>
-<script src="pomoc.js?v=10"></script>
-<script src="gra.js?v=10"></script>
+<script src="dane.js?v=11"></script>
+<script src="umiejetnosci.js?v=11"></script>
+<script src="zapis.js?v=11"></script>
+<script src="grafika.js?v=11"></script>
+<script src="animacje.js?v=11"></script>
+<script src="statystyki.js?v=11"></script>
+<script src="przedmioty.js?v=11"></script>
+<script src="ekwipunek.js?v=11"></script>
+<script src="lochy.js?v=11"></script>
+<script src="mapa.js?v=11"></script>
+<script src="wydarzenia.js?v=11"></script>
+<script src="miasto.js?v=11"></script>
+<script src="arena.js?v=11"></script>
+<script src="walka.js?v=11"></script>
+<script src="pomoc.js?v=11"></script>
+<script src="gra.js?v=11"></script>
 </body>
 </html>

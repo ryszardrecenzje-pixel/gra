@@ -24,6 +24,8 @@ const PORADY = [
     tekst: "Masz punkt umiejętności. Otwórz zakładkę Umiejętności i wybierz drogę rozwoju. Zmienisz ją za darmo, kiedy zechcesz." },
   { id: "plecak", kiedy: () => postac.plecak.length > 0,
     tekst: "W plecaku jest nowy sprzęt. Działa dopiero po założeniu w zakładce Ekwipunek." },
+  { id: "miasto", kiedy: () => wyprawa.etap === "obóz" && postac.zloto >= 80,
+    tekst: "Masz już trochę złota. Zajrzyj do miasta: kowal ulepszy sprzęt, a w karczmie znajdziesz towarzysza." },
   { id: "mapa", kiedy: () => wyprawa.etap === "obóz",
     tekst: "Wybierz loch na mapie. Zielony poziom oznacza, że dasz sobie radę, czerwony, że będzie trudno." },
 ];

@@ -238,6 +238,7 @@ function rysujEkwipunek() {
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
       przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce() || p.blokada),
       przyciskSprzetu(p.blokada ? "🔒" : "🔓", (p.blokada ? "Odblokuj: " : "Zablokuj przed rozebraniem: ") + nazwa, "blokada-" + i, () => przelaczBlokade(i), false),
+      ...(wyprawa.etap === "miasto" ? [przyciskSprzetu(`Sprzedaj · ${cenaSprzedazy(p)} 🪙`, "Sprzedaj: " + nazwa, "sprzedaj-" + i, () => sprzedaj(i), zajete || p.blokada)] : []),
     ], "j-" + p.jakosc);
   }));
   element("rozbierz-zwykle").disabled = wWalce() || !postac.plecak.some(doRozebrania);

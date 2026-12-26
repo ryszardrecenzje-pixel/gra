@@ -18,6 +18,7 @@ function wybierzLoch(id) {
 
 function wrocNaMape() {
   wyprawa = { etap: "obóz", loch: wyprawa.loch };
+  postac.zycie = Math.min(postac.zycie, maksZycie()); // premia z posiłku właśnie minęła
   return pokazKomnate();
 }
 
@@ -46,8 +47,8 @@ function plotka() {
 function rysujMape() {
   const naMapie = wyprawa.etap === "obóz";
   element("mapa").hidden = !naMapie;
-  element("pole").hidden = naMapie;
-  element("pole").style.setProperty("--podloga", loch().podloga);
+  element("pole").hidden = naMapie || wyprawa.etap === "miasto";
+  element("pole").style.setProperty("--podloga", wyprawa.arena ? ARENA.podloga : loch().podloga);
   element("plotka").hidden = !naMapie;
   if (!naMapie) return;
   element("plotka").textContent = plotka();

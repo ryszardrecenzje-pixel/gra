@@ -240,6 +240,8 @@ async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
   for (const id of Object.keys(wyprawa.odnowienia)) wyprawa.odnowienia[id] = Math.max(0, wyprawa.odnowienia[id] - 1);
   odzyskajEnergie(przyrostEnergii());
 
+  await turaTowarzysza();
+  if (!zywi().length) return koniecWalki();
   await dzialanieTrucizny();
   if (!zywi().length) return koniecWalki();
 
@@ -345,8 +347,9 @@ function przyjmijCios(i, obrazenia, opis) {
 }
 
 async function porazka() {
-  zapisz("Padasz bez sił. Budzisz się przed lochem, bogatszy o doświadczenie.", "rana");
+  zapisz("Padasz bez sił. Budzisz się na zewnątrz z nowym doświadczeniem.", "rana");
   await padnij(element("bohater"), false);
+  if (wyprawa.arena) porazkaNaArenie();
   wyprawa.etap = "porażka";
 }
 
@@ -380,6 +383,8 @@ function nagrodaZaZabojstwo(wrog) {
 }
 
 function koniecWalki() {
+  doswiadczenieTowarzysza();
+  if (wyprawa.arena) return koniecFali();
   if (wyprawa.tajna) {
     postac.tajne[wyprawa.loch] = (postac.tajne[wyprawa.loch] || 0) + 1;
     dajLegende();

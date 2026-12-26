@@ -81,6 +81,12 @@ const RYSUNKI = {
     "kRk.kRRrrrrk....", "kk..krrrrryyk...", ".k.krrrrryyyk...", "k.krrrrrryyyk...",
     "kkkrrrrrryyyk...", "krrrrRrrryyk....", ".kkkkRRkrrkk....", "....krrkkrrk....",
   ],
+  wilk: [
+    "................", "................", "................", "................",
+    "...........k.k..", "..........kGkGk.", "kk........kGGGk.", "kGk......kGGeGkk",
+    "kGGk.kkkkkGGGGGk", ".kGGkGGGGGGGgwk.", ".kkGGGGGGGGGgkk.", "...kGGGGGGGgk...",
+    "...kGGgggGGGk...", "...kGkkkkkGGk...", "...kGk...kGkGk..", "...kkk...kkkkk..",
+  ],
   skrzynia: [
     "................", "................", "................", "................", "................",
     "..kkkkkkkkkkkk..", ".kbbbbbbbbbbbbk.", "kbbBBBBBBBBBBbbk", "kyyyyyyyyyyyyyyk",
