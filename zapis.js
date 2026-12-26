@@ -4,7 +4,7 @@ const kluczZapisu = (idKlasy) => "zapomniana-krypta-" + idKlasy;
 
 function zapiszStan(postac, wyprawa) {
   try {
-    localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: 3, postac, wyprawa }));
+    localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: 4, postac, wyprawa }));
     return true;
   } catch {
     return false; // np. przeglądarka blokuje zapisywanie danych
@@ -27,12 +27,28 @@ function przeniesZWersji2(stan) {
   stan.wersja = 3;
 }
 
+// W wersji 3 wróg był zawsze jeden i nie było potężnych ciosów.
+function przeniesZWersji3(stan) {
+  const { postac, wyprawa } = stan;
+  postac.tajne = {};
+  wyprawa.licznik = { mikstury: 0, bloki: 0, skrzynie: 0, zycieNaKoniec: 0 };
+  if (wyprawa.etap === "walka") {
+    const { nazwa, zycie, maksZycie, atak, doswiadczenie } = wyprawa.wrog;
+    const id = Object.keys(PRZECIWNICY).find((x) => PRZECIWNICY[x].nazwa === nazwa);
+    wyprawa.wrogowie = [{ id, nazwa, zycie, maksZycie, atak, doswiadczenie, dystans: wyprawa.dystans, tura: 0, zamach: false }];
+    wyprawa.cel = 0;
+  }
+  delete wyprawa.wrog;
+  stan.wersja = 4;
+}
+
 function odczytajStan(idKlasy) {
   try {
     const stan = JSON.parse(localStorage.getItem(kluczZapisu(idKlasy)));
     if (stan?.wersja === 1) przeniesZWersji1(stan);
     if (stan?.wersja === 2) przeniesZWersji2(stan);
-    return stan?.wersja === 3 && stan.postac?.klasa === idKlasy && stan.wyprawa?.etap ? stan : null;
+    if (stan?.wersja === 3) przeniesZWersji3(stan);
+    return stan?.wersja === 4 && stan.postac?.klasa === idKlasy && stan.wyprawa?.etap ? stan : null;
   } catch {
     return null;
   }

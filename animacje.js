@@ -19,10 +19,11 @@ async function idz(kto, dokad, skad = parseFloat(kto.style.left)) {
 // Doskok do celu, cios i powrót. Funkcja trafienie uruchamia się w chwili ciosu.
 async function atakWrecz(kto, cel, trafienie) {
   const kierunek = Math.sign(cel.offsetLeft - kto.offsetLeft);
-  const droga = `translateX(${cel.offsetLeft - kto.offsetLeft - kierunek * kto.offsetWidth * 0.6}px)`;
+  const wDol = cel.offsetTop + cel.offsetHeight - kto.offsetTop - kto.offsetHeight;
+  const droga = `translate(${cel.offsetLeft - kto.offsetLeft - kierunek * kto.offsetWidth * 0.6}px, ${wDol}px)`;
   await animuj(kto, [
     { transform: "none" },
-    { transform: `translateX(${-kierunek * 10}px)`, offset: 0.35 },
+    { transform: `translate(${-kierunek * 10}px, 0)`, offset: 0.35 },
     { transform: droga },
   ], 260, "ease-in");
   trafienie();
@@ -36,9 +37,11 @@ async function atakZDystansu(kto, cel, rodzaj, trafienie) {
     const pocisk = document.createElement("div");
     pocisk.className = "pocisk " + rodzaj;
     pocisk.style.left = kto.offsetLeft + kto.offsetWidth * 0.85 + "px";
-    kto.parentElement.append(pocisk);
+    pocisk.style.top = kto.offsetTop + kto.offsetHeight * 0.4 + "px";
+    element("pole").append(pocisk);
     const droga = cel.offsetLeft + cel.offsetWidth * 0.4 - pocisk.offsetLeft;
-    await animuj(pocisk, [{ transform: "none" }, { transform: `translateX(${droga}px)` }], 180 + droga * 0.7, "linear");
+    const wDol = cel.offsetTop + cel.offsetHeight * 0.4 - pocisk.offsetTop;
+    await animuj(pocisk, [{ transform: "none" }, { transform: `translate(${droga}px, ${wDol}px)` }], 180 + droga * 0.7, "linear");
     pocisk.remove();
   }
   trafienie();
