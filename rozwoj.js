@@ -95,7 +95,7 @@ const BIEGLOSCI = {
 
 const drogaRozwoju = (i) => SPECJALIZACJE[postac.klasa].drogi[i];
 const punktyWDrodze = (i) => UMIEJETNOSCI[postac.klasa][i].lista.reduce((suma, u) => suma + (postac.umiejetnosci[u.id] || 0), 0);
-const drogaPelna = (i) => UMIEJETNOSCI[postac.klasa][i].lista.every((u) => postac.umiejetnosci[u.id] === u.maks);
+const drogaPelna = (i, ile = Infinity) => UMIEJETNOSCI[postac.klasa][i].lista.slice(0, ile).every((u) => postac.umiejetnosci[u.id] === u.maks);
 const poziomBieglosci = (id) => Math.floor(Math.sqrt((postac.bieglosci[id] || 0) / ROZWOJ.uzyciaBieglosci));
 const wolneTalenty = () => Math.floor(postac.poziom / ROZWOJ.coIleTalent) - Object.values(postac.talenty).reduce((a, b) => a + b, 0);
 const wymaganiaTalentu = (id) => Object.entries(TALENTY[id].wymaga).map(([s, ile]) => [s, ile + (postac.talenty[id] || 0) * ROZWOJ.wzrostWymagan]);

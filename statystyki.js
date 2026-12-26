@@ -13,7 +13,8 @@ const malejaco = (id) => {
 function premia(rodzaj) {
   return UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
     .reduce((suma, u) => suma + (postac.umiejetnosci[u.id] || 0) * (u.premie?.[rodzaj] || 0),
-      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj) + premiaZestawow(rodzaj) + premiaRozwoju(rodzaj) + premiaDruzyny(rodzaj) + (wyprawa?.wplyw?.[rodzaj] || 0));
+      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj) + premiaZestawow(rodzaj) + premiaRozwoju(rodzaj) + premiaDruzyny(rodzaj) + (wyprawa?.wplyw?.[rodzaj] || 0)
+        + (wyprawa?.wzmocnienia || []).reduce((s, w) => s + (w.premie[rodzaj] || 0), 0));
 }
 
 const szansaTrafienia = () => Math.min(1, ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("celnosc"));

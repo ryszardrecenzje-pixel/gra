@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "21";
+const WERSJA = "22";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -237,7 +237,8 @@ const SCENY = {
   "obóz": () => [loch().nazwa + (stopienLochu(wyprawa.loch) > 1 ? `, stopień ${stopienLochu(wyprawa.loch)}` : ""), opisLochu()],
   "walka": () => {
     const w = wyprawa.wrogowie[wyprawa.cel];
-    const stany = (w.ogluszenie ? " 💫 Ogłuszony." : "") + (w.trucizna ? ` ☠️ Trucizna: ${w.trucizna.ile} przez ${w.trucizna.tury} t.` : "");
+    const stany = (w.ogluszenie ? " 💫 Ogłuszony." : "") + (w.trucizna ? ` ☠️ Trucizna: ${w.trucizna.ile} przez ${w.trucizna.tury} t.` : "")
+      + (w.kruchosc ? ` 🎯 Osłabiony: +${procent(w.kruchosc.ile)} obrażeń przez ${w.kruchosc.tury} t.` : "");
     const cechy = (PRZECIWNICY[w.id].zDystansu ? " Strzela z daleka." : "") + (PRZECIWNICY[w.id].ciezki && klasa().dystans ? " Nie da się go odepchnąć." : "");
     const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}.`;
     return [`${wyprawa.wrogowie.length > 1 ? "Cel: " : ""}${w.nazwa}, ${w.zycie} / ${w.maksZycie} życia`,
@@ -324,7 +325,8 @@ function rysujZycie() {
   element("energia-ramka").hidden = wyprawa.etap !== "walka";
   if (wyprawa.etap === "walka") {
     ustawPasek(element("energia"), wyprawa.energia, maksEnergia());
-    element("energia-opis").textContent = `${wyprawa.energia} / ${maksEnergia()}` + (wyprawa.tarcza ? `, tarcza ${wyprawa.tarcza}` : "") + (wyprawa.sluga ? `, szkielet ${wyprawa.sluga.zycie}/${wyprawa.sluga.maksZycie}` : "");
+    element("energia-opis").textContent = `${wyprawa.energia} / ${maksEnergia()}` + (wyprawa.tarcza ? `, tarcza ${wyprawa.tarcza}` : "") + (wyprawa.sluga ? `, szkielet ${wyprawa.sluga.zycie}/${wyprawa.sluga.maksZycie}` : "")
+      + (wyprawa.wzmocnienia || []).map((w) => `, ${w.ikona} ${w.tury} t.`).join("");
     postawSluge();
   }
   element("zycie-opis").textContent = `${postac.zycie} / ${maksZycie()}`;

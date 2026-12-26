@@ -38,7 +38,7 @@ function wzmocnijElite(wrog) {
 }
 
 function rozpocznijWalke(lista, elita = false) {
-  Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, sluga: null, cel: 0, wrogowie: stworzWrogow(lista) });
+  Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, sluga: null, wzmocnienia: [], cel: 0, wrogowie: stworzWrogow(lista) });
   if (elita) wyprawa.wrogowie.forEach(wzmocnijElite);
   zapisz("Na drodze staje: " + wyprawa.wrogowie.map((w) => w.nazwa).join(", ") + ".");
   if (slugaOdRazu()) {
@@ -132,6 +132,7 @@ async function uderz(cios) {
   if (cios.ofiara) zran(cios.ofiara);
   if (cios.przywolanie) przywolajSluge();
   if (cios.leczenie) ulecz(Math.round(maksZycie() * cios.leczenie));
+  if (cios.wzmocnienie) return wzmocnij(cios);
   if (cios.tarcza) {
     wyprawa.tarcza = Math.round(maksZycie() * cios.tarcza);
     zapisz(`Tarcza pochłonie ${wyprawa.tarcza} obrażeń.`);
@@ -159,6 +160,19 @@ async function uderz(cios) {
   await turaWrogow({ nietykalny: cios.nietykalnosc });
 }
 
+// Wzmocnienie nie zabiera tury: zaraz po nim wykonujesz następny ruch.
+function wzmocnij({ id, nazwa, ikona, efekt, wzmocnienie: { premie, tury } }) {
+  wyprawa.wzmocnienia = [...(wyprawa.wzmocnienia || []).filter((w) => w.id !== id), { id, nazwa, ikona, premie, tury }];
+  zapisz(`${nazwa}: ${opisRodzajow(premie)} (tury: ${tury}).`, "nagroda");
+  pokazEfekt(element("bohater"), efekt);
+}
+
+function odliczWzmocnienia() {
+  wyprawa.wzmocnienia = (wyprawa.wzmocnienia || []).filter((w) => --w.tury > 0);
+  wyprawa.energia = Math.min(wyprawa.energia, maksEnergia());
+  for (const w of wyprawa.wrogowie) if (w.kruchosc && --w.kruchosc.tury <= 0) delete w.kruchosc;
+}
+
 function ulecz(ile) {
   const naprawde = Math.min(ile, maksZycie() - postac.zycie);
   if (naprawde <= 0) return;
@@ -181,7 +195,7 @@ function zadajObrazenia(i, cios, czesc) {
   const skutek = skutecznosc(cios, wrog);
   const obrazenia = Math.max(1, Math.round(
     (silaAtaku() + losuj(0, ZASADY.rozrzutObrazen))
-    * cios.mnoznik * czesc * dobicie * skutek * premiaBieglosci(zywiolCiosu(cios)) * mocKlasy() * (1 + premia("obrazenia"))
+    * cios.mnoznik * czesc * dobicie * skutek * (1 + (wrog.kruchosc?.ile || 0)) * premiaBieglosci(zywiolCiosu(cios)) * mocKlasy() * (1 + premia("obrazenia"))
     * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
   cwicz(zywiolCiosu(cios));
   zabierzZycie(i, obrazenia, krytyk);
@@ -191,6 +205,7 @@ function zadajObrazenia(i, cios, czesc) {
   if (premia("wampiryzm")) ulecz(Math.round(obrazenia * premia("wampiryzm")));
   const jad = Math.round(obrazenia * (premia("zatrucie") + (cios.trucizna || 0)) * (1 + premia("mocTrucizny")));
   if (jad > 0) wrog.trucizna = { ile: Math.max(jad, wrog.trucizna?.ile || 0), tury: ZASADY.turyTrucizny };
+  if (cios.kruchosc && czesc === 1) wrog.kruchosc = { ile: cios.kruchosc.ile, tury: cios.kruchosc.tury + 1 };
   if (cios.ogluszenie && wrog.zycie > 0) oglusz(i, cios.ogluszenie);
 }
 
@@ -263,8 +278,8 @@ const nowySluga = () => {
   const zycie = Math.max(1, Math.round(maksZycie() * (ZASADY.slugaZycie + premia("slugaZycie"))));
   return { zycie, maksZycie: zycie };
 };
-// Po rozwinięciu całej drogi Kości nie trzeba tracić tury na przywołanie.
-const slugaOdRazu = () => Boolean(klasa().cios.przywolanie) && drogaPelna(0);
+// Po rozwinięciu podstawy drogi Kości nie trzeba tracić tury na przywołanie.
+const slugaOdRazu = () => Boolean(klasa().cios.przywolanie) && drogaPelna(0, DLUGOSC_PODSTAWY);
 const pancerzSlugi = () => Math.min(0.75, pancerz() + premia("slugaPancerz"));
 
 function przywolajSluge() {
@@ -322,6 +337,7 @@ async function ciosWSluge(pole, wrog, potezny) {
 
 async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
   for (const id of Object.keys(wyprawa.odnowienia)) wyprawa.odnowienia[id] = Math.max(0, wyprawa.odnowienia[id] - 1);
+  odliczWzmocnienia();
   odzyskajEnergie(przyrostEnergii());
   if (wyprawa.wyzwanie) wyprawa.licznik.tury++;
 
