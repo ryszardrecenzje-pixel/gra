@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "6";
+const WERSJA = "7";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -42,17 +42,11 @@ function rozpocznij(powitanie) {
   return wykonaj(pokazKomnate, -1);
 }
 
-// Suma premii danego rodzaju ze wszystkich poznanych umiejętności.
-function premia(rodzaj) {
-  return UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
-    .reduce((suma, u) => suma + (postac.umiejetnosci[u.id] || 0) * (u.premie[rodzaj] || 0), 0);
-}
-
 // Cios specjalny klasy po doliczeniu umiejętności.
 function ciosSpecjalny() {
   const { cios } = klasa();
   return {
-    ...cios,
+    ...cios, id: "klasowy",
     mnoznik: cios.mnoznik + premia("mnoznikCiosu"),
     uderzenia: cios.uderzenia + premia("uderzenia"),
     odepchniecie: cios.odepchniecie + premia("odepchniecie"),
@@ -60,21 +54,12 @@ function ciosSpecjalny() {
   };
 }
 
-// Statystyka postaci razem z premiami założonego sprzętu.
-const statystyka = (id) => postac.statystyki[id] + premiaSprzetu(id);
-
-function maksZycie() {
-  return ZASADY.zycieBazowe + statystyka("wytrzymalosc") * ZASADY.zycieZaWytrzymalosc + premia("zycie");
-}
-
-const szansaKrytyka = () => Math.min(1, statystyka("zrecznosc") * ZASADY.krytykZaZrecznosc + premia("krytyk"));
-const szansaUniku = () => Math.min(0.5, statystyka("zrecznosc") * ZASADY.unikZaZrecznosc + premia("unik"));
 const progPoziomu = () => postac.poziom * ZASADY.doswiadczenieNaPoziom;
 
 function wydajPunkt(id) {
   if (zajete || postac.punkty < 1) return;
-  postac.punkty--;
   const przed = maksZycie();
+  postac.punkty--;
   postac.statystyki[id]++;
   postac.zycie += maksZycie() - przed;
   rysuj();
@@ -201,9 +186,10 @@ const SCENY = {
   "obóz": () => [loch().nazwa + (stopienLochu(wyprawa.loch) > 1 ? `, stopień ${stopienLochu(wyprawa.loch)}` : ""), opisLochu()],
   "walka": () => {
     const w = wyprawa.wrogowie[wyprawa.cel];
-    const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}`;
+    const stany = (w.ogluszenie ? " 💫 Ogłuszony." : "") + (w.trucizna ? ` ☠️ Trucizna: ${w.trucizna.ile} przez ${w.trucizna.tury} t.` : "");
+    const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}.`;
     return [`${wyprawa.wrogowie.length > 1 ? "Cel: " : ""}${w.nazwa}, ${w.zycie} / ${w.maksZycie} życia`,
-      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "")];
+      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + stany];
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "przejście": () => ["Komnata oczyszczona", "Rozdaj punkty, zmień sprzęt i idź dalej."],
@@ -213,15 +199,15 @@ const SCENY = {
 };
 
 function akcje() {
-  const { cios } = klasa();
   const mapa = ["🗺️ Mapa", wrocNaMape];
   const nowa = ["Zmień postać", () => pokazEkran(false)];
   switch (wyprawa.etap) {
     case "walka": return [
-      [klasa().dystans ? "🔥 Ognisty pocisk" : "⚔️ Atak", () => uderz(false)],
-      [`${cios.ikona} ${cios.nazwa}` + (wyprawa.odnowienie ? ` (za ${wyprawa.odnowienie})` : ""), () => uderz(true), wyprawa.odnowienie > 0],
-      ["🛡️ Obrona", bronSie],
+      [`${klasa().dystans ? "🔥 Ognisty pocisk" : "⚔️ Atak"} · ${ZASADY.energiaAtaku}⚡`, () => uderz(zwyklyAtak()), wyprawa.energia < ZASADY.energiaAtaku],
+      przyciskCiosu(ciosSpecjalny()),
+      ["🛡️ Obrona i odpoczynek", bronSie],
       [`🧪 Mikstura (${wyprawa.mikstury})`, wypijMiksture, wyprawa.mikstury === 0 || postac.zycie === maksZycie()],
+      ...poznaneCiosy().map(przyciskCiosu),
     ];
     case "skarb": return [["Otwórz skrzynię", otworzSkrzynie], ["Zostaw ją w spokoju", zostawSkrzynie]];
     case "tajemne": return [["☠️ Wejdź do ukrytej komnaty", wejdzDoUkrytejKomnaty], ["Zostaw ją", zostawUkrytaKomnate]];
@@ -268,6 +254,11 @@ function ustawPasek(pasek, wartosc, maksimum) {
 function rysujZycie() {
   ustawPasek(element("zycie"), postac.zycie, maksZycie());
   ustawPasek(element("bohater").querySelector("progress"), postac.zycie, maksZycie());
+  element("energia-ramka").hidden = wyprawa.etap !== "walka";
+  if (wyprawa.etap === "walka") {
+    ustawPasek(element("energia"), wyprawa.energia, maksEnergia());
+    element("energia-opis").textContent = `${wyprawa.energia} / ${maksEnergia()}` + (wyprawa.tarcza ? `, tarcza ${wyprawa.tarcza}` : "");
+  }
   element("zycie-opis").textContent = `${postac.zycie} / ${maksZycie()}`;
   rysujWrogow();
   const [tytul, opis] = SCENY[wyprawa.etap]();
@@ -300,8 +291,7 @@ function rysuj() {
     }
     return wiersz;
   }));
-  element("moc").hidden = !klasa().moc.naPoziom;
-  element("moc").textContent = `Moc czarów: ${Math.round(mocKlasy() * 100)}% (rośnie z poziomem)`;
+  element("pochodne").textContent = opisPochodnych();
   rysujMape();
   rysujDrzewko();
   rysujEkwipunek();
@@ -324,12 +314,16 @@ function napis(znacznik, tekst, nazwaKlasy = "") {
 
 function rysujDrzewko() {
   element("zakladka-przycisk-umiejetnosci").textContent = "Umiejętności" + (postac.punktyUmiejetnosci ? ` (${postac.punktyUmiejetnosci})` : "");
+  const odNowa = element("od-nowa");
+  delete odNowa.dataset.pewny;
+  odNowa.textContent = "Rozdaj wszystkie punkty od nowa";
+  odNowa.disabled = zajete || wyprawa.etap === "walka";
   element("punkty-umiejetnosci").textContent = postac.punktyUmiejetnosci
     ? `Punkty umiejętności: ${postac.punktyUmiejetnosci}`
     : "Każdy nowy poziom daje 1 punkt umiejętności.";
-  element("drzewko").replaceChildren(...UMIEJETNOSCI[postac.klasa].map(({ galaz, lista }) => {
+  element("drzewko").replaceChildren(...UMIEJETNOSCI[postac.klasa].map(({ galaz, opis, lista }) => {
     const kolumna = napis("div", "", "galaz");
-    kolumna.append(napis("h3", galaz), ...lista.map((u, i) => {
+    kolumna.append(napis("h3", galaz), napis("p", opis, "przygaszony"), ...lista.map((u, i) => {
       const poziom = postac.umiejetnosci[u.id] || 0;
       const blokada = blokadaUmiejetnosci(lista, i);
       // aria-disabled zamiast disabled: zablokowaną umiejętność nadal da się przeczytać z klawiatury.
@@ -339,12 +333,26 @@ function rysujDrzewko() {
       b.dataset.klucz = u.id;
       b.append(
         napis("strong", `${u.ikona} ${u.nazwa} ${poziom}/${u.maks}`),
-        napis("span", u.opis),
+        napis("span", (u.cios ? "Nowy cios: " : "") + u.opis),
         napis("small", blokada || "Kliknij, aby rozwinąć"));
       return b;
     }));
     return kolumna;
   }));
+}
+
+// Dwa kliknięcia, żeby nie skasować rozdania przez przypadek.
+function kliknijOdNowa() {
+  const b = element("od-nowa");
+  if (zajete || wyprawa.etap === "walka") return;
+  if (!b.dataset.pewny) {
+    b.dataset.pewny = "tak";
+    b.textContent = "Na pewno? Kliknij jeszcze raz";
+    return;
+  }
+  rozdajOdNowa();
+  rysuj();
+  zapiszPostep();
 }
 
 function pokazEkran(gra) {
@@ -382,5 +390,6 @@ function rysujWybor() {
 }
 
 document.querySelectorAll("#zakladki button").forEach((b) => { b.onclick = () => pokazZakladke(b.dataset.zakladka); });
+element("od-nowa").onclick = kliknijOdNowa;
 pokazZakladke("ekwipunek");
 pokazEkran(false);

@@ -4,7 +4,7 @@ const kluczZapisu = (idKlasy) => "zapomniana-krypta-" + idKlasy;
 
 function zapiszStan(postac, wyprawa) {
   try {
-    localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: 4, postac, wyprawa }));
+    localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: 5, postac, wyprawa }));
     return true;
   } catch {
     return false; // np. przeglądarka blokuje zapisywanie danych
@@ -42,13 +42,26 @@ function przeniesZWersji3(stan) {
   stan.wersja = 4;
 }
 
+// W wersji 4 były tylko trzy statystyki i inne drzewko: oddajemy wszystkie punkty do ponownego rozdania.
+function przeniesZWersji4(stan) {
+  const { postac, wyprawa } = stan;
+  postac.statystyki = { ...KLASY[postac.klasa].statystyki };
+  postac.umiejetnosci = {};
+  postac.punkty = (postac.poziom - 1) * ZASADY.punktyZaPoziom;
+  postac.punktyUmiejetnosci = postac.poziom - 1;
+  if (wyprawa.etap === "walka") Object.assign(wyprawa, { odnowienia: {}, energia: ZASADY.energiaBazowa, tarcza: 0 });
+  delete wyprawa.odnowienie;
+  stan.wersja = 5;
+}
+
 function odczytajStan(idKlasy) {
   try {
     const stan = JSON.parse(localStorage.getItem(kluczZapisu(idKlasy)));
     if (stan?.wersja === 1) przeniesZWersji1(stan);
     if (stan?.wersja === 2) przeniesZWersji2(stan);
     if (stan?.wersja === 3) przeniesZWersji3(stan);
-    return stan?.wersja === 4 && stan.postac?.klasa === idKlasy && stan.wyprawa?.etap ? stan : null;
+    if (stan?.wersja === 4) przeniesZWersji4(stan);
+    return stan?.wersja === 5 && stan.postac?.klasa === idKlasy && stan.wyprawa?.etap ? stan : null;
   } catch {
     return null;
   }

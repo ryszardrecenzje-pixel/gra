@@ -4,9 +4,6 @@
 const zywi = () => wyprawa.wrogowie.map((w, i) => i).filter((i) => wyprawa.wrogowie[i].zycie > 0);
 const polaWrogow = () => element("wrogowie").children;
 
-// Mag zaczyna słabo, ale jego czary rosną z każdym poziomem.
-const mocKlasy = () => klasa().moc.start + klasa().moc.naPoziom * (postac.poziom - 1);
-
 function stworzWrogow(lista) {
   const grupa = ZASADY.wrogWGrupie[lista.length - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
@@ -25,7 +22,7 @@ function stworzWrogow(lista) {
 }
 
 function rozpocznijWalke(lista) {
-  Object.assign(wyprawa, { etap: "walka", odnowienie: 0, cel: 0, wrogowie: stworzWrogow(lista) });
+  Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, cel: 0, wrogowie: stworzWrogow(lista) });
   zapisz("Na drodze staje: " + wyprawa.wrogowie.map((w) => w.nazwa).join(", ") + ".");
 }
 
@@ -81,7 +78,7 @@ function rysujWrogow() {
   });
   if (!grupa) return;
   element("cele").replaceChildren(...wyprawa.wrogowie.map((w, i) => {
-    const b = przycisk(`${w.zamach ? "❗ " : ""}${w.nazwa} ${w.zycie}/${w.maksZycie}`, () => wybierzCel(i), zajete || w.zycie <= 0);
+    const b = przycisk(`${w.zamach ? "❗ " : ""}${w.ogluszenie ? "💫 " : ""}${w.trucizna ? "☠️ " : ""}${w.nazwa} ${w.zycie}/${w.maksZycie}`, () => wybierzCel(i), zajete || w.zycie <= 0);
     b.setAttribute("aria-pressed", i === wyprawa.cel);
     b.dataset.klucz = "cel-" + i;
     return b;
@@ -90,18 +87,39 @@ function rysujWrogow() {
 
 // ---------- Tura gracza ----------
 
-async function uderz(specjalny) {
-  const cios = specjalny ? ciosSpecjalny() : { mnoznik: 1, uderzenia: 1, odepchniecie: 0, rozprysk: 0 };
+const zwyklyAtak = () => ({ id: "zwykly", mnoznik: 1, uderzenia: 1, energia: ZASADY.energiaAtaku });
+
+// Ciosy odblokowane w drzewku umiejętności.
+const poznaneCiosy = () => UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
+  .filter((u) => u.cios && postac.umiejetnosci[u.id])
+  .map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...u.cios }));
+
+function przyciskCiosu(cios) {
+  const tury = wyprawa.odnowienia[cios.id] || 0;
+  return [`${cios.ikona} ${cios.nazwa} · ${tury ? `za ${tury}` : `${cios.energia}⚡`}`,
+    () => uderz(cios), tury > 0 || wyprawa.energia < cios.energia];
+}
+
+async function uderz(cios) {
   const bohater = element("bohater");
   let trafieni = [];
+  wyprawa.energia -= cios.energia;
+  if (cios.odnowienie) wyprawa.odnowienia[cios.id] = cios.odnowienie;
+  if (cios.leczenie) ulecz(Math.round(maksZycie() * cios.leczenie));
+  if (cios.tarcza) {
+    wyprawa.tarcza = Math.round(maksZycie() * cios.tarcza);
+    zapisz(`Tarcza pochłonie ${wyprawa.tarcza} obrażeń.`);
+    await dymek(bohater, "🔷 " + wyprawa.tarcza, "leczenie");
+  }
 
-  for (let n = 0; n < cios.uderzenia && zywi().length; n++) {
+  for (let n = 0; cios.mnoznik && n < cios.uderzenia && zywi().length; n++) {
     poprawCel();
     const { cel } = wyprawa;
     trafieni = cios.rozprysk ? [cel, ...zywi().filter((i) => i !== cel)] : [cel];
-    const traf = (i) => zadajObrazenia(i, cios.mnoznik * (i === cel ? 1 : cios.rozprysk));
+    const traf = (i) => zadajObrazenia(i, cios, i === cel ? 1 : cios.rozprysk);
     if (klasa().dystans) {
-      await Promise.all(trafieni.map((i) => atakZDystansu(bohater, polaWrogow()[i], specjalny ? "lod" : "ogien", () => traf(i))));
+      const pocisk = ["klasowy", "zamrozenie"].includes(cios.id) ? "lod" : cios.trucizna ? "mrok" : "ogien";
+      await Promise.all(trafieni.map((i) => atakZDystansu(bohater, polaWrogow()[i], pocisk, () => traf(i))));
     } else {
       await atakWrecz(bohater, polaWrogow()[cel], () => trafieni.forEach(traf));
     }
@@ -111,21 +129,59 @@ async function uderz(specjalny) {
 
   poprawCel();
   if (cios.odepchniecie) await odepchnij(trafieni.filter((i) => wyprawa.wrogowie[i].zycie > 0), cios.odepchniecie);
-  await turaWrogow(specjalny);
+  await turaWrogow({ nietykalny: cios.nietykalnosc });
 }
 
-function zadajObrazenia(i, mnoznik) {
-  const wrog = wyprawa.wrogowie[i], pole = polaWrogow()[i];
-  const krytyk = Math.random() < szansaKrytyka();
-  const obrazenia = Math.max(1, Math.round(
-    (statystyka(klasa().glowna) + losuj(0, ZASADY.rozrzutObrazen))
-    * mnoznik * mocKlasy() * (1 + premia("obrazenia"))
-    * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
-  wrog.zycie = Math.max(0, wrog.zycie - obrazenia);
-  zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.`);
-  otrzymajCios(pole);
-  dymek(pole, obrazenia + (krytyk ? "!" : ""), krytyk ? "krytyk" : "");
+function ulecz(ile) {
+  const naprawde = Math.min(ile, maksZycie() - postac.zycie);
+  if (naprawde <= 0) return;
+  postac.zycie += naprawde;
+  zapisz(`Odzyskujesz ${naprawde} życia.`);
+  dymek(element("bohater"), "+" + naprawde, "leczenie");
   rysujZycie();
+}
+
+function zadajObrazenia(i, cios, czesc) {
+  const wrog = wyprawa.wrogowie[i], pole = polaWrogow()[i];
+  if (Math.random() >= szansaTrafienia()) {
+    zapisz(`Pudło! (${wrog.nazwa})`);
+    dymek(pole, "Pudło", "");
+    return;
+  }
+  const krytyk = Math.random() < szansaKrytyka();
+  const dobicie = cios.egzekucja && wrog.zycie < wrog.maksZycie * ZASADY.progEgzekucji ? 2 : 1;
+  const obrazenia = Math.max(1, Math.round(
+    (silaAtaku() + losuj(0, ZASADY.rozrzutObrazen))
+    * cios.mnoznik * czesc * dobicie * mocKlasy() * (1 + premia("obrazenia"))
+    * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
+  zabierzZycie(i, obrazenia, krytyk);
+  zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.`);
+
+  if (premia("wampiryzm")) ulecz(Math.round(obrazenia * premia("wampiryzm")));
+  const jad = Math.round(obrazenia * (premia("zatrucie") + (cios.trucizna || 0)) * (1 + premia("mocTrucizny")));
+  if (jad > 0) wrog.trucizna = { ile: Math.max(jad, wrog.trucizna?.ile || 0), tury: ZASADY.turyTrucizny };
+  if (cios.ogluszenie && wrog.zycie > 0) oglusz(i, cios.ogluszenie);
+}
+
+function zabierzZycie(i, ile, krytyk = false) {
+  const wrog = wyprawa.wrogowie[i], pole = polaWrogow()[i];
+  wrog.zycie = Math.max(0, wrog.zycie - ile);
+  otrzymajCios(pole);
+  dymek(pole, ile + (krytyk ? "!" : ""), krytyk ? "krytyk" : "");
+  rysujZycie();
+}
+
+// Ogłuszony wróg traci turę i zamach. Potem przez kilka tur jest odporny, żeby nie dało się go zablokować na stałe.
+function oglusz(i, tury) {
+  const wrog = wyprawa.wrogowie[i];
+  if (wrog.odporny > 0) {
+    zapisz(`${wrog.nazwa} jest chwilowo odporny na ogłuszenie.`);
+    return;
+  }
+  wrog.ogluszenie = PRZECIWNICY[wrog.id].boss ? 1 : tury;
+  wrog.odporny = ZASADY.turyOdpornosci;
+  wrog.zamach = false;
+  zapisz(`${wrog.nazwa} jest ogłuszony.`);
 }
 
 // Odepchnięcie przerywa też szykowany potężny cios.
@@ -150,23 +206,40 @@ async function wypijMiksture() {
   zapisz(`Mikstura przywraca ${postac.zycie - przed} życia.`);
   rysujZycie();
   await dymek(element("bohater"), "+" + (postac.zycie - przed), "leczenie");
-  await turaWrogow(false);
+  odzyskajEnergie(ZASADY.energiaObrony);
+  await turaWrogow();
 }
+
+const odzyskajEnergie = (ile) => { wyprawa.energia = Math.min(maksEnergia(), wyprawa.energia + ile); };
 
 async function bronSie() {
   zapisz("Przyjmujesz postawę obronną.");
   dymek(element("bohater"), "🛡️", "");
-  await turaWrogow(false, true);
+  odzyskajEnergie(ZASADY.energiaObrony);
+  await turaWrogow({ obrona: true });
 }
 
 // ---------- Tura wrogów ----------
 
-async function turaWrogow(poSpecjalnym, obrona = false) {
-  wyprawa.odnowienie = poSpecjalnym ? ciosSpecjalny().odnowienie - 1 : Math.max(0, wyprawa.odnowienie - 1);
+async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
+  for (const id of Object.keys(wyprawa.odnowienia)) wyprawa.odnowienia[id] = Math.max(0, wyprawa.odnowienia[id] - 1);
+  odzyskajEnergie(przyrostEnergii());
 
-  // Kto stoi daleko, traci turę na podejście. Podchodzą wszyscy naraz.
-  const daleko = zywi().filter((i) => wyprawa.wrogowie[i].dystans > 0);
-  const blisko = zywi().filter((i) => !daleko.includes(i));
+  await dzialanieTrucizny();
+  if (!zywi().length) return koniecWalki();
+
+  // Ogłuszeni tracą turę. Kto stoi daleko, traci ją na podejście. Podchodzą wszyscy naraz.
+  const gotowi = zywi().filter((i) => {
+    const w = wyprawa.wrogowie[i];
+    if (w.ogluszenie > 0) {
+      w.ogluszenie--;
+      return false;
+    }
+    w.odporny = Math.max(0, (w.odporny || 0) - 1);
+    return true;
+  });
+  const daleko = gotowi.filter((i) => wyprawa.wrogowie[i].dystans > 0);
+  const blisko = gotowi.filter((i) => !daleko.includes(i));
   if (daleko.length) {
     zapisz(daleko.map((i) => wyprawa.wrogowie[i].nazwa).join(", ") + (daleko.length > 1 ? " podchodzą bliżej." : " podchodzi bliżej."));
     await Promise.all(daleko.map((i) => {
@@ -175,43 +248,84 @@ async function turaWrogow(poSpecjalnym, obrona = false) {
     }));
   }
   for (const i of blisko) {
-    await atakWroga(i, obrona);
+    if (wyprawa.wrogowie[i].zycie > 0) await atakWroga(i, obrona, nietykalny);
     if (postac.zycie === 0) return porazka();
+    await pochowajPokonanych();
   }
+  if (!zywi().length) return koniecWalki();
+  poprawCel();
 }
 
-async function atakWroga(i, obrona) {
+async function dzialanieTrucizny() {
+  const zatruci = zywi().filter((i) => wyprawa.wrogowie[i].trucizna);
+  if (!zatruci.length) return;
+  for (const i of zatruci) {
+    const w = wyprawa.wrogowie[i];
+    zapisz(`Trucizna: ${w.nazwa} traci ${w.trucizna.ile} życia.`);
+    zabierzZycie(i, w.trucizna.ile);
+    if (--w.trucizna.tury === 0) delete w.trucizna;
+  }
+  await pochowajPokonanych();
+}
+
+async function atakWroga(i, obrona, nietykalny) {
   const wrog = wyprawa.wrogowie[i], pole = polaWrogow()[i], bohater = element("bohater");
+  const wzor = PRZECIWNICY[wrog.id];
 
   // Boss co kilka tur szykuje potężny cios i traci na to turę: to czas na Obronę.
-  if (PRZECIWNICY[wrog.id].boss && !wrog.zamach && ++wrog.tura % (PRZECIWNICY[wrog.id].coIleZamach || ZASADY.coIleZamach) === 0) {
+  if (wzor.boss && !wrog.zamach && ++wrog.tura % (wzor.coIleZamach || ZASADY.coIleZamach) === 0) {
     wrog.zamach = true;
     zapisz(`${wrog.nazwa} bierze wielki zamach! Użyj Obrony${klasa().cios.odepchniecie ? " albo go odepchnij" : ""}.`, "rana");
     rysujZycie();
     return dymek(pole, "Zamach!", "bol");
   }
+  if (!wrog.zamach && Math.random() < zastraszenie() * (wzor.boss ? 0.5 : 1)) {
+    zapisz(`${wrog.nazwa} waha się i traci turę.`);
+    return dymek(pole, "😨", "");
+  }
 
   const potezny = wrog.zamach;
   wrog.zamach = false;
-  const unik = Math.random() < szansaUniku();
+  const unik = nietykalny || Math.random() < szansaUniku();
   const obrazenia = Math.max(1, Math.round(
-    (losuj(...wrog.atak) * (potezny ? ZASADY.mnoznikZamachu : 1) - premia("redukcja"))
-    * (obrona ? 1 - ZASADY.redukcjaObrony : 1)));
+    losuj(...wrog.atak) * (potezny ? ZASADY.mnoznikZamachu : 1) * (1 - pancerz())
+    * (wrog.trucizna ? 1 - premia("oslabienie") : 1) * (obrona ? 1 - ZASADY.redukcjaObrony : 1)));
   await atakWrecz(pole, bohater, () => {
-    rysujZycie();
     if (potezny && obrona) wyprawa.licznik.bloki++;
     if (unik) {
       zapisz(`Unikasz ciosu! (${wrog.nazwa})`);
       uskok(bohater);
       dymek(bohater, "Unik!", "");
-      return;
+    } else {
+      przyjmijCios(i, obrazenia, `${wrog.nazwa} ${potezny ? "miażdży cię za" : "zadaje ci"} ${obrazenia} obrażeń${obrona ? " (osłabione Obroną)" : ""}.`);
     }
-    postac.zycie = Math.max(0, postac.zycie - obrazenia);
-    zapisz(`${wrog.nazwa} ${potezny ? "miażdży cię za" : "zadaje ci"} ${obrazenia} obrażeń${obrona ? " (osłabione Obroną)" : ""}.`, "rana");
-    otrzymajCios(bohater);
-    dymek(bohater, obrazenia, "bol");
     rysujZycie();
   });
+  if (unik && Math.random() < premia("kontra")) {
+    zapisz("Riposta!");
+    await atakWrecz(bohater, pole, () => zadajObrazenia(i, zwyklyAtak(), 1));
+  }
+}
+
+function przyjmijCios(i, obrazenia, opis) {
+  const bohater = element("bohater");
+  const pochloniete = Math.min(wyprawa.tarcza, obrazenia);
+  wyprawa.tarcza -= pochloniete;
+  postac.zycie = Math.max(0, postac.zycie - obrazenia + pochloniete);
+  zapisz(opis + (pochloniete ? ` Tarcza pochłania ${pochloniete}.` : ""), "rana");
+  otrzymajCios(bohater);
+  dymek(bohater, obrazenia, "bol");
+  if (premia("kolce")) {
+    const oddane = Math.max(1, Math.round(obrazenia * premia("kolce")));
+    zapisz(`Kolce ranią wroga za ${oddane}.`);
+    zabierzZycie(i, oddane);
+  }
+  if (postac.zycie === 0 && premia("drugaSzansa") && !wyprawa.licznik.drugaSzansa) {
+    wyprawa.licznik.drugaSzansa = 1;
+    postac.zycie = Math.round(maksZycie() * 0.3);
+    zapisz("Śmierć była o włos! Wstajesz z częścią życia.", "nagroda");
+    dymek(bohater, "Druga szansa!", "krytyk");
+  }
 }
 
 async function porazka() {
@@ -240,12 +354,7 @@ function nagrodaZaZabojstwo(wrog) {
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
   dodajMaterialy(Object.fromEntries(Object.entries(PRZECIWNICY[wrog.id].lupy)
     .map(([id, zakres]) => [id, losuj(...zakres)]).filter(([, ile]) => ile > 0)));
-  const leczenie = Math.min(premia("leczenie"), maksZycie() - postac.zycie);
-  if (leczenie > 0) {
-    postac.zycie += leczenie;
-    zapisz(`Odzyskujesz ${leczenie} życia.`);
-    dymek(element("bohater"), "+" + leczenie, "leczenie");
-  }
+  if (premia("leczenieProc")) ulecz(Math.round(maksZycie() * premia("leczenieProc")));
   dodajDoswiadczenie(wrog.doswiadczenie);
 }
 

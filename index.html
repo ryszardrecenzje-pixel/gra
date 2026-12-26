@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="6">
+<html lang="pl" data-wersja="7">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +13,7 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; padding: 16px; background: var(--tlo); color: var(--tekst); font: 16px/1.5 system-ui, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   h1 { grid-column: 1 / -1; margin: 8px 0 0; font-family: Georgia, serif; color: var(--zloty); text-align: center; }
   h2 { margin: 0 0 8px; font-size: 1.2rem; }
   p { margin: 0 0 8px; }
@@ -27,8 +27,13 @@
   progress::-moz-progress-bar { background: var(--czerwony); }
   #doswiadczenie::-webkit-progress-value { background: var(--niebieski); }
   #doswiadczenie::-moz-progress-bar { background: var(--niebieski); }
+  #energia::-webkit-progress-value { background: #6fc26a; }
+  #energia::-moz-progress-bar { background: #6fc26a; }
+  #pochodne { margin-top: 8px; font-size: .95rem; }
+  #od-nowa { margin-top: 20px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
   ul { list-style: none; margin: 0; padding: 0; }
-  #statystyki li { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+  #statystyki li { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  #statystyki button { min-height: 32px; padding: 2px 12px; }
   #punkty { color: var(--zloty); font-weight: 600; }
   #akcje { display: flex; flex-wrap: wrap; gap: 8px; }
   button { min-height: 40px; min-width: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: var(--zloty); color: #231a08; font: inherit; font-weight: 600; cursor: pointer; }
@@ -73,6 +78,7 @@
   .dymek.leczenie { color: #9df08a; }
   .pocisk { position: absolute; z-index: 9; width: 20px; height: 20px; border-radius: 50%; }
   .ogien { background: radial-gradient(#fff, #ffc53d 40%, #f0531c 75%); box-shadow: 0 0 16px 5px #f0731c; }
+  .mrok { background: radial-gradient(#fff, #c78bff 40%, #4b1f8a 80%); box-shadow: 0 0 16px 6px #7a3fd0; }
   .lod { background: radial-gradient(#fff, #a5ecff 45%, #3f8fe0 80%); box-shadow: 0 0 18px 7px #6ccbff; }
   .efekt { position: absolute; z-index: 2; pointer-events: none; }
   .ciecie { top: 40%; left: -10%; width: 120%; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px #cfe6ff; }
@@ -136,9 +142,10 @@
   #przepisy .przedmiot { align-content: center; }
 
   #punkty-umiejetnosci { color: var(--zloty); font-weight: 600; }
-  #drzewko { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 16px; }
-  .galaz h3 { margin: 0 0 8px; font-size: 1rem; text-align: center; }
-  .umiejetnosc { position: relative; display: flex; flex-direction: column; width: 100%; padding: 10px 14px; text-align: left; background: var(--tlo); color: var(--przygaszony); border: 2px solid var(--ramka); }
+  #drzewko { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 10px; }
+  .galaz > p { font-size: .85rem; text-align: center; min-height: 2.6em; line-height: 1.3; }
+  .galaz h3 { margin: 0; font-size: 1rem; text-align: center; }
+  .umiejetnosc { position: relative; display: flex; flex-direction: column; width: 100%; padding: 8px 9px; font-size: .88rem; line-height: 1.35; text-align: left; background: var(--tlo); color: var(--przygaszony); border: 2px solid var(--ramka); }
   .umiejetnosc + .umiejetnosc { margin-top: 22px; }
   .umiejetnosc + .umiejetnosc::before { content: ""; position: absolute; left: 50%; top: -24px; width: 4px; height: 22px; background: var(--ramka); }
   .umiejetnosc span, .umiejetnosc small { font-weight: 400; }
@@ -193,6 +200,10 @@
     <p id="scena-opis" class="przygaszony"></p>
     <p id="plotka"></p>
     <div id="cele" role="group" aria-label="Wybierz cel"></div>
+    <div id="energia-ramka">
+      <div class="pasek"><span>⚡ Energia</span><span id="energia-opis"></span></div>
+      <progress id="energia" aria-label="Energia"></progress>
+    </div>
     <div id="akcje"></div>
   </section>
 
@@ -204,7 +215,7 @@
     <progress id="doswiadczenie" aria-label="Doświadczenie"></progress>
     <p id="punkty"></p>
     <ul id="statystyki"></ul>
-    <p id="moc" class="nagroda"></p>
+    <p id="pochodne" class="przygaszony"></p>
   </section>
 
   <section id="panel-dziennika">
@@ -239,6 +250,7 @@
       <h2>Drzewko umiejętności</h2>
       <p id="punkty-umiejetnosci"></p>
       <div id="drzewko"></div>
+      <button id="od-nowa"></button>
     </div>
 
     <div class="zakladka" id="zakladka-rzemioslo">
@@ -249,16 +261,17 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=6"></script>
-<script src="umiejetnosci.js?v=6"></script>
-<script src="zapis.js?v=6"></script>
-<script src="grafika.js?v=6"></script>
-<script src="animacje.js?v=6"></script>
-<script src="przedmioty.js?v=6"></script>
-<script src="ekwipunek.js?v=6"></script>
-<script src="lochy.js?v=6"></script>
-<script src="mapa.js?v=6"></script>
-<script src="walka.js?v=6"></script>
-<script src="gra.js?v=6"></script>
+<script src="dane.js?v=7"></script>
+<script src="umiejetnosci.js?v=7"></script>
+<script src="zapis.js?v=7"></script>
+<script src="grafika.js?v=7"></script>
+<script src="animacje.js?v=7"></script>
+<script src="statystyki.js?v=7"></script>
+<script src="przedmioty.js?v=7"></script>
+<script src="ekwipunek.js?v=7"></script>
+<script src="lochy.js?v=7"></script>
+<script src="mapa.js?v=7"></script>
+<script src="walka.js?v=7"></script>
+<script src="gra.js?v=7"></script>
 </body>
 </html>

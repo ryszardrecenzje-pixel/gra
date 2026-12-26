@@ -1,44 +1,64 @@
 // Wszystkie liczby gry są tutaj. Zmieniaj je śmiało, bez ruszania pliku gra.js.
 
-// glowna: statystyka, od której zależą obrażenia.
+// obrazeniaZ: z jakich statystyk i w jakiej części bierze się siła ataku.
 // dystans: ile kroków dzieli postać od wroga na początku walki (0 = walka wręcz).
-// moc: mnożnik obrażeń na 1. poziomie i przyrost z każdym następnym.
-// rozprysk: jaką część ciosu specjalnego dostają pozostali wrogowie.
-// cios: specjalny atak; odnowienie liczymy w turach, odepchniecie w krokach.
+// moc: mnożnik obrażeń na 1. poziomie, przyrost z każdym następnym i dodatkowy przyrost po przełomie.
+// cechy: wrodzone premie klasy (rodzaje opisane w umiejetnosci.js).
+// cios: podstawowy cios specjalny (pola opisane w umiejetnosci.js).
 const KLASY = {
   wojownik: {
     nazwa: "Wojownik", opis: "Dużo życia, a Mocny cios rani też pozostałych wrogów.",
-    statystyki: { sila: 5, wytrzymalosc: 7, zrecznosc: 5 },
-    glowna: "sila", dystans: 0, moc: { start: 1, naPoziom: 0 },
-    cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3 },
+    statystyki: { sila: 5, zrecznosc: 3, celnosc: 4, obrona: 5, wytrzymalosc: 7, kondycja: 5, charyzma: 3, inteligencja: 1 },
+    obrazeniaZ: { sila: 1 }, dystans: 0, moc: { start: 1, naPoziom: 0, przelom: 0, poPrzelomie: 0 }, cechy: {},
+    cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   zabojca: {
     nazwa: "Zabójca", opis: "Mało życia, ale częste krytyki i uniki.",
-    statystyki: { sila: 5, wytrzymalosc: 3, zrecznosc: 14 },
-    glowna: "sila", dystans: 0, moc: { start: 1, naPoziom: 0 },
-    cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0, odepchniecie: 0, odnowienie: 3 },
+    statystyki: { sila: 5, zrecznosc: 9, celnosc: 6, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
+    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, dystans: 0, moc: { start: 1, naPoziom: 0, przelom: 0, poPrzelomie: 0 },
+    cechy: { krytyk: 0.12, unik: 0.05 },
+    cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   mag: {
-    nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Z poziomem jego moc szybko rośnie.",
-    statystyki: { inteligencja: 5, wytrzymalosc: 3, zrecznosc: 4 },
-    glowna: "inteligencja", dystans: 2, moc: { start: 0.6, naPoziom: 0.04 },
-    cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5 },
+    nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej.",
+    statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 1, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 5 },
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, moc: { start: 0.65, naPoziom: 0.01, przelom: 14, poPrzelomie: 0.06 }, cechy: {},
+    cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5, energia: 18 },
   },
 };
 
 const OPISY_STATYSTYK = {
-  sila: { nazwa: "Siła", opis: "większe obrażenia" },
-  inteligencja: { nazwa: "Inteligencja", opis: "silniejsze czary" },
+  sila: { nazwa: "Siła", opis: "obrażenia wręcz" },
+  zrecznosc: { nazwa: "Zręczność", opis: "uniki" },
+  celnosc: { nazwa: "Celność", opis: "trafienia i krytyki" },
+  obrona: { nazwa: "Obrona", opis: "mniej otrzymanych obrażeń" },
   wytrzymalosc: { nazwa: "Wytrzymałość", opis: "więcej życia" },
-  zrecznosc: { nazwa: "Zręczność", opis: "krytyki i uniki" },
+  kondycja: { nazwa: "Kondycja", opis: "więcej energii na ciosy" },
+  charyzma: { nazwa: "Charyzma", opis: "zastraszanie i lepsze znaleziska" },
+  inteligencja: { nazwa: "Magia", opis: "siła czarów" },
 };
 
 const ZASADY = {
   zycieBazowe: 30,
   zycieZaWytrzymalosc: 4,
   rozrzutObrazen: 3,           // do głównej statystyki dodajemy losowo od 0 do tylu
-  krytykZaZrecznosc: 0.02,     // 5 zręczności = 10% szansy
-  unikZaZrecznosc: 0.01,       // 5 zręczności = 5% szansy, najwyżej 50%
+  bazowaCelnosc: 0.8,          // szansa trafienia bez punktów celności
+  krytykZaCelnosc: 0.012,      // 5 celności = około 6% szansy na krytyk
+  przeliczniki: {              // przy tylu punktach (polowa) wynik to połowa maksimum
+    celnosc: { maks: 0.2, polowa: 10 },
+    zrecznosc: { maks: 0.45, polowa: 50 },
+    obrona: { maks: 0.6, polowa: 50 },
+    charyzma: { maks: 0.25, polowa: 50 },
+  },
+  energiaBazowa: 50,
+  energiaZaKondycje: 4,
+  przyrostEnergii: 5,          // tyle energii wraca co turę, do tego część kondycji
+  przyrostZaKondycje: 0.25,
+  energiaAtaku: 8,             // koszt zwykłego ataku
+  energiaObrony: 22,           // tyle dodatkowo oddaje Obrona, a mikstura tak samo
+  turyTrucizny: 3,
+  progEgzekucji: 0.35,
+  turyOdpornosci: 3,           // tyle tur po ogłuszeniu wroga nie da się ogłuszyć znowu
   mnoznikKrytyka: 2,
   miksturyNaWyprawe: 2,
   leczenieMikstury: 25,
@@ -52,7 +72,7 @@ const ZASADY = {
     { zycie: 0.6, atak: 0.6 },
   ],
   doswiadczenieNaPoziom: 20,   // próg = ta liczba razy obecny poziom
-  punktyZaPoziom: 2,
+  punktyZaPoziom: 3,
   doswiadczenieZaSkarb: 15,
   wzmocnienieStopnia: 0.6,     // każdy kolejny stopień lochu to wrogowie silniejsi o 60%, to samo z rangą
   miejscaWPlecaku: 12,

@@ -9,6 +9,11 @@ function premiaSprzetu(statystyka) {
   return Object.values(postac.ekwipunek).reduce((suma, p) => suma + (p?.premie[statystyka] || 0), 0);
 }
 
+// Specjalne efekty sprzętu, na przykład wampiryzm.
+function premiaEfektow(rodzaj) {
+  return Object.values(postac.ekwipunek).reduce((suma, p) => suma + (p?.efekty?.[rodzaj] || 0), 0);
+}
+
 function stworzPrzedmiot(typ, stopien, dodatek) {
   const premie = {};
   for (const [id, ile] of Object.entries(SPRZET[postac.klasa][typ].premie)) {
@@ -84,7 +89,7 @@ function kosztWytworzenia(typ) {
 
 function blokadaRzemiosla(typ) {
   const { rzemioslo } = SPRZET[postac.klasa][typ];
-  const umiejetnosc = UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).find((u) => u.premie.rzemioslo);
+  const umiejetnosc = UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista).find((u) => u.premie?.rzemioslo);
   if (premia("rzemioslo") < rzemioslo) return `Wymaga: ${umiejetnosc.nazwa}, poziom ${rzemioslo}`;
   if (Object.entries(kosztWytworzenia(typ)).some(([id, ile]) => (postac.materialy[id] || 0) < ile)) return "Brakuje materiałów";
   if (plecakPelny()) return "Plecak jest pełny";
