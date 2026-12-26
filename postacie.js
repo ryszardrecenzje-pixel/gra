@@ -290,7 +290,9 @@ function wygladBohatera(postac) {
   return w;
 }
 
-const narysujBohatera = () => narysuj(element("bohater").querySelector("canvas"), postac.klasa, false, wygladBohatera(postac));
+const narysujBohatera = () => {
+  for (const plotno of [element("bohater").querySelector("canvas"), element("portret")]) narysuj(plotno, postac.klasa, false, wygladBohatera(postac));
+};
 
 // ---------- Ruch ----------
 

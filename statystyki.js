@@ -42,12 +42,14 @@ function silaAtaku() {
 
 const procent = (x) => Math.round(x * 100) + "%";
 
+// Pary [nazwa, wartość] do widoku Postać.
 function opisPochodnych() {
   return [
-    `Atak ${Math.round(silaAtaku() * mocKlasy() * (1 + premia("obrazenia")))}`, `trafienie ${procent(szansaTrafienia())}`,
-    `krytyk ${procent(szansaKrytyka())}`, `unik ${procent(szansaUniku())}`,
-    `pancerz ${procent(pancerz())}`, `zastraszenie ${procent(zastraszenie())}`,
-  ].join(" · ") + (klasa().moc.naPoziom ? ` · moc czarów ${procent(mocKlasy())}` : "");
+    ["Atak", Math.round(silaAtaku() * mocKlasy() * (1 + premia("obrazenia")))], ["Życie", maksZycie()], ["Energia", `${maksEnergia()} (+${przyrostEnergii()} co turę)`],
+    ["Trafienie", procent(szansaTrafienia())], ["Krytyk", procent(szansaKrytyka())], ["Unik", procent(szansaUniku())],
+    ["Pancerz", procent(pancerz())], ["Zastraszenie", procent(zastraszenie())], ["Szczęście do łupów", procent(szczescie())],
+    ...(klasa().moc.start === 1 ? [] : [["Moc klasy", procent(mocKlasy())]]),
+  ];
 }
 
 // ---------- Automatyczne rozdawanie ----------

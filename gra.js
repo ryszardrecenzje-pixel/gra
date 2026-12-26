@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "20";
+const WERSJA = "21";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -108,7 +108,7 @@ function dodajZloto(ile) {
 // Błogosławieństwa i klątwy z wydarzeń trwają do końca wyprawy.
 function opisWplywu() {
   const ile = wyprawa.wplyw?.obrazenia || 0;
-  return (wyprawa.wplyw?.zycieProc ? " · 🍲 najedzony" : "") + (wyprawa.wypite || []).map((id) => " · 🧪 " + ELIKSIRY[id].nazwa).join("") + (ile ? ` · ${ile > 0 ? "✨" : "🥀"} obrażenia ${ile > 0 ? "+" : "−"}${procent(Math.abs(ile))}` : "");
+  return (wyprawa.wplyw?.zycieProc ? "🍲 najedzony " : "") + (wyprawa.wypite || []).map((id) => `🧪 ${ELIKSIRY[id].nazwa} `).join("") + (ile ? `${ile > 0 ? "✨" : "🥀"} obrażenia ${ile > 0 ? "+" : "−"}${procent(Math.abs(ile))}` : "");
 }
 
 function dodajDoswiadczenie(ile) {
@@ -238,7 +238,7 @@ const SCENY = {
   "tajemne": () => ["Ukryta komnata!", "Czeka tu ktoś groźniejszy od poprzedniego bossa. Pokonany zostawia legendarny sprzęt. Loch masz już zaliczony."],
   "zwycięstwo": () => [wyprawa.tajna ? "🏆 Ukryty boss pokonany!" : "🏆 Loch ukończony!", wyprawa.tajna ? "Legendarny przedmiot czeka w plecaku." : `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
   "utrudnienie": () => ["Strażnik pokonany!", "Otchłań żąda zapłaty. Wybierz utrudnienie, które zostanie do końca wyprawy. Każde poprawia też znaleziska."],
-  "miasto": () => ["Miasto", "Tu wydasz złoto. Sprzęt z plecaka sprzedasz niżej, w zakładce Ekwipunek."],
+  "miasto": () => ["Miasto", "Tu wydasz złoto. Sprzęt z plecaka sprzedasz w widoku Ekwipunek."],
   "arena": () => [`Fala ${wyprawa.arena.fala - 1} pokonana!`, `W puli masz ${wyprawa.arena.zloto} złota. Możesz odejść z całością albo walczyć dalej. Po porażce dostaniesz tylko połowę.`],
   "porażka": () => ["Porażka", wyprawa.arena ? `Z puli zostaje ci ${wyprawa.arena.zloto} złota.` : "Zachowujesz poziom, sprzęt i materiały."],
 };
@@ -326,11 +326,9 @@ function rysuj() {
   if (!wyprawa.etap) return;
   const wybrany = document.activeElement?.dataset.klucz;
   rysujZycie();
-  element("postac-nazwa").textContent = `${nazwaSpecjalizacji()}, poziom ${postac.poziom}` + opisTytulu();
-  ustawPasek(element("doswiadczenie"), postac.doswiadczenie, progPoziomu());
-  element("doswiadczenie-opis").textContent = `${postac.doswiadczenie} / ${progPoziomu()}`;
-  element("zloto").textContent = `🪙 Złoto: ${postac.zloto}` + opisWplywu();
-  element("punkty").textContent = postac.punkty ? `Punkty do rozdania: ${postac.punkty}` : `Zabójstwa: ${postac.zabojstwa}`;
+  rysujPasek();
+  element("punkty").textContent = postac.punkty ? `Punkty do rozdania: ${postac.punkty}` : "Każdy nowy poziom daje 3 punkty do rozdania.";
+  element("zabojstwa").textContent = `Pokonani wrogowie: ${postac.zabojstwa}`;
   element("komnata").textContent = opisMiejsca();
 
   element("statystyki").replaceChildren(...Object.keys(postac.statystyki).map((id) => {
@@ -350,7 +348,11 @@ function rysuj() {
   }));
   element("rozdaj-automatycznie").hidden = !postac.punkty;
   element("rozdaj-automatycznie").disabled = zajete;
-  element("pochodne").textContent = opisPochodnych();
+  element("pochodne").replaceChildren(...opisPochodnych().map(([nazwa, ile]) => {
+    const pole = napis("li", nazwa);
+    pole.append(napis("strong", ile));
+    return pole;
+  }));
   document.body.classList.toggle("w-walce", wyprawa.etap === "walka");
   rysujMape();
   rysujMiasto();
@@ -379,7 +381,6 @@ function napis(znacznik, tekst, nazwaKlasy = "") {
 }
 
 function rysujDrzewko() {
-  element("zakladka-przycisk-umiejetnosci").textContent = "Umiejętności" + (postac.punktyUmiejetnosci ? ` (${postac.punktyUmiejetnosci})` : "");
   const odNowa = element("od-nowa");
   delete odNowa.dataset.pewny;
   odNowa.textContent = "Rozdaj wszystkie punkty od nowa";
@@ -421,14 +422,6 @@ function kliknijOdNowa() {
   zapiszPostep();
 }
 
-function pokazEkran(gra) {
-  element("ekran-wyboru").hidden = gra;
-  for (const id of ["ekran-gry", "panel-postaci", "panel-dziennika", "panel-zakladek"]) element(id).hidden = !gra;
-  if (gra) return;
-  document.body.classList.remove("w-walce");
-  rysujWybor();
-}
-
 // Nekromantę odblokowuje pokonanie smoka dowolną postacią.
 const nekromantaOdblokowany = () => Boolean(ustawienia.nekromanta) || Object.keys(KLASY).some((id) => odczytajStan(id)?.postac.ukonczone.twierdza);
 
@@ -460,7 +453,7 @@ function rysujWybor() {
   }));
 }
 
-document.querySelectorAll("#zakladki button").forEach((b) => { b.onclick = () => pokazZakladke(b.dataset.zakladka); });
+przygotujInterfejs();
 przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();
@@ -468,5 +461,4 @@ przygotujWarsztat();
 element("rozdaj-automatycznie").onclick = rozdajAutomatycznie;
 element("auto-walka").onclick = przelaczAuto;
 element("od-nowa").onclick = kliknijOdNowa;
-pokazZakladke("ekwipunek");
 pokazEkran(false);

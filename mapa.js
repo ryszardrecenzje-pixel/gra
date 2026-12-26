@@ -68,7 +68,7 @@ function rysujMape() {
     b.setAttribute("aria-pressed", id === wyprawa.loch);
     b.dataset.klucz = "loch-" + id;
     const podpis = napis("div", "", "podpis");
-    podpis.append(napis("strong", l.nazwa), napis("span", `Sugerowany poziom: ${l.poziom}`),
+    podpis.append(napis("strong", l.nazwa), napis("span", `Poziom: ${l.poziom}`),
       napis("small", (postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony") + (postac.tajne[id] ? " ★" : "")));
     b.append(obraz, podpis);
     return b;

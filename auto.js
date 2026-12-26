@@ -35,7 +35,7 @@ function ruchAutomatyczny() {
     || (mozeZaatakowac ? () => uderz(zwyklyAtak()) : bronSie);
 }
 
-const autoDziala = () => Boolean(ustawienia.auto) && wyprawa?.etap === "walka" && !element("ekran-gry").hidden;
+const autoDziala = () => Boolean(ustawienia.auto) && wyprawa?.etap === "walka" && element("ekran-wyboru").hidden;
 
 // Wywoływane po każdym ruchu. Wyłączenie działa od następnej tury.
 function zaplanujAuto() {

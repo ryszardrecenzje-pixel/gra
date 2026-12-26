@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="20">
+<html lang="pl" data-wersja="21">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,12 +13,40 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; padding: 16px; background: var(--tlo); color: var(--tekst); font: 16px/1.5 system-ui, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  h1 { grid-column: 1 / -1; margin: 8px 0 0; font-family: Georgia, serif; color: var(--zloty); text-align: center; }
+  #uklad { max-width: 1420px; margin: 0 auto; display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 20px; align-items: start; }
+  main, .zakladka { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  h1, .tytul { margin: 0; font: 700 1.5rem Georgia, serif; color: var(--zloty); text-align: center; }
+  .tytul { font-size: 2rem; margin-bottom: 12px; }
+
+  /* Pasek boczny */
+  #boczny { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 14px; background: var(--panel); border: 1px solid var(--ramka); border-radius: 10px; }
+  #boczny p { margin: 0; }
+  #karta-postaci { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 10px; align-items: center; }
+  #portret { width: 96px; margin: -20px -16px -4px; }
+  #postac-nazwa { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+  #postac-poziom { font-size: .9rem; color: var(--przygaszony); }
+  #paski { font-size: .9rem; }
+  #paski progress { margin-bottom: 6px; }
+  #zloto { font-weight: 600; color: var(--zloty); }
+  #wplywy { font-size: .85rem; color: #9df08a; }
+  #zakladki { display: flex; flex-direction: column; gap: 4px; }
+  #zakladki button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; text-align: left; font-weight: 500; background: none; color: var(--tekst); border-left: 3px solid transparent; border-radius: 6px; }
+  #zakladki button:hover { background: var(--tlo); }
+  #zakladki button[aria-current] { background: var(--tlo); border-left-color: var(--zloty); color: var(--zloty); font-weight: 700; }
+  .licznik { margin-left: auto; min-width: 24px; padding: 0 7px; border-radius: 12px; background: var(--zloty); color: #231a08; font-size: .85rem; font-weight: 700; text-align: center; }
+  #stan-zapisu { font-size: .8rem; }
+  #belka, #menu-tlo { display: none; }
+  .bez-postaci #boczny, .bez-postaci #belka { display: none; }
+  .bez-postaci #uklad { grid-template-columns: minmax(0, 1000px); justify-content: center; }
+  .podzakladki > .rzad { margin-bottom: 16px; }
+  @media (min-width: 1300px) {
+    #zakladka-gra { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; }
+    #zakladka-gra #dziennik { height: 560px; }
+  }
   h2 { margin: 0 0 8px; font-size: 1.2rem; }
   p { margin: 0 0 8px; }
   section { min-width: 0; background: var(--panel); border: 1px solid var(--ramka); border-radius: 10px; padding: 16px; }
-  .scena { grid-column: 1 / -1; text-align: center; }
+  .scena { text-align: center; }
   .przygaszony { color: var(--przygaszony); }
   .pasek { display: flex; justify-content: space-between; }
   progress { width: 100%; height: 12px; margin-bottom: 8px; appearance: none; border: 0; border-radius: 6px; overflow: hidden; background: var(--tlo); }
@@ -30,10 +58,12 @@
   #energia::-webkit-progress-value { background: #6fc26a; }
   #energia::-moz-progress-bar { background: #6fc26a; }
   #rozdaj-automatycznie { width: 100%; margin-top: 8px; }
-  #pochodne { margin-top: 8px; font-size: .95rem; }
+  #pochodne { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #pochodne li { display: flex; flex-direction: column; padding: 8px 12px; background: var(--tlo); border-radius: 8px; color: var(--przygaszony); font-size: .9rem; }
+  #pochodne strong { color: var(--tekst); font-size: 1.1rem; }
   #od-nowa { margin-top: 20px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
   ul { list-style: none; margin: 0; padding: 0; }
-  #statystyki li { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  #statystyki li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--ramka); }
   #statystyki button { min-height: 32px; padding: 2px 12px; }
   #punkty { color: var(--zloty); font-weight: 600; }
   #akcje { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -48,7 +78,7 @@
   button:hover:enabled { filter: brightness(1.12); }
   button:focus-visible { outline: 3px solid var(--niebieski); outline-offset: 2px; }
   button:disabled { background: var(--ramka); color: var(--przygaszony); cursor: not-allowed; }
-  #dziennik { height: 260px; overflow-y: auto; }
+  #dziennik { font-size: .95rem; height: 170px; overflow-y: auto; }
   .nagroda { color: var(--zloty); }
   .rana { color: #f09a95; }
 
@@ -122,14 +152,13 @@
   .budynek { position: relative; height: 200px; margin-bottom: 12px; overflow: hidden; border: 2px solid #0d0a12; border-radius: 6px; background: linear-gradient(#5f86b8, #a9c4d8 70%, #6f9a52 70%, #557d40); }
   .budynek canvas { position: absolute; bottom: 14px; left: calc(50% - 130px); width: 192px; }
   .budynek canvas + canvas { left: calc(50% + 20px); bottom: 4px; width: 144px; }
-  #miasto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin-top: 20px; text-align: left; }
-  #miasto h2 { text-align: center; }
-  #miasto .przedmiot { grid-template-columns: 40px minmax(0, 1fr); }
-  #miasto .przedmiot-akcje { grid-column: 1 / -1; }
+  #miasto { margin-top: 20px; text-align: left; }
+  #miasto ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 12px; }
+  #miasto .przedmiot { align-content: center; }
 
   /* Mapa */
   #mapa {
-    position: relative; height: 430px; margin-bottom: 12px; overflow: hidden;
+    position: relative; height: 480px; margin-bottom: 12px; overflow: hidden;
     border: 2px solid #0d0a12; border-radius: 6px;
     background: #5d8a4a;
   }
@@ -139,7 +168,7 @@
     display: flex; flex-direction: column; align-items: center; padding: 0; line-height: 1.3;
     background: none; color: var(--tekst); font-size: .9rem;
   }
-  .miejsce canvas { width: 144px; max-width: 100%; margin-bottom: -4px; }
+  .miejsce canvas { width: 128px; max-width: 100%; margin-bottom: -4px; }
   .podpis { display: flex; flex-direction: column; padding: 5px 10px; background: #1d1826e6; border: 2px solid var(--ramka); border-radius: 8px; }
   .miejsce span { color: #9df08a; font-weight: 400; }
   .miejsce.trudne span { color: #f5a59f; }
@@ -160,10 +189,7 @@
   .usun { margin-top: 6px; background: none; color: var(--przygaszony); font-weight: 400; text-decoration: underline; }
 
   /* Drzewko umiejętności */
-  #panel-zakladek { grid-column: 1 / -1; }
-  #zakladki { display: flex; gap: 8px; margin-bottom: 16px; }
-  #zakladki button { flex: 1; padding: 8px 6px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
-  #zakladki button[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
+  h3 { margin: 0 0 8px; font-size: 1.05rem; }
   .dwie-kolumny { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .przedmiot { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px; margin-bottom: 8px; background: var(--tlo); border: 2px solid var(--ramka); border-radius: 8px; }
   .przedmiot.zalozony { border-color: var(--niebieski); }
@@ -224,8 +250,21 @@
   .umiejetnosc.dostepna small { color: var(--zloty); }
   .umiejetnosc[aria-disabled="true"] { cursor: default; }
 
+  @media (max-width: 900px) {
+    body { padding: 0 12px 12px; }
+    #uklad { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .bez-postaci { padding-top: 16px; }
+    #belka { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px; margin: 0 -12px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--ramka); }
+    #belka-stan { flex: 1; font-size: .92rem; font-weight: 600; text-align: right; }
+    #menu-przycisk { position: relative; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+    #menu-kropka { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--zloty); }
+    #boczny { position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(290px, 86vw); max-height: none; border-radius: 0; visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
+    .menu-otwarte #boczny { visibility: visible; transform: none; }
+    .menu-otwarte #menu-tlo { display: block; position: fixed; inset: 0; z-index: 40; background: #000a; }
+    #drzewko { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
   @media (max-width: 640px) {
-    main { grid-template-columns: minmax(0, 1fr); }
+    section { padding: 12px; }
     .przedmiot { grid-template-columns: 40px minmax(0, 1fr); }
     .przedmiot-akcje { grid-column: 1 / -1; flex-direction: row; }
     .przedmiot-akcje button { flex: 1; }
@@ -241,21 +280,50 @@
     .w-walce #akcje { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #17141ff2; border-top: 1px solid var(--ramka); }
     .w-walce #akcje button { flex: 1 1 30%; min-height: 48px; padding: 4px 6px; font-size: .88rem; line-height: 1.2; }
     #porada { flex-direction: column; align-items: stretch; }
-    #zakladki { gap: 4px; flex-wrap: wrap; }
-
-    #zakladki button { flex: 1 1 auto; padding: 8px 4px; font-size: .9rem; }
-    #osiagniecia, #wybor, #drzewko, #miasto, .dwie-kolumny, #przepisy, .karty, #bieglosci { grid-template-columns: 1fr; }
+    #osiagniecia, #wybor, #miasto ul, .dwie-kolumny, #przepisy, .karty, #bieglosci { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .zamach { animation: none !important; }
+    #boczny { transition: none !important; }
   }
 </style>
 </head>
 <body>
-<main>
+<div id="uklad">
+<header id="belka">
+  <button id="menu-przycisk" aria-expanded="false" aria-controls="boczny">☰ Menu<span id="menu-kropka" hidden></span></button>
+  <span id="belka-stan"></span>
+</header>
+<div id="menu-tlo"></div>
+<aside id="boczny">
   <h1>RPG Rozwój</h1>
+  <div id="karta-postaci">
+    <canvas id="portret" aria-hidden="true"></canvas>
+    <div><h2 id="postac-nazwa"></h2><p id="postac-poziom"></p><p id="zloto"></p></div>
+  </div>
+  <div id="paski">
+    <div class="pasek"><span>Życie</span><span id="zycie-opis"></span></div>
+    <progress id="zycie" aria-label="Życie"></progress>
+    <div class="pasek"><span>Doświadczenie</span><span id="doswiadczenie-opis"></span></div>
+    <progress id="doswiadczenie" aria-label="Doświadczenie"></progress>
+    <p id="wplywy"></p>
+  </div>
+  <nav id="zakladki" aria-label="Menu gry">
+    <button data-zakladka="gra"><span aria-hidden="true">🗺️</span>Przygoda</button>
+    <button data-zakladka="postac"><span aria-hidden="true">💪</span>Postać<span class="licznik" id="licznik-postac" hidden></span></button>
+    <button data-zakladka="ekwipunek"><span aria-hidden="true">🎒</span>Ekwipunek</button>
+    <button data-zakladka="umiejetnosci"><span aria-hidden="true">🌳</span>Umiejętności<span class="licznik" id="licznik-umiejetnosci" hidden></span></button>
+    <button data-zakladka="rozwoj"><span aria-hidden="true">✨</span>Rozwój<span class="licznik" id="licznik-rozwoj" hidden></span></button>
+    <button data-zakladka="rzemioslo"><span aria-hidden="true">🔨</span>Rzemiosło</button>
+    <button data-zakladka="osiagniecia"><span aria-hidden="true">🏆</span>Osiągnięcia</button>
+    <button data-zakladka="pomoc"><span aria-hidden="true">⚙️</span>Pomoc i ustawienia</button>
+  </nav>
+  <p id="stan-zapisu" class="przygaszony"></p>
+</aside>
+<main>
 
   <section class="scena" id="ekran-wyboru">
+    <p class="tytul">RPG Rozwój</p>
     <h2>Wybierz klasę postaci</h2>
     <div id="wybor"></div>
     <details id="wczytywanie">
@@ -268,6 +336,7 @@
 
   </section>
 
+  <div class="zakladka" id="zakladka-gra">
   <section class="scena" id="ekran-gry">
     <p id="komnata" class="przygaszony"></p>
     <div id="mapa">
@@ -300,54 +369,48 @@
       <progress id="energia" aria-label="Energia"></progress>
     </div>
     <div id="akcje"></div>
-    <div id="miasto" hidden>
-      <div><h2>Kupiec</h2><div class="budynek" id="budynek-kupiec" aria-hidden="true"></div><ul id="kupiec"></ul></div>
-      <div><h2>Kowal</h2><div class="budynek" id="budynek-kowal" aria-hidden="true"></div><ul id="kowal"></ul></div>
-      <div><h2>Zlecenia</h2><div class="budynek" id="budynek-zlecenia" aria-hidden="true"></div><ul id="zlecenia"></ul></div>
-      <div><h2>Karczma</h2><div class="budynek" id="budynek-karczma" aria-hidden="true"></div><ul id="karczma"></ul></div>
+    <div id="miasto" class="podzakladki" hidden>
+      <div data-tytul="🛒 Kupiec"><div class="budynek" id="budynek-kupiec" aria-hidden="true"></div><ul id="kupiec"></ul></div>
+      <div data-tytul="⚒️ Kowal"><div class="budynek" id="budynek-kowal" aria-hidden="true"></div><ul id="kowal"></ul></div>
+      <div data-tytul="📜 Zlecenia"><div class="budynek" id="budynek-zlecenia" aria-hidden="true"></div><ul id="zlecenia"></ul></div>
+      <div data-tytul="🍲 Karczma"><div class="budynek" id="budynek-karczma" aria-hidden="true"></div><ul id="karczma"></ul></div>
     </div>
-  </section>
-
-  <section id="panel-postaci">
-    <h2 id="postac-nazwa"></h2>
-    <div class="pasek"><span>Życie</span><span id="zycie-opis"></span></div>
-    <progress id="zycie" aria-label="Życie"></progress>
-    <div class="pasek"><span>Doświadczenie</span><span id="doswiadczenie-opis"></span></div>
-    <progress id="doswiadczenie" aria-label="Doświadczenie"></progress>
-    <p id="zloto"></p>
-    <p id="punkty"></p>
-    <ul id="statystyki"></ul>
-    <button id="rozdaj-automatycznie" hidden>Rozdaj automatycznie</button>
-    <p id="pochodne" class="przygaszony"></p>
   </section>
 
   <section id="panel-dziennika">
     <h2>Dziennik</h2>
     <ul id="dziennik" aria-live="polite"></ul>
-    <p id="stan-zapisu" class="przygaszony"></p>
+  </section>
+  </div>
+
+  <section class="zakladka" id="zakladka-postac" hidden>
+    <h2>Postać</h2>
+    <div class="dwie-kolumny">
+      <div>
+        <p id="punkty"></p>
+        <ul id="statystyki"></ul>
+        <button id="rozdaj-automatycznie" hidden>Rozdaj automatycznie</button>
+      </div>
+      <div>
+        <h3>W walce</h3>
+        <ul id="pochodne"></ul>
+        <p id="zabojstwa" class="przygaszony"></p>
+      </div>
+    </div>
   </section>
 
-  <section id="panel-zakladek">
-    <div id="zakladki">
-      <button data-zakladka="ekwipunek">Ekwipunek</button>
-      <button data-zakladka="umiejetnosci" id="zakladka-przycisk-umiejetnosci">Umiejętności</button>
-      <button data-zakladka="rozwoj" id="zakladka-przycisk-rozwoj">Rozwój</button>
-      <button data-zakladka="rzemioslo">Rzemiosło</button>
-      <button data-zakladka="osiagniecia">Osiągnięcia</button>
-      <button data-zakladka="pomoc">Pomoc</button>
-    </div>
-
-    <div class="zakladka" id="zakladka-ekwipunek">
+    <section class="zakladka" id="zakladka-ekwipunek" hidden>
+      <h2>Ekwipunek</h2>
       <p id="uwaga-sprzet" class="przygaszony">Sprzęt zmienisz po walce.</p>
       <div class="dwie-kolumny">
         <div>
-          <h2>Założone</h2>
+          <h3>Założone</h3>
           <ul id="zalozone"></ul>
           <ul id="zestawy"></ul>
         </div>
         <div>
-          <h2 id="plecak-tytul"></h2>
-          <p id="plecak-pusty" class="przygaszony">Pusto. Sprzęt znajdziesz w skrzyni w lochu albo wytworzysz w zakładce Rzemiosło.</p>
+          <h3 id="plecak-tytul"></h3>
+          <p id="plecak-pusty" class="przygaszony">Pusto. Sprzęt znajdziesz w skrzyni w lochu albo wytworzysz w widoku Rzemiosło.</p>
           <div id="porzadek">
             <label>Pokaż <select id="filtr"><option value="">wszystko</option></select></label>
             <label>Sortuj <select id="sortowanie">
@@ -361,31 +424,38 @@
           <ul id="plecak"></ul>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="zakladka" id="zakladka-umiejetnosci">
+    <section class="zakladka" id="zakladka-umiejetnosci" hidden>
       <h2>Drzewko umiejętności</h2>
       <p id="punkty-umiejetnosci"></p>
       <div id="drzewko"></div>
       <button id="od-nowa"></button>
-    </div>
+    </section>
 
-    <div class="zakladka" id="zakladka-rozwoj">
-      <h2>Specjalizacja</h2>
+    <section class="zakladka" id="zakladka-rozwoj" hidden>
+      <h2>Rozwój</h2>
+      <div class="podzakladki">
+      <div data-tytul="⭐ Specjalizacja">
       <p id="specjalizacja-opis" class="przygaszony"></p>
       <ul id="specjalizacje" class="karty"></ul>
-      <h2>Talenty</h2>
+      </div>
+      <div data-tytul="🎖️ Talenty">
       <p id="talenty-opis" class="przygaszony"></p>
       <ul id="talenty" class="karty"></ul>
-      <h2>Mistrzostwo bez limitu</h2>
+      </div>
+      <div data-tytul="♾️ Mistrzostwo">
       <p class="przygaszony">Gdy cała droga w drzewku jest pełna, kolejne punkty umiejętności wzmacniają ją bez końca.</p>
       <ul id="mistrzostwo" class="karty"></ul>
-      <h2>Biegłości</h2>
+      </div>
+      <div data-tytul="🥋 Biegłości">
       <p class="przygaszony">Rosną same od tego, jak walczysz. Zostają nawet po rozdaniu punktów od nowa.</p>
       <ul id="bieglosci"></ul>
-    </div>
+      </div>
+      </div>
+    </section>
 
-    <div class="zakladka" id="zakladka-rzemioslo">
+    <section class="zakladka" id="zakladka-rzemioslo" hidden>
       <h2>Rzemiosło</h2>
       <p id="rzemioslo-poziom" class="nagroda"></p>
       <div class="pasek"><span>Wprawa</span><span id="rzemioslo-wprawa"></span></div>
@@ -400,14 +470,14 @@
       </div>
       <div id="runy-w-torbie" class="rzad" role="group" aria-label="Runa do wstawienia"></div>
       <ul id="przepisy"></ul>
-    </div>
+    </section>
 
-    <div class="zakladka" id="zakladka-osiagniecia">
+    <section class="zakladka" id="zakladka-osiagniecia" hidden>
       <h2 id="osiagniecia-tytul"></h2>
       <ul id="osiagniecia"></ul>
-    </div>
+    </section>
 
-    <div class="zakladka" id="zakladka-pomoc">
+    <section class="zakladka" id="zakladka-pomoc" hidden>
       <div class="dwie-kolumny">
         <div>
           <h2>Ustawienia</h2>
@@ -425,37 +495,38 @@
           <ul id="lista-porad"></ul>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 </main>
-<script src="dane.js?v=20"></script>
-<script src="umiejetnosci.js?v=20"></script>
-<script src="zapis.js?v=20"></script>
-<script src="rysik.js?v=20"></script>
-<script src="bron.js?v=20"></script>
-<script src="postacie.js?v=20"></script>
-<script src="ikony.js?v=20"></script>
-<script src="efekty.js?v=20"></script>
-<script src="animacje.js?v=20"></script>
-<script src="statystyki.js?v=20"></script>
-<script src="przedmioty.js?v=20"></script>
-<script src="ekwipunek.js?v=20"></script>
-<script src="warsztat.js?v=20"></script>
-<script src="lochy.js?v=20"></script>
-<script src="mapa.js?v=20"></script>
-<script src="wydarzenia.js?v=20"></script>
-<script src="miasto.js?v=20"></script>
-<script src="arena.js?v=20"></script>
-<script src="tla.js?v=20"></script>
-<script src="krainy.js?v=20"></script>
-<script src="zywioly.js?v=20"></script>
-<script src="rozwoj.js?v=20"></script>
-<script src="zlecenia.js?v=20"></script>
-<script src="otchlan.js?v=20"></script>
-<script src="osiagniecia.js?v=20"></script>
-<script src="walka.js?v=20"></script>
-<script src="pomoc.js?v=20"></script>
-<script src="auto.js?v=20"></script>
-<script src="gra.js?v=20"></script>
+</div>
+<script src="dane.js?v=21"></script>
+<script src="umiejetnosci.js?v=21"></script>
+<script src="zapis.js?v=21"></script>
+<script src="rysik.js?v=21"></script>
+<script src="bron.js?v=21"></script>
+<script src="postacie.js?v=21"></script>
+<script src="ikony.js?v=21"></script>
+<script src="efekty.js?v=21"></script>
+<script src="animacje.js?v=21"></script>
+<script src="statystyki.js?v=21"></script>
+<script src="przedmioty.js?v=21"></script>
+<script src="ekwipunek.js?v=21"></script>
+<script src="warsztat.js?v=21"></script>
+<script src="lochy.js?v=21"></script>
+<script src="mapa.js?v=21"></script>
+<script src="wydarzenia.js?v=21"></script>
+<script src="miasto.js?v=21"></script>
+<script src="arena.js?v=21"></script>
+<script src="tla.js?v=21"></script>
+<script src="krainy.js?v=21"></script>
+<script src="zywioly.js?v=21"></script>
+<script src="rozwoj.js?v=21"></script>
+<script src="zlecenia.js?v=21"></script>
+<script src="otchlan.js?v=21"></script>
+<script src="osiagniecia.js?v=21"></script>
+<script src="walka.js?v=21"></script>
+<script src="pomoc.js?v=21"></script>
+<script src="interfejs.js?v=21"></script>
+<script src="auto.js?v=21"></script>
+<script src="gra.js?v=21"></script>
 </body>
 </html>

@@ -259,7 +259,3 @@ function przygotujPlecak() {
   element("rozbierz-zwykle").onclick = rozbierzZwykle;
 }
 
-function pokazZakladke(nazwa) {
-  document.querySelectorAll("#zakladki button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.zakladka === nazwa));
-  document.querySelectorAll(".zakladka").forEach((z) => { z.hidden = z.id !== "zakladka-" + nazwa; });
-}

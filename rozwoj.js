@@ -158,7 +158,7 @@ const rozwinMistrzostwo = (i) => rozwin(postac.punktyUmiejetnosci > 0 && drogaPe
 
 function rysujRozwoj() {
   const doWyboru = Math.max(0, wolneTalenty()) + (wyborSpecjalizacji() && [0, 1, 2, 3].some((i) => punktyWDrodze(i) >= punktyNaDroge(i)) ? 1 : 0);
-  element("zakladka-przycisk-rozwoj").textContent = "Rozwój" + (doWyboru ? ` (${doWyboru})` : "");
+  ustawLicznik("rozwoj", doWyboru);
   const drogi = UMIEJETNOSCI[postac.klasa].slice(0, 4), stopien = stopienSpecjalizacji();
 
   element("specjalizacja-opis").textContent = stopien === 2
