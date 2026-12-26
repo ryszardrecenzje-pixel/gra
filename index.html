@@ -136,9 +136,9 @@
 
   .ikona { width: 48px; margin: 0 auto; }
   .przedmiot-ikona canvas:not(.ikona) { width: 72px; margin: -12px; }
-  #materialy { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
-  #materialy span { display: flex; align-items: center; gap: 6px; }
-  #materialy .ikona { width: 24px; }
+  .materialy { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  .materialy span { display: flex; align-items: center; gap: 6px; }
+  .materialy .ikona { width: 24px; }
 
   #towarzysz-2 { --rozmiar: .7; --rzad: .8; z-index: 3; }
   .karta-towarzysza { padding: 14px; margin-bottom: 14px; background: var(--tlo); border: 2px solid var(--ramka); border-radius: 10px; }
@@ -247,7 +247,7 @@
   .przedmiot-opis { display: flex; flex-direction: column; font-size: .95rem; line-height: 1.4; }
   .przedmiot-opis span { color: var(--przygaszony); }
   .przedmiot-akcje { display: flex; flex-direction: column; gap: 6px; }
-  #materialy { white-space: pre-wrap; font-weight: 600; }
+  .materialy { white-space: pre-wrap; font-weight: 600; }
   #przepisy, .karty, #bieglosci { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
   #przepisy .przedmiot, .karty .przedmiot { align-content: center; }
   .karty { margin-bottom: 20px; }
@@ -257,6 +257,10 @@
 
   #punkty-umiejetnosci { color: var(--zloty); font-weight: 600; }
   #drzewko { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 10px; }
+  .przedmiot-opis .lepszy { color: #8fdc7c; font-weight: 700; }
+  .przedmiot-opis .gorszy { color: #f0958c; font-weight: 700; }
+  #zakladki button.nowe::after { content: "nowe"; margin-left: auto; padding: 0 8px; border-radius: 99px; background: var(--niebieski); color: #10131f; font-size: .78rem; font-weight: 700; }
+  #zakladki button.nowe:has(.licznik:not([hidden]))::after { content: none; }
   .galaz > p { font-size: .85rem; text-align: center; min-height: 2.6em; line-height: 1.3; }
   .galaz h3 { margin: 0; font-size: 1rem; text-align: center; }
   .umiejetnosc { position: relative; display: flex; flex-direction: column; width: 100%; padding: 8px 9px; font-size: .88rem; line-height: 1.35; text-align: left; background: var(--tlo); color: var(--przygaszony); border: 2px solid var(--ramka); }
@@ -279,6 +283,7 @@
     #menu-przycisk { position: relative; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
     #menu-kropka { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--zloty); }
     #zakladki button { min-height: 44px !important; }
+    .plecak-pierwszy > :last-child { order: -1; }
     #boczny { position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(290px, 86vw); max-height: none; border-radius: 0; visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
     .menu-otwarte #boczny { visibility: visible; transform: none; }
     .menu-otwarte #menu-tlo { display: block; position: fixed; inset: 0; z-index: 40; background: #000a; }
@@ -332,7 +337,7 @@
   <nav id="zakladki" aria-label="Menu gry">
     <button data-zakladka="gra"><span aria-hidden="true">🗺️</span>Przygoda</button>
     <button data-zakladka="postac"><span aria-hidden="true">💪</span>Postać<span class="licznik" id="licznik-postac" hidden></span></button>
-    <button data-zakladka="ekwipunek"><span aria-hidden="true">🎒</span>Ekwipunek</button>
+    <button data-zakladka="ekwipunek"><span aria-hidden="true">🎒</span>Ekwipunek<span class="licznik" id="licznik-ekwipunek" hidden></span></button>
     <button data-zakladka="umiejetnosci"><span aria-hidden="true">🌳</span>Umiejętności<span class="licznik" id="licznik-umiejetnosci" hidden></span></button>
     <button data-zakladka="rozwoj"><span aria-hidden="true">✨</span>Rozwój<span class="licznik" id="licznik-rozwoj" hidden></span></button>
     <button data-zakladka="rzemioslo"><span aria-hidden="true">🔨</span>Rzemiosło</button>
@@ -440,7 +445,7 @@
     <section class="zakladka" id="zakladka-ekwipunek" hidden>
       <h2>Ekwipunek</h2>
       <p id="uwaga-sprzet" class="przygaszony">Sprzęt zmienisz po walce.</p>
-      <div class="dwie-kolumny">
+      <div class="dwie-kolumny plecak-pierwszy">
         <div>
           <h3>Założone</h3>
           <ul id="zalozone"></ul>
@@ -452,12 +457,14 @@
           <div id="porzadek">
             <label>Pokaż <select id="filtr"><option value="">wszystko</option></select></label>
             <label>Sortuj <select id="sortowanie">
+              <option value="najlepsze">najlepsze dla ciebie</option>
               <option value="nowe">od najnowszych</option>
               <option value="jakosc">według jakości</option>
               <option value="ranga">według rangi</option>
               <option value="miejsce">według rodzaju</option>
             </select></label>
           </div>
+          <button id="zaloz-najlepsze">⬆️ Załóż najlepsze</button>
           <button id="rozbierz-zwykle">Rozbierz zwykłe i solidne</button>
           <ul id="plecak"></ul>
         </div>
@@ -499,7 +506,8 @@
       <div class="pasek"><span>Wprawa</span><span id="rzemioslo-wprawa"></span></div>
       <progress id="rzemioslo-pasek" aria-label="Wprawa w rzemiośle"></progress>
       <p class="przygaszony">Wprawa rośnie z każdą pracą i rozebranym przedmiotem, bez limitu. Lepsza jakość wymaga wyższego poziomu, rzadszych materiałów i ukończonych lochów.</p>
-      <p id="materialy"></p>
+      <p id="materialy" class="materialy"></p>
+      <details id="materialy-ramka"><summary id="materialy-reszta-tytul"></summary><p id="materialy-reszta" class="materialy"></p></details>
       <div id="miejsca-przepisow" class="rzad" role="group" aria-label="Rodzaj wyrobu"></div>
       <div id="jakosci-przepisow" class="rzad" role="group" aria-label="Jakość"></div>
       <div id="wybory-przepisow">
@@ -541,6 +549,7 @@
         <div>
           <h2>Ustawienia</h2>
           <p><label><input type="checkbox" id="porady-wlaczone"> Pokazuj porady w trakcie gry</label></p>
+          <p><label><input type="checkbox" id="cale-menu"> Pokazuj całe menu od początku</label></p>
           <h2>Przenieś postać na inne urządzenie</h2>
           <p class="przygaszony">Kod zawiera całą postać. Warto go też zachować jako kopię zapasową.</p>
           <button id="kod-kopiuj">Skopiuj kod zapisu</button>

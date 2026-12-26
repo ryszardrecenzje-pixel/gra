@@ -76,6 +76,7 @@ function zmienUstawienia(zmiany) {
 
 function rysujUstawienia() {
   element("porady-wlaczone").checked = !ustawienia.bezPorad;
+  element("cale-menu").checked = Boolean(ustawienia.caleMenu);
 }
 
 // ---------- Podgląd następnego punktu ----------
@@ -162,6 +163,7 @@ function przygotujPomoc() {
     zmienUstawienia(z.target.checked ? { bezPorad: false, poznane: [] } : { bezPorad: true });
     rysuj();
   };
+  element("cale-menu").onchange = (z) => { zmienUstawienia({ caleMenu: z.target.checked }); rysuj(); };
   element("kod-kopiuj").onclick = skopiujKod;
   element("kod-wczytaj").onclick = wczytajKod;
   document.addEventListener("keydown", obsluzKlawisz);

@@ -311,17 +311,32 @@ function rzadPrzyciskow(pole, lista, pole2, klucz) {
   }));
 }
 
+// Materiały, których wymagają przepisy z wybranej grupy.
+function materialyGrupy() {
+  const koszty = wybor.grupa in MIEJSCA
+    ? Object.keys(SPRZET[postac.klasa]).filter((typ) => SPRZET[postac.klasa][typ].miejsce === wybor.grupa).map((typ) => kosztWytworzenia(typ, wybor.jakosc, domieszkaDla(wybor.jakosc)))
+    : wybor.grupa === "ulepszanie"
+      ? [...Object.values(postac.ekwipunek).filter(Boolean).flatMap((p) => Object.entries(ULEPSZENIA).filter(([id]) => id !== "jakosc" || nastepnaJakosc(p)).map(([, u]) => u.koszt(p))),
+        ...(klasa().cios.przywolanie ? Object.keys(CZESCI_SZKIELETU).map(kosztCzesci) : [])]
+      : Object.values(INNE_PRZEPISY).filter((p) => p.grupa === wybor.grupa).map((p) => p.koszt);
+  return new Set(koszty.flatMap(Object.keys));
+}
+
 function rysujRzemioslo() {
   const { poziom, doswiadczenie } = postac.warsztat, zeSzkolenia = premia("rzemioslo");
   element("rzemioslo-poziom").textContent = `${tytulRzemiosla()}, poziom ${poziomRzemiosla()}` + (zeSzkolenia ? ` (w tym ${zeSzkolenia} z drzewka)` : "") + `. Szansa na arcydzieło: ${procent(szansaArcydziela())}.`;
   ustawPasek(element("rzemioslo-pasek"), doswiadczenie, progRzemiosla());
   element("rzemioslo-wprawa").textContent = `${doswiadczenie} / ${poziom * WARSZTAT.doswiadczenieNaPoziom}`;
-  element("materialy").replaceChildren(...Object.entries(MATERIALY).map(([id, m]) => {
+  // Na wierzchu tylko materiały potrzebne do tego, co widać niżej. Reszta jest zwinięta.
+  const potrzebne = materialyGrupy(), pola = Object.fromEntries(Object.entries(MATERIALY).map(([id, m]) => {
     const pole = napis("span", "", postac.materialy[id] ? "" : "przygaszony");
     pole.append(ikonaMaterialu(id), `${m.nazwa}: ${postac.materialy[id] || 0}`);
     pole.title = m.skad;
-    return pole;
+    return [id, pole];
   }));
+  element("materialy").replaceChildren(...Object.keys(pola).filter((id) => potrzebne.has(id)).map((id) => pola[id]));
+  element("materialy-reszta").replaceChildren(...Object.keys(pola).filter((id) => !potrzebne.has(id)).map((id) => pola[id]));
+  element("materialy-reszta-tytul").textContent = `Pozostałe materiały (${Object.keys(pola).filter((id) => !potrzebne.has(id) && postac.materialy[id]).length} w torbie)`;
 
   rzadPrzyciskow("miejsca-przepisow", [...Object.entries(MIEJSCA), ...Object.entries(INNE_GRUPY)], "grupa", "miejsce-");
   const sprzet = wybor.grupa in MIEJSCA, ulepszanie = wybor.grupa === "ulepszanie";

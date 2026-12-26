@@ -109,6 +109,38 @@ function porownanie(p) {
   return "Po zamianie: " + (Object.keys(roznice).length ? opisPremii(roznice) : "bez zmian w statystykach");
 }
 
+// Ile razy silniejsza będzie postać w tym przedmiocie niż teraz. Liczy też efekty, których nie widać w statystykach.
+const ocenaZeSprzetem = () => ocenaPostaci() * (1 + premia("wampiryzm") * 2 + premia("zatrucie") + premia("kolce") * 0.3 + premia("leczenieProc") + premia("kontra") * 0.2);
+function ocenaZamiany(p) {
+  const { miejsce } = wzorPrzedmiotu(p), obecny = postac.ekwipunek[miejsce], teraz = ocenaZeSprzetem();
+  postac.ekwipunek[miejsce] = p;
+  const potem = ocenaZeSprzetem();
+  if (obecny) postac.ekwipunek[miejsce] = obecny; else delete postac.ekwipunek[miejsce];
+  return potem / teraz - 1;
+}
+const PROG_LEPSZEGO = 0.005; // mniejszej różnicy nie widać w grze
+
+function znakZamiany(p) {
+  const zysk = ocenaZamiany(p), ile = `${(Math.abs(zysk) * 100).toFixed(1).replace(".", ",")}%`;
+  return zysk > PROG_LEPSZEGO ? napis("span", `▲ Lepszy o ${ile}`, "lepszy") : zysk < -PROG_LEPSZEGO ? napis("span", `▼ Słabszy o ${ile}`, "gorszy") : napis("span", "= Podobny", "przygaszony");
+}
+
+// Zakłada wszystko, co wzmacnia postać. Powtarza, bo części zestawów wpływają na siebie nawzajem.
+function zalozNajlepsze() {
+  if (wWalce()) return;
+  let ile = 0;
+  for (let proba = 0; proba < 3; proba++) for (const miejsce of Object.keys(MIEJSCA)) {
+    const kandydaci = postac.plecak.map((p, i) => [ocenaZamiany(p), i]).filter(([zysk, i]) => zysk > PROG_LEPSZEGO && wzorPrzedmiotu(postac.plecak[i]).miejsce === miejsce);
+    if (!kandydaci.length) continue;
+    const [, numer] = kandydaci.reduce((a, b) => (b[0] > a[0] ? b : a)), poprzedni = postac.ekwipunek[miejsce];
+    postac.ekwipunek[miejsce] = postac.plecak[numer];
+    postac.plecak.splice(numer, 1, ...(poprzedni ? [poprzedni] : []));
+    ile++;
+  }
+  zapisz(ile ? `Zakładasz najlepszy sprzęt. Zmiany: ${ile}.` : "Masz już na sobie najlepszy sprzęt.");
+  poZmianieSprzetu();
+}
+
 const opisMaterialow = (lista) => Object.entries(lista)
   .map(([id, ile]) => `${MATERIALY[id].ikona} ${MATERIALY[id].nazwa} ${ile}`).join(", ");
 
@@ -197,7 +229,8 @@ function przyciskSprzetu(tekst, etykieta, klucz, dzialanie, wylaczony) {
 function kartaPrzedmiotu(ikona, tytul, wiersze, przyciski, nazwaKlasy = "") {
   const karta = napis("li", "", "przedmiot " + nazwaKlasy);
   const tekst = napis("div", "", "przedmiot-opis");
-  tekst.append(napis("strong", tytul), ...wiersze.filter(Boolean).map((w) => napis("span", w)));
+  // wiersz: tekst albo gotowy element
+  tekst.append(napis("strong", tytul), ...wiersze.filter(Boolean).map((w) => (typeof w === "string" ? napis("span", w) : w)));
   // ikona: znak albo narysowany obrazek
   const ikonka = napis("div", "", "przedmiot-ikona");
   ikonka.append(ikona);
@@ -212,6 +245,7 @@ function kartaPrzedmiotu(ikona, tytul, wiersze, przyciski, nazwaKlasy = "") {
 }
 
 const SORTOWANIE = {
+  najlepsze: (a, b) => ocenaZamiany(b[0]) - ocenaZamiany(a[0]),
   nowe: (a, b) => b[1] - a[1],
   jakosc: (a, b) => KOLEJNOSC_JAKOSCI.indexOf(b[0].jakosc) - KOLEJNOSC_JAKOSCI.indexOf(a[0].jakosc) || b[0].stopien - a[0].stopien,
   ranga: (a, b) => b[0].stopien - a[0].stopien,
@@ -243,13 +277,16 @@ function rysujEkwipunek() {
   element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
   element("plecak").replaceChildren(...ulozonyPlecak().map(([p, i]) => {
     const { nazwa, miejsce } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(premieRazem(p)), opisEfektow(p), opisGniazd(p), opisZestawu(p), porownanie(p)], [
+    return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [znakZamiany(p), `${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(premieRazem(p)), opisEfektow(p), opisGniazd(p), opisZestawu(p), porownanie(p)], [
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
       przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce() || p.blokada),
       przyciskSprzetu(p.blokada ? "🔒" : "🔓", (p.blokada ? "Odblokuj: " : "Zablokuj przed rozebraniem: ") + nazwa, "blokada-" + i, () => przelaczBlokade(i), false),
       ...(wyprawa.etap === "miasto" ? [przyciskSprzetu(`Sprzedaj · ${cenaSprzedazy(p)} 🪙`, "Sprzedaj: " + nazwa, "sprzedaj-" + i, () => sprzedaj(i), zajete || p.blokada)] : []),
     ], "j-" + p.jakosc);
   }));
+  const lepsze = wWalce() ? 0 : new Set(postac.plecak.filter((p) => ocenaZamiany(p) > PROG_LEPSZEGO).map((p) => wzorPrzedmiotu(p).miejsce)).size;
+  ustawLicznik("ekwipunek", lepsze);
+  element("zaloz-najlepsze").disabled = !lepsze;
   element("rozbierz-zwykle").disabled = wWalce() || !postac.plecak.some(doRozebrania);
   element("plecak-pusty").hidden = postac.plecak.length > 0;
 }
@@ -258,5 +295,6 @@ function przygotujPlecak() {
   element("filtr").append(...Object.entries(MIEJSCA).map(([id, nazwa]) => new Option(nazwa, id)));
   element("filtr").onchange = element("sortowanie").onchange = rysuj;
   element("rozbierz-zwykle").onclick = rozbierzZwykle;
+  element("zaloz-najlepsze").onclick = zalozNajlepsze;
 }
 
