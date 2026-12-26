@@ -9,12 +9,12 @@
 //   zastraszenie (wróg traci turę), zdobycz (lepsze znaleziska), leczenieProc (po zabójstwie),
 //   zMagii i zSily (część tej statystyki dodana do obrażeń), drugaSzansa (raz na wyprawę),
 //   mnoznikCiosu, uderzenia, odepchniecie, odnowienie (podstawowy cios klasy),
-//   slugaAtak, slugaTury, slugaOslona (szkielet nekromanty),
+//   slugaAtak, slugaZycie, slugaPancerz, slugaOslona (szkielet nekromanty: atak i życie to część twoich),
 //   rzemioslo (poziomy rzemiosła), tansze (koszt), arcydzielo (szansa na lepszą jakość).
 //
 // cios: nowy atak do użycia w walce. Pola: mnoznik (0 = bez ataku), uderzenia, rozprysk (pozostali wrogowie),
 //   odnowienie (tury), energia, ogluszenie (tury), trucizna, leczenie i tarcza (część maks. życia),
-//   efekt (wygląd, STYLE_EFEKTOW w efekty.js), przywolanie (na ile tur wstaje szkielet),
+//   efekt (wygląd, STYLE_EFEKTOW w efekty.js), przywolanie (wstaje szkielet albo odzyskuje całe życie),
 //   ofiara (część życia, którą kosztuje cios), nietykalnosc (unikasz wszystkiego w tej turze), egzekucja (podwójnie, gdy wróg ma mało życia).
 const RZEMIOSLO = (galaz, ikona, uczen, oszczedny, mistrz) => ({ galaz, opis: "Własny, lepszy sprzęt", lista: [
   { id: "rzemioslo", ikona, nazwa: uczen, opis: "Poziom rzemiosła +2", maks: 3, premie: { rzemioslo: 2 } },
@@ -105,11 +105,11 @@ const UMIEJETNOSCI = {
     RZEMIOSLO("Zaklinanie", "📜", "Zaklinacz", "Oszczędny zaklinacz", "Arcyzaklinacz"),
   ],
   nekromanta: [
-    { galaz: "Kości", opis: "Silniejszy szkielet", lista: [
+    { galaz: "Kości", opis: "Silniejszy szkielet. Pełna droga: wstaje sam na początku walki", lista: [
       { id: "kosci", ikona: "🦴", nazwa: "Twarde kości", opis: "Szkielet zadaje o 10% twojego ataku więcej", maks: 3, premie: { slugaAtak: 0.1 } },
-      { id: "sluzba", ikona: "⏳", nazwa: "Wieczna służba", opis: "Szkielet walczy turę dłużej", maks: 2, wymaga: 1, premie: { slugaTury: 1 } },
+      { id: "sluzba", ikona: "⏳", nazwa: "Wieczna służba", opis: "Szkielet ma więcej życia: +15% twojego", maks: 2, wymaga: 1, premie: { slugaZycie: 0.15 } },
       { id: "eksplozja", ikona: "💥", nazwa: "Wybuch kości", opis: "Odłamki ranią wszystkich wrogów", maks: 1, wymaga: 1, cios: { efekt: "gwiazdy", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odnowienie: 5, energia: 24 } },
-      { id: "straz", ikona: "🛡️", nazwa: "Kościana straż", opis: "Szkielet zasłania cię o 25% częściej", maks: 1, wymaga: 1, premie: { slugaOslona: 0.25 } },
+      { id: "straz", ikona: "🛡️", nazwa: "Kościana straż", opis: "Dopóki szkielet stoi, wrogowie atakują tylko jego", maks: 1, wymaga: 1, premie: { slugaOslona: 0.25 } },
     ] },
     { galaz: "Dusze", opis: "Leczenie i strach", lista: [
       { id: "zniwo", ikona: "👻", nazwa: "Żniwo dusz", opis: "+5% życia po zabójstwie", maks: 3, premie: { leczenieProc: 0.05 } },

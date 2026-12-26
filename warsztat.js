@@ -205,6 +205,41 @@ function wytworzInne(id, razy = 1) {
   poZmianieSprzetu();
 }
 
+// ---------- Szkielet nekromanty ----------
+
+// Trwałe wzmocnienia bez limitu. Każdy poziom kosztuje więcej i wymaga lepszego rzemiosła.
+const CZESCI_SZKIELETU = {
+  kosciec: { ikona: "🦴", nazwa: "Mocny kościec", premie: { slugaZycie: 0.06 }, koszt: { kosc: 2, garbowana: 1 } },
+  ostrze: { ikona: "🗡️", nazwa: "Lepsze ostrze", premie: { slugaAtak: 0.05 }, koszt: { stal: 2, kosc: 1 } },
+  zbroja: { ikona: "🛡️", nazwa: "Rycerska zbroja", premie: { slugaPancerz: 0.03 }, koszt: { stal: 2, garbowana: 1 } },
+};
+const poziomCzesci = (id) => postac.szkielet[id] || 0;
+const kosztCzesci = (id) => Object.fromEntries([...Object.entries(CZESCI_SZKIELETU[id].koszt).map(([m, ile]) => [m, ile * (poziomCzesci(id) + 1)]), ...(poziomCzesci(id) > 1 ? [["esencja", poziomCzesci(id) - 1]] : [])]);
+const wymaganiaCzesci = (id) => [wymagaPoziomu(1 + poziomCzesci(id) * 2), wymagaMaterialow(kosztCzesci(id))];
+
+function ulepszSzkielet(id) {
+  if (!klasa().cios.przywolanie || pierwszyBrak(wymaganiaCzesci(id))) return;
+  zaplacMaterialami(kosztCzesci(id));
+  postac.szkielet[id] = poziomCzesci(id) + 1;
+  zapisz(`Szkielet: ${CZESCI_SZKIELETU[id].nazwa}, poziom ${poziomCzesci(id)}.`, "nagroda");
+  zdobadzWprawe(3 + poziomCzesci(id) * 2);
+  poZmianieSprzetu();
+}
+
+function kartySzkieletu() {
+  if (!klasa().cios.przywolanie) return [];
+  const { zycie } = nowySluga(), atak = Math.round(silaAtaku() * mocKlasy() * (1 + premia("obrazenia")) * (ZASADY.slugaAtak + premia("slugaAtak")));
+  const obraz = document.createElement("canvas");
+  narysuj(obraz, "sluga");
+  return [
+    kartaPrzedmiotu(obraz, "Twój szkielet", [`Życie ${zycie}, atak ${atak}, pancerz ${procent(pancerzSlugi())}`, slugaOdRazu() ? "Wstaje sam na początku każdej walki." : "Rozwiń w pełni drogę Kości w drzewku, a wstanie sam na początku walki."], [], "zalozony"),
+    ...Object.entries(CZESCI_SZKIELETU).map(([id, c]) => {
+      const wymagania = wymaganiaCzesci(id), blokada = Boolean(pierwszyBrak(wymagania));
+      return kartaPrzedmiotu(c.ikona, `${c.nazwa}, poziom ${poziomCzesci(id)}`, [`Każdy poziom: ${opisRodzajow(c.premie)}`, ...opisWymagan(wymagania)],
+        [przyciskSprzetu("Ulepsz", "Ulepsz szkielet: " + c.nazwa, "szkielet-" + id, () => ulepszSzkielet(id), blokada)], blokada ? "puste" : "");
+    })];
+}
+
 // ---------- Ulepszanie założonego sprzętu ----------
 
 const nastepnaJakosc = (p) => KOLEJNOSC_JAKOSCI[KOLEJNOSC_JAKOSCI.indexOf(p.jakosc) + 1];
@@ -335,8 +370,8 @@ function kartyUlepszania() {
   if (!moje.includes(wybor.runa)) wybor.runa = moje[0] || "";
   rzadPrzyciskow("runy-w-torbie", moje.map((id) => [id, `${RUNY[id].nazwa} ×${postac.runy[id]}`]), "runa", "torba-");
   const zalozone = Object.entries(postac.ekwipunek).filter(([, p]) => p);
-  if (!zalozone.length) return [napis("li", "Załóż sprzęt, który chcesz ulepszyć.", "przygaszony")];
-  return zalozone.map(([miejsce, p]) => {
+  if (!zalozone.length) return [...kartySzkieletu(), napis("li", "Załóż sprzęt, który chcesz ulepszyć.", "przygaszony")];
+  return [...kartySzkieletu(), ...zalozone.map(([miejsce, p]) => {
     const { nazwa } = wzorPrzedmiotu(p);
     const opisy = [`${JAKOSCI[p.jakosc].nazwa}, ranga ${p.stopien}: ${opisPremii(premieRazem(p))}`, opisEfektow(p), opisGniazd(p)];
     const przyciski = Object.entries(ULEPSZENIA).map(([id, u]) => {
@@ -347,7 +382,7 @@ function kartyUlepszania() {
     if (wolneGniazda(p) > 0 && wybor.runa) przyciski.push(przyciskSprzetu("Wstaw: " + RUNY[wybor.runa].nazwa, `Wstaw runę: ${nazwa}`, "wstaw-" + miejsce, () => wstawRune(miejsce), wWalce()));
     if (p.runy) przyciski.push(przyciskSprzetu("Wyjmij runy", `Wyjmij runy: ${nazwa}`, "wyjmij-" + miejsce, () => wyjmijZGniazd(miejsce), wWalce()));
     return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), opisy, przyciski, "szeroki j-" + p.jakosc);
-  });
+  })];
 }
 
 function przygotujWarsztat() {

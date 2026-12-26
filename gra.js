@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "18";
+const WERSJA = "19";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -281,6 +281,7 @@ async function wykonaj(dzialanie, numer) {
     sprawdzOsiagniecia();
     rysuj();
     zapiszPostep();
+    zaplanujAuto();
   }
 }
 
@@ -310,7 +311,8 @@ function rysujZycie() {
   element("energia-ramka").hidden = wyprawa.etap !== "walka";
   if (wyprawa.etap === "walka") {
     ustawPasek(element("energia"), wyprawa.energia, maksEnergia());
-    element("energia-opis").textContent = `${wyprawa.energia} / ${maksEnergia()}` + (wyprawa.tarcza ? `, tarcza ${wyprawa.tarcza}` : "");
+    element("energia-opis").textContent = `${wyprawa.energia} / ${maksEnergia()}` + (wyprawa.tarcza ? `, tarcza ${wyprawa.tarcza}` : "") + (wyprawa.sluga ? `, szkielet ${wyprawa.sluga.zycie}/${wyprawa.sluga.maksZycie}` : "");
+    postawSluge();
   }
   element("zycie-opis").textContent = `${postac.zycie} / ${maksZycie()}`;
   rysujWrogow();
@@ -351,6 +353,7 @@ function rysuj() {
   rysujMape();
   rysujMiasto();
   rysujPorade();
+  rysujAuto();
   rysujDrzewko();
   rysujRozwoj();
   narysujBohatera();
@@ -460,6 +463,7 @@ przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();
 przygotujWarsztat();
+element("auto-walka").onclick = przelaczAuto;
 element("od-nowa").onclick = kliknijOdNowa;
 pokazZakladke("ekwipunek");
 pokazEkran(false);

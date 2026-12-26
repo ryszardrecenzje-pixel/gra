@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="18">
+<html lang="pl" data-wersja="19">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -109,6 +109,11 @@
   #materialy .ikona { width: 24px; }
 
   #sluga { --rozmiar: .85; --rzad: .72; left: 16%; z-index: 4; }
+
+  #sluga progress::-webkit-progress-value { background: #8fe0c8; }
+  #sluga progress::-moz-progress-bar { background: #8fe0c8; }
+  #auto-walka { margin-bottom: 10px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  #auto-walka[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
 
   /* Miasto */
   .budynek { position: relative; height: 200px; margin-bottom: 12px; overflow: hidden; border: 2px solid #0d0a12; border-radius: 6px; background: linear-gradient(#5f86b8, #a9c4d8 70%, #6f9a52 70%, #557d40); }
@@ -270,7 +275,7 @@
       <canvas id="tlo"></canvas>
       <div id="bohater" class="na-polu"><progress></progress><canvas></canvas></div>
       <div id="towarzysz" class="na-polu" hidden><canvas></canvas></div>
-      <div id="sluga" class="na-polu" hidden><canvas></canvas></div>
+      <div id="sluga" class="na-polu" hidden><progress></progress><canvas></canvas></div>
       <div id="wrogowie"></div>
       <canvas id="efekty"></canvas>
     </div>
@@ -283,6 +288,7 @@
       <button id="porada-ok">Rozumiem</button>
     </div>
     <div id="cele" role="group" aria-label="Wybierz cel"></div>
+    <button id="auto-walka" hidden></button>
     <div id="energia-ramka">
       <div class="pasek"><span>⚡ Energia</span><span id="energia-opis"></span></div>
       <progress id="energia" aria-label="Energia"></progress>
@@ -416,33 +422,34 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=18"></script>
-<script src="umiejetnosci.js?v=18"></script>
-<script src="zapis.js?v=18"></script>
-<script src="rysik.js?v=18"></script>
-<script src="bron.js?v=18"></script>
-<script src="postacie.js?v=18"></script>
-<script src="ikony.js?v=18"></script>
-<script src="efekty.js?v=18"></script>
-<script src="animacje.js?v=18"></script>
-<script src="statystyki.js?v=18"></script>
-<script src="przedmioty.js?v=18"></script>
-<script src="ekwipunek.js?v=18"></script>
-<script src="warsztat.js?v=18"></script>
-<script src="lochy.js?v=18"></script>
-<script src="mapa.js?v=18"></script>
-<script src="wydarzenia.js?v=18"></script>
-<script src="miasto.js?v=18"></script>
-<script src="arena.js?v=18"></script>
-<script src="tla.js?v=18"></script>
-<script src="krainy.js?v=18"></script>
-<script src="zywioly.js?v=18"></script>
-<script src="rozwoj.js?v=18"></script>
-<script src="zlecenia.js?v=18"></script>
-<script src="otchlan.js?v=18"></script>
-<script src="osiagniecia.js?v=18"></script>
-<script src="walka.js?v=18"></script>
-<script src="pomoc.js?v=18"></script>
-<script src="gra.js?v=18"></script>
+<script src="dane.js?v=19"></script>
+<script src="umiejetnosci.js?v=19"></script>
+<script src="zapis.js?v=19"></script>
+<script src="rysik.js?v=19"></script>
+<script src="bron.js?v=19"></script>
+<script src="postacie.js?v=19"></script>
+<script src="ikony.js?v=19"></script>
+<script src="efekty.js?v=19"></script>
+<script src="animacje.js?v=19"></script>
+<script src="statystyki.js?v=19"></script>
+<script src="przedmioty.js?v=19"></script>
+<script src="ekwipunek.js?v=19"></script>
+<script src="warsztat.js?v=19"></script>
+<script src="lochy.js?v=19"></script>
+<script src="mapa.js?v=19"></script>
+<script src="wydarzenia.js?v=19"></script>
+<script src="miasto.js?v=19"></script>
+<script src="arena.js?v=19"></script>
+<script src="tla.js?v=19"></script>
+<script src="krainy.js?v=19"></script>
+<script src="zywioly.js?v=19"></script>
+<script src="rozwoj.js?v=19"></script>
+<script src="zlecenia.js?v=19"></script>
+<script src="otchlan.js?v=19"></script>
+<script src="osiagniecia.js?v=19"></script>
+<script src="walka.js?v=19"></script>
+<script src="pomoc.js?v=19"></script>
+<script src="auto.js?v=19"></script>
+<script src="gra.js?v=19"></script>
 </body>
 </html>

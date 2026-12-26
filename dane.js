@@ -27,10 +27,10 @@ const KLASY = {
     cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5, energia: 18 },
   },
   nekromanta: {
-    nazwa: "Nekromanta", opis: "Przywołuje szkielet, który walczy i zasłania go przed ciosami.", ukryta: true,
+    nazwa: "Nekromanta", opis: "Przywołuje szkielet, który walczy i przyjmuje na siebie ciosy wrogów.", ukryta: true,
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 2, wytrzymalosc: 5, kondycja: 5, charyzma: 4, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "💀 Pocisk dusz", moc: { start: 0.7, naPoziom: 0, przelom: 14, poPrzelomie: 0.03 }, cechy: {},
-    cios: { nazwa: "Przywołanie", ikona: "☠️", mnoznik: 0.8, uderzenia: 1, rozprysk: 0, odepchniecie: 0, przywolanie: 4, odnowienie: 5, energia: 18 },
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "💀 Pocisk dusz", moc: { start: 0.62, naPoziom: 0, przelom: 14, poPrzelomie: 0.03 }, cechy: {},
+    cios: { nazwa: "Przywołanie", ikona: "☠️", mnoznik: 0.8, uderzenia: 1, rozprysk: 0, odepchniecie: 0, przywolanie: true, odnowienie: 5, energia: 18 },
   },
 };
 
@@ -73,8 +73,9 @@ const ZASADY = {
   redukcjaObrony: 0.7,         // Obrona zmniejsza obrażenia w tej turze o 70%
   coIleZamach: 3,              // boss co trzecią turę szykuje potężny cios
   mnoznikZamachu: 3,           // tyle razy mocniejszy jest potężny cios
-  slugaAtak: 0.4,              // szkielet nekromanty zadaje taką część jego ataku
-  slugaOslona: 0.25,           // szansa, że szkielet przyjmie cios za nekromantę
+  slugaAtak: 0.3,              // szkielet nekromanty zadaje taką część jego ataku
+  slugaZycie: 0.35,            // i ma taką część jego życia
+  slugaOslona: 0.75,           // szansa, że wróg zaatakuje szkielet, a nie nekromantę
   premiaSlabosci: 1.3,         // tyle razy mocniej rani żywioł, na który wróg jest słaby
   karaOdpornosci: 0.75,
   silaSzalu: 1.25,             // tyle razy mocniej bije boss w szale (faza w lochy.js)

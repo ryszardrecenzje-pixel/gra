@@ -15,9 +15,9 @@ const RODZAJE_PREMII = {
   pancerz: "pancerz", zycieProc: "życie", energia: "energia", wampiryzm: "leczenie z obrażeń", kolce: "oddawane obrażenia",
   kontra: "szansa na ripostę", zatrucie: "trucizna przy trafieniu", mocTrucizny: "siła trucizny", oslabienie: "osłabienie zatrutych",
   zastraszenie: "zastraszenie", zdobycz: "lepsze znaleziska", leczenieProc: "leczenie po zabójstwie", zMagii: "magia dodana do ataku",
-  zSily: "siła dodana do ataku", mnoznikCiosu: "siła ciosu klasy", slugaAtak: "atak szkieletu", slugaTury: "tury szkieletu", slugaOslona: "osłona szkieletu",
+  zSily: "siła dodana do ataku", mnoznikCiosu: "siła ciosu klasy", slugaAtak: "atak szkieletu", slugaZycie: "życie szkieletu (część twojego)", slugaPancerz: "pancerz szkieletu", slugaOslona: "ściąganie ciosów na szkielet",
 };
-const LICZBOWE = ["energia", "slugaTury"];
+const LICZBOWE = ["energia"];
 const opisRodzajow = (premie, razy = 1) => Object.entries(premie).map(([id, ile]) =>
   `${RODZAJE_PREMII[id]} ${ile > 0 ? "+" : "−"}${LICZBOWE.includes(id) ? Math.abs(ile * razy) : (Math.abs(ile * razy) * 100).toFixed(1).replace(".0", "").replace(".", ",") + "%"}`).join(", ");
 
@@ -43,7 +43,7 @@ const SPECJALIZACJE = {
     { nazwa: "Runiczny rycerz", premie: { zSily: 0.25, kolce: 0.1 }, arcy: "Arcymag wojny", mistrz: { zSily: 0.4, pancerz: 0.05 }, dalej: { zSily: 0.05, zycieProc: 0.01 } },
   ], polaczenia: { "0-1": "Mistrz żywiołów", "0-2": "Demonolog", "0-3": "Ognisty rycerz", "1-2": "Mroźny lisz", "1-3": "Lodowy strażnik", "2-3": "Mroczny templariusz" } },
   nekromanta: { drogi: [
-    { nazwa: "Kościany pan", premie: { slugaAtak: 0.15, slugaTury: 1 }, arcy: "Król umarłych", mistrz: { slugaAtak: 0.25, slugaOslona: 0.15 }, dalej: { slugaAtak: 0.03 } },
+    { nazwa: "Kościany pan", premie: { slugaAtak: 0.15, slugaZycie: 0.2 }, arcy: "Król umarłych", mistrz: { slugaAtak: 0.25, slugaZycie: 0.3 }, dalej: { slugaAtak: 0.03, slugaZycie: 0.03 } },
     { nazwa: "Żniwiarz", premie: { leczenieProc: 0.04, zastraszenie: 0.04 }, arcy: "Pasterz dusz", mistrz: { wampiryzm: 0.05, zycieProc: 0.15 }, dalej: { zycieProc: 0.02 } },
     { nazwa: "Siewca zarazy", premie: { zatrucie: 0.08, oslabienie: 0.05 }, arcy: "Czwarty jeździec", mistrz: { zatrucie: 0.08, mocTrucizny: 0.5 }, dalej: { mocTrucizny: 0.06 } },
     { nazwa: "Krwawy mag", premie: { obrazenia: 0.13, zycieProc: -0.05 }, arcy: "Pan krwi", mistrz: { obrazenia: 0.12, krytyk: 0.06 }, dalej: { obrazenia: 0.02 } },
@@ -121,6 +121,7 @@ function premiaRozwoju(rodzaj) {
   for (const [id, ile] of Object.entries(postac.talenty)) suma += (TALENTY[id].premie[rodzaj] || 0) * ile;
   for (const [i, ile] of Object.entries(postac.mistrzostwo)) suma += (drogaRozwoju(i).dalej[rodzaj] || 0) * ile;
   for (const id of ["garda", "hart", "zwinnosc"]) suma += (BIEGLOSCI[id].premie[rodzaj] || 0) * poziomBieglosci(id);
+  for (const [id, ile] of Object.entries(postac.szkielet)) suma += (CZESCI_SZKIELETU[id].premie[rodzaj] || 0) * ile;
   return suma;
 }
 

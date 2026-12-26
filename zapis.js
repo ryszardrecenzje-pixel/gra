@@ -71,7 +71,7 @@ function przeniesZWersji5(stan) {
 // Pola dodane razem z miastem, areną i osiągnięciami.
 const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0,
   specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {},
-  warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [] });
+  warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [], szkielet: {} });
 
 // W wersji 6 nie było złota ani miasta. Starsze postacie dostają go trochę na początek.
 function przeniesZWersji6(stan) {
@@ -90,6 +90,7 @@ function stanZTekstu(tekst) {
     if (stan.wersja === 4) przeniesZWersji4(stan);
     if (stan.wersja === 5) przeniesZWersji5(stan);
     if (stan.wersja === 6) przeniesZWersji6(stan);
+    if (typeof stan.wyprawa.sluga === "number") stan.wyprawa.sluga = null; // dawniej liczba tur
     // Starsze postacie dostają poziom rzemiosła według ukończonych lochów.
     stan.postac.warsztat ||= { poziom: Math.min(8, Math.max(1, ...Object.entries(stan.postac.ukonczone).map(([id, ile]) => LOCHY[id].ranga + ile))), doswiadczenie: 0 };
     stan.postac = { ...NOWA_POSTAC_W_MIESCIE(), ...stan.postac };
@@ -108,6 +109,7 @@ function poprawnaPostac(postac) {
     && postac.specjalizacja.every((i) => SPECJALIZACJE[postac.klasa].drogi[i]) && Object.keys(postac.mistrzostwo).every((i) => SPECJALIZACJE[postac.klasa].drogi[i])
     && Object.keys(postac.talenty).every((id) => TALENTY[id])
     && [postac.talenty, postac.mistrzostwo, postac.bieglosci].every((x) => Object.values(x).every(Number.isFinite))
+    && Object.keys(postac.szkielet).every((id) => CZESCI_SZKIELETU[id]) && Object.values(postac.szkielet).every(Number.isFinite)
     && Object.keys(postac.runy).every((id) => RUNY[id]) && postac.eliksiry.every((id) => ELIKSIRY[id])
     && sprzet.every((p) => (p.runy || []).every((id) => RUNY[id]) && SPRZET[postac.klasa][p.typ] && JAKOSCI[p.jakosc] && p.premie);
 }

@@ -37,9 +37,13 @@ function wzmocnijElite(wrog) {
 }
 
 function rozpocznijWalke(lista, elita = false) {
-  Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, sluga: 0, cel: 0, wrogowie: stworzWrogow(lista) });
+  Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, sluga: null, cel: 0, wrogowie: stworzWrogow(lista) });
   if (elita) wyprawa.wrogowie.forEach(wzmocnijElite);
   zapisz("Na drodze staje: " + wyprawa.wrogowie.map((w) => w.nazwa).join(", ") + ".");
+  if (slugaOdRazu()) {
+    wyprawa.sluga = nowySluga();
+    zapisz("Szkielet wstaje z ziemi razem z tobą.");
+  }
 }
 
 function wybierzCel(i) {
@@ -125,7 +129,7 @@ async function uderz(cios) {
   if (cios.bomba) postac.bomby[cios.bomba]--;
   if (cios.odnowienie) wyprawa.odnowienia[cios.id] = cios.odnowienie;
   if (cios.ofiara) zran(cios.ofiara);
-  if (cios.przywolanie) przywolajSluge(cios.przywolanie);
+  if (cios.przywolanie) przywolajSluge();
   if (cios.leczenie) ulecz(Math.round(maksZycie() * cios.leczenie));
   if (cios.tarcza) {
     wyprawa.tarcza = Math.round(maksZycie() * cios.tarcza);
@@ -252,33 +256,35 @@ async function bronSie() {
 
 // ---------- Szkielet nekromanty ----------
 
-// wyprawa.sluga to liczba tur, przez które szkielet jeszcze walczy.
-function przywolajSluge(tury) {
-  wyprawa.sluga = tury + premia("slugaTury");
-  zapisz("Z ziemi wstaje szkielet i staje przed tobą.");
+// wyprawa.sluga to { zycie, maksZycie } albo null. Szkielet walczy, dopóki ma życie.
+const nowySluga = () => {
+  const zycie = Math.max(1, Math.round(maksZycie() * (ZASADY.slugaZycie + premia("slugaZycie"))));
+  return { zycie, maksZycie: zycie };
+};
+// Po rozwinięciu całej drogi Kości nie trzeba tracić tury na przywołanie.
+const slugaOdRazu = () => Boolean(klasa().cios.przywolanie) && drogaPelna(0);
+const pancerzSlugi = () => Math.min(0.75, pancerz() + premia("slugaPancerz"));
+
+function przywolajSluge() {
+  zapisz(wyprawa.sluga ? "Szkielet odzyskuje całe życie." : "Z ziemi wstaje szkielet i ściąga na siebie uwagę wrogów.");
+  wyprawa.sluga = nowySluga();
   postawSluge();
   pokazEfekt(element("sluga"), "dusze");
 }
 
 function postawSluge() {
-  const pole = element("sluga"), widoczny = wyprawa.etap === "walka" && wyprawa.sluga > 0;
+  const pole = element("sluga"), widoczny = wyprawa.etap === "walka" && Boolean(wyprawa.sluga);
   if (widoczny && pole.hidden) {
     pole.hidden = false;
     narysuj(pole.querySelector("canvas"), "sluga");
     ustawRuch(pole.querySelector("canvas"), "stoi");
   }
   pole.hidden = !widoczny;
-}
-
-function skrocSluge() {
-  if (--wyprawa.sluga > 0) return;
-  zapisz("Szkielet rozsypuje się w proch.");
-  if (!element("sluga").hidden) pokazEfekt(element("sluga"), "smierc");
-  postawSluge();
+  if (widoczny) ustawPasek(pole.querySelector("progress"), wyprawa.sluga.zycie, wyprawa.sluga.maksZycie);
 }
 
 async function turaSlugi() {
-  if (!(wyprawa.sluga > 0)) return;
+  if (!wyprawa.sluga) return;
   poprawCel();
   const { cel } = wyprawa;
   const obrazenia = Math.max(1, Math.round(silaAtaku() * mocKlasy() * (1 + premia("obrazenia")) * (ZASADY.slugaAtak + premia("slugaAtak"))));
@@ -287,18 +293,27 @@ async function turaSlugi() {
     zapisz(`Szkielet zadaje ${obrazenia} obrażeń.`);
   });
   await pochowajPokonanych();
-  skrocSluge();
 }
 
-const slugaZaslania = () => wyprawa.sluga > 0 && Math.random() < ZASADY.slugaOslona + premia("slugaOslona");
+const slugaZaslania = () => wyprawa.sluga && Math.random() < ZASADY.slugaOslona + premia("slugaOslona");
 
-async function ciosWSluge(pole, wrog) {
-  await atakWrecz(pole, element("sluga"), () => {
-    zapisz(`Szkielet przyjmuje cios za ciebie. (${wrog.nazwa})`);
-    dymek(element("sluga"), "Osłona!", "");
-    ustawRuch(element("sluga").querySelector("canvas"), "bol");
-  });
-  skrocSluge();
+async function ciosWSluge(pole, wrog, potezny) {
+  const { sluga } = wyprawa, cel = element("sluga");
+  const obrazenia = Math.max(1, Math.round(losuj(...wrog.atak) * (potezny ? ZASADY.mnoznikZamachu : 1) * (1 - pancerzSlugi())
+    * (wrog.trucizna ? 1 - premia("oslabienie") : 1)));
+  const trafienie = () => {
+    sluga.zycie = Math.max(0, sluga.zycie - obrazenia);
+    zapisz(`${wrog.nazwa} ${potezny ? "miażdży" : "trafia"} szkielet za ${obrazenia}.`);
+    otrzymajCios(cel);
+    dymek(cel, obrazenia, "bol");
+    rysujZycie();
+  };
+  await (wrog.dystans > 0 ? atakZDystansu(pole, cel, "mrok", trafienie) : atakWrecz(pole, cel, trafienie, potezny ? "uderzenie" : "ciecie"));
+  if (sluga.zycie > 0) return;
+  zapisz("Szkielet rozsypuje się w proch. Możesz przywołać następny.", "rana");
+  pokazEfekt(cel, "smierc");
+  wyprawa.sluga = null;
+  postawSluge();
 }
 
 // ---------- Tura wrogów ----------
@@ -397,14 +412,14 @@ async function atakWroga(i, obrona, nietykalny) {
 
   const potezny = wrog.zamach;
   wrog.zamach = false;
-  if (slugaZaslania()) return ciosWSluge(pole, wrog);
+  if (potezny && obrona) wyprawa.licznik.bloki++;
+  if (slugaZaslania()) return ciosWSluge(pole, wrog, potezny);
   const unik = nietykalny || Math.random() < szansaUniku();
   const obrazenia = Math.max(1, Math.round(
     losuj(...wrog.atak) * (potezny ? ZASADY.mnoznikZamachu : 1) * (1 - pancerz())
     * (wrog.trucizna ? 1 - premia("oslabienie") : 1) * (obrona ? 1 - ZASADY.redukcjaObrony : 1)));
   const cios = wrog.dystans > 0 ? (trafienie) => atakZDystansu(pole, bohater, "mrok", trafienie) : (trafienie) => atakWrecz(pole, bohater, trafienie, potezny ? "uderzenie" : "ciecie");
   await cios(() => {
-    if (potezny && obrona) wyprawa.licznik.bloki++;
     if (unik) {
       zapisz(`Unikasz ciosu! (${wrog.nazwa})`);
       cwicz("zwinnosc");
