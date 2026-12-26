@@ -17,6 +17,7 @@ function stworzPrzedmiot(typ, stopien, dodatek) {
   return { typ, stopien, premie };
 }
 
+const tytulPrzedmiotu = (p) => (p.legendarny ? "★ " : "") + wzorPrzedmiotu(p).nazwa;
 const opisPremii = (premie) => Object.entries(premie)
   .map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} +${ile}`).join(", ");
 const opisMaterialow = (lista) => Object.entries(lista)
@@ -128,18 +129,18 @@ function rysujEkwipunek() {
     const p = postac.ekwipunek[miejsce];
     if (!p) return kartaPrzedmiotu("➖", nazwaMiejsca, ["Puste miejsce"], [], "puste");
     const { nazwa, ikona } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, nazwa, [`${nazwaMiejsca}, jakość ${p.stopien}`, opisPremii(p.premie)], [
+    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${nazwaMiejsca}, jakość ${p.stopien}`, opisPremii(p.premie)], [
       przyciskSprzetu("Zdejmij", "Zdejmij: " + nazwa, "zdejmij-" + miejsce, () => zdejmij(miejsce), wWalce() || plecakPelny()),
-    ], "zalozony");
+    ], "zalozony" + (p.legendarny ? " legendarny" : ""));
   }));
 
   element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
   element("plecak").replaceChildren(...postac.plecak.map((p, i) => {
     const { nazwa, ikona, miejsce } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, nazwa, [`${MIEJSCA[miejsce]}, jakość ${p.stopien}`, opisPremii(p.premie)], [
+    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, jakość ${p.stopien}`, opisPremii(p.premie)], [
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
       przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce()),
-    ]);
+    ], p.legendarny ? "legendarny" : "");
   }));
   element("plecak-pusty").hidden = postac.plecak.length > 0;
 }

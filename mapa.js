@@ -21,10 +21,26 @@ function wrocNaMape() {
   return pokazKomnate();
 }
 
+// Warunki pojawienia się ukrytych bossów, sprawdzane tuż po pokonaniu głównego bossa.
+const WARUNKI = {
+  bezMikstur: () => wyprawa.licznik.mikstury === 0,
+  zablokowanyZamach: () => wyprawa.licznik.bloki > 0,
+  nietknietaSkrzynia: () => wyprawa.licznik.skrzynie === 0,
+  pelnyStroj: () => Object.keys(MIEJSCA).every((m) => postac.ekwipunek[m]),
+  zdrowyZwyciezca: () => wyprawa.licznik.zycieNaKoniec >= 0.5,
+};
+
 function opisLochu() {
   const { opis, poziom } = loch();
   const ostrzezenie = postac.poziom < poziom ? " Masz niższy, będzie trudno!" : "";
   return `${opis} Sugerowany poziom postaci: ${poziom}.${ostrzezenie}`;
+}
+
+function plotka() {
+  const { tajny } = loch();
+  return postac.tajne[wyprawa.loch]
+    ? `★ Ukryty boss pokonany: ${PRZECIWNICY[tajny.boss].nazwa}. ${tajny.plotka}`
+    : `🔮 Plotka: ${tajny.plotka}`;
 }
 
 function rysujMape() {
@@ -32,7 +48,9 @@ function rysujMape() {
   element("mapa").hidden = !naMapie;
   element("pole").hidden = naMapie;
   element("pole").style.setProperty("--podloga", loch().podloga);
+  element("plotka").hidden = !naMapie;
   if (!naMapie) return;
+  element("plotka").textContent = plotka();
   element("miejsca").replaceChildren(...Object.entries(LOCHY).map(([id, l]) => {
     const b = przycisk("", () => wybierzLoch(id));
     const obraz = document.createElement("canvas");
@@ -43,7 +61,7 @@ function rysujMape() {
     b.setAttribute("aria-pressed", id === wyprawa.loch);
     b.dataset.klucz = "loch-" + id;
     b.append(obraz, napis("strong", l.nazwa), napis("span", `Sugerowany poziom: ${l.poziom}`),
-      napis("small", postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony"));
+      napis("small", (postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony") + (postac.tajne[id] ? " ★" : "")));
     return b;
   }));
 }

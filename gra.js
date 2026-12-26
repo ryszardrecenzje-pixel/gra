@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "5";
+const WERSJA = "6";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -188,6 +188,11 @@ async function otworzSkrzynie() {
   await dymek(polaWrogow()[0], ikona, "krytyk");
 }
 
+function zostawSkrzynie() {
+  zapisz("Zostawiasz skrzynię w spokoju.");
+  wyprawa.etap = "przejście";
+}
+
 // ---------- Ekran ----------
 
 const OPISY_DYSTANSU = ["tuż przy tobie", "1 krok od ciebie", "2 kroki od ciebie"];
@@ -202,7 +207,8 @@ const SCENY = {
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "przejście": () => ["Komnata oczyszczona", "Rozdaj punkty, zmień sprzęt i idź dalej."],
-  "zwycięstwo": () => ["🏆 Loch ukończony!", `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
+  "tajemne": () => ["Ukryta komnata!", "Czeka tu ktoś groźniejszy od poprzedniego bossa. Pokonany zostawia legendarny sprzęt. Loch masz już zaliczony."],
+  "zwycięstwo": () => [wyprawa.tajna ? "🏆 Ukryty boss pokonany!" : "🏆 Loch ukończony!", wyprawa.tajna ? "Legendarny przedmiot czeka w plecaku." : `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
   "porażka": () => ["Porażka", "Zachowujesz poziom, sprzęt i materiały."],
 };
 
@@ -217,7 +223,8 @@ function akcje() {
       ["🛡️ Obrona", bronSie],
       [`🧪 Mikstura (${wyprawa.mikstury})`, wypijMiksture, wyprawa.mikstury === 0 || postac.zycie === maksZycie()],
     ];
-    case "skarb": return [["Otwórz skrzynię", otworzSkrzynie]];
+    case "skarb": return [["Otwórz skrzynię", otworzSkrzynie], ["Zostaw ją w spokoju", zostawSkrzynie]];
+    case "tajemne": return [["☠️ Wejdź do ukrytej komnaty", wejdzDoUkrytejKomnaty], ["Zostaw ją", zostawUkrytaKomnate]];
     case "przejście": return [["Idź dalej", nastepnyPokoj], ["🗺️ Wróć na mapę", wrocNaMape]];
     case "obóz": return [["Wejdź do lochu", wejdzDoLochu], nowa];
     default: return [["Wejdź ponownie", wejdzDoLochu], mapa, nowa];
@@ -277,7 +284,7 @@ function rysuj() {
   ustawPasek(element("doswiadczenie"), postac.doswiadczenie, progPoziomu());
   element("doswiadczenie-opis").textContent = `${postac.doswiadczenie} / ${progPoziomu()}`;
   element("punkty").textContent = postac.punkty ? `Punkty do rozdania: ${postac.punkty}` : `Zabójstwa: ${postac.zabojstwa}`;
-  element("komnata").textContent = wyprawa.etap === "obóz" ? "Mapa: wybierz loch" : `${loch().nazwa}, stopień ${wyprawa.stopien}, komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`;
+  element("komnata").textContent = wyprawa.etap === "obóz" ? "Mapa: wybierz loch" : `${loch().nazwa}, stopień ${wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`);
 
   element("statystyki").replaceChildren(...Object.keys(postac.statystyki).map((id) => {
     const { nazwa, opis } = OPISY_STATYSTYK[id];

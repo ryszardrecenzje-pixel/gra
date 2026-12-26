@@ -184,7 +184,7 @@ async function atakWroga(i, obrona) {
   const wrog = wyprawa.wrogowie[i], pole = polaWrogow()[i], bohater = element("bohater");
 
   // Boss co kilka tur szykuje potężny cios i traci na to turę: to czas na Obronę.
-  if (PRZECIWNICY[wrog.id].boss && !wrog.zamach && ++wrog.tura % ZASADY.coIleZamach === 0) {
+  if (PRZECIWNICY[wrog.id].boss && !wrog.zamach && ++wrog.tura % (PRZECIWNICY[wrog.id].coIleZamach || ZASADY.coIleZamach) === 0) {
     wrog.zamach = true;
     zapisz(`${wrog.nazwa} bierze wielki zamach! Użyj Obrony${klasa().cios.odepchniecie ? " albo go odepchnij" : ""}.`, "rana");
     rysujZycie();
@@ -250,7 +250,43 @@ function nagrodaZaZabojstwo(wrog) {
 }
 
 function koniecWalki() {
-  const koniec = wyprawa.pokoj === loch().pokoje.length - 1;
-  if (koniec) postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
-  wyprawa.etap = koniec ? "zwycięstwo" : "przejście";
+  if (wyprawa.tajna) {
+    postac.tajne[wyprawa.loch] = (postac.tajne[wyprawa.loch] || 0) + 1;
+    dajLegende();
+    wyprawa.etap = "zwycięstwo";
+    return;
+  }
+  if (wyprawa.pokoj < loch().pokoje.length - 1) {
+    wyprawa.etap = "przejście";
+    return;
+  }
+  postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
+  const odkryty = WARUNKI[loch().tajny.warunek]();
+  if (odkryty) zapisz("Ściana odsuwa się ze zgrzytem. Za nią jest ukryta komnata!", "nagroda");
+  wyprawa.etap = odkryty ? "tajemne" : "zwycięstwo";
+}
+
+// ---------- Ukryty boss ----------
+
+async function wejdzDoUkrytejKomnaty() {
+  await idz(element("bohater"), 105);
+  wyprawa.tajna = true;
+  wyprawa.mikstury++;
+  postac.zycie = maksZycie();
+  zapisz("Przy wejściu bije źródło: odzyskujesz całe życie i napełniasz jedną miksturę.", "nagroda");
+  rozpocznijWalke([loch().tajny.boss]);
+  await pokazKomnate();
+}
+
+function zostawUkrytaKomnate() {
+  wyprawa.etap = "zwycięstwo";
+}
+
+// Legendarny przedmiot trafia do plecaka nawet wtedy, gdy plecak jest pełny.
+function dajLegende() {
+  const typy = Object.keys(SPRZET[postac.klasa]);
+  const przedmiot = stworzPrzedmiot(typy[losuj(0, typy.length - 1)], wyprawa.ranga + 1, ZASADY.premiaLegendarnego);
+  przedmiot.legendarny = true;
+  postac.plecak.push(przedmiot);
+  zapisz(`Legendarny przedmiot: ${wzorPrzedmiotu(przedmiot).nazwa}! ${opisPremii(przedmiot.premie)}. Szukaj w plecaku.`, "nagroda");
 }

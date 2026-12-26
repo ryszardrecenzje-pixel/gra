@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="5">
+<html lang="pl" data-wersja="6">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -123,6 +123,9 @@
   .dwie-kolumny { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .przedmiot { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px; margin-bottom: 8px; background: var(--tlo); border: 2px solid var(--ramka); border-radius: 8px; }
   .przedmiot.zalozony { border-color: var(--niebieski); }
+  .przedmiot.legendarny { border-color: var(--zloty); box-shadow: 0 0 8px #e5b45455; }
+  .przedmiot.legendarny strong { color: var(--zloty); }
+  #plotka { color: #c9b3f5; font-style: italic; }
   .przedmiot.puste { opacity: .7; border-style: dashed; }
   .przedmiot-ikona { font-size: 1.9rem; text-align: center; }
   .przedmiot-opis { display: flex; flex-direction: column; font-size: .95rem; line-height: 1.4; }
@@ -188,6 +191,7 @@
     </div>
     <h2 id="scena-tytul"></h2>
     <p id="scena-opis" class="przygaszony"></p>
+    <p id="plotka"></p>
     <div id="cele" role="group" aria-label="Wybierz cel"></div>
     <div id="akcje"></div>
   </section>
@@ -245,16 +249,16 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=5"></script>
-<script src="umiejetnosci.js?v=5"></script>
-<script src="zapis.js?v=5"></script>
-<script src="grafika.js?v=5"></script>
-<script src="animacje.js?v=5"></script>
-<script src="przedmioty.js?v=5"></script>
-<script src="ekwipunek.js?v=5"></script>
-<script src="lochy.js?v=5"></script>
-<script src="mapa.js?v=5"></script>
-<script src="walka.js?v=5"></script>
-<script src="gra.js?v=5"></script>
+<script src="dane.js?v=6"></script>
+<script src="umiejetnosci.js?v=6"></script>
+<script src="zapis.js?v=6"></script>
+<script src="grafika.js?v=6"></script>
+<script src="animacje.js?v=6"></script>
+<script src="przedmioty.js?v=6"></script>
+<script src="ekwipunek.js?v=6"></script>
+<script src="lochy.js?v=6"></script>
+<script src="mapa.js?v=6"></script>
+<script src="walka.js?v=6"></script>
+<script src="gra.js?v=6"></script>
 </body>
 </html>

@@ -57,6 +57,7 @@ const ZASADY = {
   wzmocnienieStopnia: 0.6,     // każdy kolejny stopień lochu to wrogowie silniejsi o 60%, to samo z rangą
   miejscaWPlecaku: 12,
   premiaRzadkiego: 1,          // sprzęt ze skrzyni ma każdą premię większą o tyle
+  premiaLegendarnego: 2,       // tak samo dla sprzętu z ukrytych bossów
   przyrostPremii: 0.5,         // na każdym stopniu premie rosną o połowę podstawowej
   wzrostKosztu: 0.3,           // na każdym stopniu rzemiosło jest droższe o 30%
 };
