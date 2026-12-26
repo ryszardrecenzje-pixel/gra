@@ -56,6 +56,7 @@ function rysujMape() {
   narysujTlo(element("tlo"), wyprawa.arena ? "arena" : wyprawa.loch, wyprawa.arena ? ARENA.podloga : loch().podloga);
   element("plotka").hidden = !naMapie;
   if (!naMapie) return;
+  narysujMape(element("teren"));
   element("plotka").textContent = plotka();
   element("miejsca").replaceChildren(...Object.entries(LOCHY).map(([id, l]) => {
     const b = przycisk("", () => wybierzLoch(id));
@@ -66,8 +67,22 @@ function rysujMape() {
     b.style.setProperty("--y", l.y + "%");
     b.setAttribute("aria-pressed", id === wyprawa.loch);
     b.dataset.klucz = "loch-" + id;
-    b.append(obraz, napis("strong", l.nazwa), napis("span", `Sugerowany poziom: ${l.poziom}`),
+    const podpis = napis("div", "", "podpis");
+    podpis.append(napis("strong", l.nazwa), napis("span", `Sugerowany poziom: ${l.poziom}`),
       napis("small", (postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony") + (postac.tajne[id] ? " ★" : "")));
+    b.append(obraz, podpis);
     return b;
-  }));
+  }), przyciskMiasta());
+}
+
+function przyciskMiasta() {
+  const b = przycisk("", () => wykonaj(wejdzDoMiasta, -1), zajete);
+  b.className = "miejsce wioska";
+  b.style.setProperty("--x", "50%");
+  b.style.setProperty("--y", "34%");
+  b.dataset.klucz = "loch-miasto";
+  const podpis = napis("div", "", "podpis");
+  podpis.append(napis("strong", "Rozdroże"), napis("span", "Miasto"));
+  b.append(podpis);
+  return b;
 }

@@ -73,4 +73,4 @@ const GLOWY = {
   mitra: (o, x, y, r, m, z) => { wielokat(o, [[x - r, y - 2], [x - r - 1, y - 8], [x, y - r - 11], [x + r + 1, y - 8], [x + r, y - 2]], m); punkt(o, x - 0.5, y - 12, z, 1, 6); punkt(o, x - 2.5, y - 10, z, 5, 1); },
 };
 
-const wlosy = (o, x, y, r, kolor) => czesc(o, (a, b) => ((a - x + 0.5) / (r + 0.8)) ** 2 + ((b - y) / (r + 1)) ** 2 <= 1 && (b < y - 2 || a < x - 2), kolor);
+const wlosy = (o, x, y, r, kolor) => o.bezGlowy || czesc(o, (a, b) => ((a - x + 0.5) / (r + 0.8)) ** 2 + ((b - y) / (r + 1)) ** 2 <= 1 && (b < y - 2 || a < x - 2), kolor);

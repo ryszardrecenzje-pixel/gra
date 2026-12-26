@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "14";
+const WERSJA = "15";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -198,7 +198,6 @@ function postawZnak(ikona) {
 
 async function otworzSkrzynie() {
   const przedmiot = losowyLup("rzadki");
-  const { ikona } = wzorPrzedmiotu(przedmiot);
   wyprawa.licznik.skrzynie++;
   narysuj(polaWrogow()[0].querySelector("canvas"), "skrzyniaOtwarta");
   pokazEfekt(polaWrogow()[0], "swiatlo");
@@ -206,7 +205,7 @@ async function otworzSkrzynie() {
   dodajDoswiadczenie(ZASADY.doswiadczenieZaSkarb);
   dodajZloto(losuj(8, 14) * wyprawa.ranga);
   przejdzDalej();
-  await dymek(polaWrogow()[0], ikona, "krytyk");
+  await dymek(polaWrogow()[0], JAKOSCI[przedmiot.jakosc].nazwa + "!", "krytyk");
 }
 
 function zostawSkrzynie() {

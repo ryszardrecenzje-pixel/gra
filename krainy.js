@@ -1,0 +1,94 @@
+// Rysowana mapa krainy i budynki w mieście.
+
+// ---------- Mapa ----------
+
+const MAPA = { szerokosc: 240, wysokosc: 104 };
+
+const pieczatka = (bok, rysuj) => { const o = nowyObraz(bok); rysuj(o); return gotowyObraz(o); };
+const ELEMENTY_MAPY = {
+  drzewo: () => pieczatka(16, (o) => { punkt(o, 7, 10, "#5a3b26", 2, 5); elipsa(o, 8, 7, 5, 5, "#3f7a3c"); elipsa(o, 6, 5, 2.6, 2.4, "#569a48", true); }),
+  choinka: () => pieczatka(16, (o) => { punkt(o, 7, 12, "#4a3020", 2, 3); wielokat(o, [[8, 1], [13, 13], [3, 13]], "#2d5e45"); wielokat(o, [[8, 1], [11, 7], [5, 7]], "#3f7a58"); }),
+  gora: () => pieczatka(40, (o) => { wielokat(o, [[1, 38], [14, 10], [20, 18], [27, 4], [39, 38]], "#6d6a7a"); wielokat(o, [[27, 4], [32, 14], [28, 13], [25, 16], [22, 13]], "#f0f4fa"); wielokat(o, [[14, 10], [18, 16], [14, 17], [11, 16]], "#f0f4fa"); }),
+  jaskinia: () => pieczatka(40, (o) => { wielokat(o, [[2, 38], [8, 16], [20, 8], [33, 15], [38, 38]], "#5c6152"); elipsa(o, 20, 34, 8, 11, "#17141f"); for (const x of [15, 20, 25]) kreska(o, x, 24, x + 1, 30, 0.5, "#cfd6c4", true); }),
+  wulkan: () => pieczatka(48, (o) => { for (const [x, y, r] of [[24, 6, 6], [30, 3, 5], [18, 3, 4]]) elipsa(o, x, y, r, r * 0.7, "#6b6070"); wielokat(o, [[1, 46], [17, 13], [31, 13], [47, 46]], "#5a3c38"); wielokat(o, [[17, 13], [31, 13], [27, 18], [21, 18]], "#ffb03b"); kreska(o, 24, 16, 21, 30, 1.6, "#f0731c", true); kreska(o, 27, 16, 33, 34, 1.3, "#f0731c", true); }),
+  zamek: () => pieczatka(48, (o) => { wielokat(o, [[4, 46], [10, 32], [38, 32], [44, 46]], "#54434d"); for (const [x, y, s] of [[12, 14, 6], [30, 14, 6], [19, 6, 10]]) { wielokat(o, [[x, y], [x + s, y], [x + s, 38], [x, 38]], "#6a5563"); wielokat(o, [[x - 1, y], [x + s / 2, y - 7], [x + s + 1, y]], "#8d2230"); punkt(o, x + s / 2 - 1, y + 5, "#ffb03b", 2, 3); } elipsa(o, 24, 37, 3, 5, "#241a22"); }),
+  krypta: () => pieczatka(40, (o) => { wielokat(o, [[10, 36], [10, 17], [20, 9], [30, 17], [30, 36]], "#7a7488"); punkt(o, 16, 22, "#1d1826", 8, 14); punkt(o, 19, 11, "#d9d4e4", 2, 6); punkt(o, 17, 13, "#d9d4e4", 6, 2); for (const x of [3, 34]) { elipsa(o, x + 1, 32, 2.6, 3, "#9a94a8"); punkt(o, x - 1, 32, "#9a94a8", 5, 5); } }),
+  swiatynia: () => pieczatka(40, (o) => { wielokat(o, [[5, 17], [20, 7], [35, 17]], "#8fb5bd"); for (const x of [8, 15, 22, 29]) wielokat(o, [[x, 17], [x + 3, 17], [x + 3, 33], [x, 33]], "#a8ccd2"); punkt(o, 5, 32, "#6cc9ff", 30, 3); }),
+  dom: () => pieczatka(20, (o) => { wielokat(o, [[4, 10], [16, 10], [16, 19], [4, 19]], "#d8c39a"); wielokat(o, [[2, 11], [10, 3], [18, 11]], "#a8483a"); punkt(o, 9, 14, "#5a3b26", 3, 5); punkt(o, 5, 13, "#ffd257", 2, 2); }),
+};
+
+function narysujMape(plotno) {
+  if (plotno.dataset.gotowe) return;
+  plotno.dataset.gotowe = "tak";
+  plotno.width = MAPA.szerokosc;
+  plotno.height = MAPA.wysokosc;
+  const p = plotno.getContext("2d"), { szerokosc: s, wysokosc: w } = MAPA;
+  const X = (x) => x / 100 * s, Y = (y) => y / 100 * w;
+  prostokat(p, "#5d8a4a", 0, 0, s, w);
+  // Okolica każdego lochu ma swoją barwę, a brzegi plam są postrzępione.
+  const plama = (cx, cy, rx, ry, kolor) => { p.fillStyle = kolor; for (let y = 0; y < w; y++) for (let x = 0; x < s; x++) if (((x - X(cx)) / rx) ** 2 + ((y - Y(cy)) / ry) ** 2 < 0.8 + ziarno(x * 7 + y * 131) * 0.4) p.fillRect(x, y, 1, 1); };
+  plama(8, 80, 34, 26, "#6a7560"); plama(28, 18, 40, 24, "#6f7a58"); plama(74, 18, 44, 28, "#7a5a48"); plama(92, 82, 36, 30, "#6a5560");
+  plama(50, 80, 34, 20, "#c9b87a"); plama(50, 81, 30, 17, "#3f86a8"); plama(50, 82, 24, 12, "#2f6a90");
+  for (let i = 0; i < 260; i++) prostokat(p, i % 2 ? "#00000014" : "#ffffff16", Math.floor(ziarno(i) * s), Math.floor(ziarno(i + 500) * w), 2, 1);
+  // Rzeka z gór do jeziora i szlak między lochami.
+  for (let i = 0; i <= 60; i++) { const t = i / 60; prostokat(p, "#3f86a8", X(36 + t * 10 + Math.sin(t * 8) * 2), Y(24 + t * 44), 4, 2); }
+  const punkty = [[12, 74], [31, 34], [50, 32], [69, 34], [88, 74]];
+  for (let k = 0; k < punkty.length - 1; k++) for (let i = 0; i < 26; i++) {
+    const t = i / 26, [a, b] = [punkty[k], punkty[k + 1]];
+    if (i % 3) prostokat(p, "#e0cc94", X(a[0] + (b[0] - a[0]) * t) + Math.sin(t * 6) * 3, Y(a[1] + (b[1] - a[1]) * t), 2, 2);
+  }
+  for (let i = 0; i < 9; i++) prostokat(p, "#e0cc94", X(50), Y(34 + i * 4), 2, 2);
+  const stawiaj = (nazwa, x, y) => { const o = ELEMENTY_MAPY[nazwa](); p.drawImage(o, Math.round(X(x) - o.width / 2), Math.round(Y(y) - o.height)); };
+  for (const [x, y] of [[20, 24], [41, 22], [36, 16]]) stawiaj("gora", x, y);
+  stawiaj("jaskinia", 27, 40); stawiaj("wulkan", 76, 40);
+  for (const [x, y] of [[46, 22], [53, 20], [49, 28], [56, 28]]) stawiaj("dom", x, y);
+  stawiaj("krypta", 6, 62); stawiaj("swiatynia", 57, 78); stawiaj("zamek", 95, 58);
+  for (let i = 0; i < 26; i++) stawiaj(i % 3 ? "drzewo" : "choinka", 17 + ziarno(i + 3) * 18, 58 + ziarno(i + 40) * 42);
+  for (let i = 0; i < 9; i++) stawiaj("choinka", 1 + ziarno(i + 80) * 14, 22 + ziarno(i + 90) * 14);
+  for (let i = 0; i < 12; i++) stawiaj("drzewo", 66 + ziarno(i + 60) * 14, 66 + ziarno(i + 70) * 34);
+}
+
+// ---------- Miasto ----------
+
+const okno = (o, x, y) => { punkt(o, x, y, "#3a2a20", 7, 8); punkt(o, x + 1, y + 1, "#ffd257", 5, 6); punkt(o, x + 3, y + 1, "#3a2a20", 1, 6); };
+const BUDYNKI = {
+  kupiec: { osoba: "kupiec", rysuj: (o) => {
+    for (const x of [6, 54]) punkt(o, x, 20, "#6b4226", 3, 42);
+    for (let i = 0; i < 6; i++) wielokat(o, [[4 + i * 9.4, 14], [13.4 + i * 9.4, 14], [13.4 + i * 9.4, 28], [8.7 + i * 9.4, 31], [4 + i * 9.4, 28]], i % 2 ? "#f1ecdf" : "#c2463c");
+    wielokat(o, [[3, 44], [61, 44], [61, 62], [3, 62]], "#9c6a3e"); punkt(o, 3, 50, "#6b4226", 58, 1); punkt(o, 3, 56, "#6b4226", 58, 1);
+    elipsa(o, 13, 42, 4, 3, "#cc3f3f"); elipsa(o, 21, 42, 3.4, 3, "#e5b454"); elipsa(o, 50, 40, 4, 5, "#5fc46a"); punkt(o, 48, 34, "#cfe0ee", 4, 3);
+  } },
+  kowal: { osoba: "kowalMiejski", rysuj: (o) => {
+    for (const [x, y, r] of [[50, 5, 4], [54, 1, 3]]) elipsa(o, x, y, r, r * 0.8, "#8d8896");
+    wielokat(o, [[44, 8], [54, 8], [54, 26], [44, 26]], "#6a6776"); wielokat(o, [[6, 26], [58, 26], [58, 62], [6, 62]], "#7d7a88");
+    for (const [x, y] of [[9, 30], [20, 34], [11, 42], [9, 54], [50, 32], [52, 44], [49, 56]]) punkt(o, x, y, "#64616f", 7, 3);
+    wielokat(o, [[1, 28], [12, 12], [52, 12], [63, 28]], "#54434d"); elipsa(o, 40, 52, 9, 13, "#241a1c"); wielokat(o, [[33, 62], [35, 51], [39, 55], [42, 46], [45, 54], [48, 62]], "#f0731c"); wielokat(o, [[37, 62], [41, 54], [45, 62]], "#ffd257", true);
+    wielokat(o, [[3, 53], [19, 53], [14, 57], [15, 62], [7, 62], [8, 57]], "#565a68");
+  } },
+  karczma: { osoba: "karczmarz", rysuj: (o) => {
+    wielokat(o, [[8, 24], [56, 24], [56, 62], [8, 62]], "#d8c39a"); for (const x of [8, 30, 53]) punkt(o, x, 24, "#6b4226", 3, 38); punkt(o, 8, 41, "#6b4226", 48, 3);
+    wielokat(o, [[3, 26], [16, 6], [48, 6], [61, 26]], "#8f4a34"); for (let y = 11; y < 25; y += 4) punkt(o, 14 - y / 3, y, "#6f3626", 36 + y * 0.66, 1);
+    okno(o, 15, 30); okno(o, 41, 30); okno(o, 40, 49); wielokat(o, [[14, 47], [26, 47], [26, 62], [14, 62]], "#5a3b26"); punkt(o, 23, 54, ZLOTO, 1, 2);
+    kreska(o, 57, 30, 63, 30, 0.8, "#3a2a20"); wielokat(o, [[56, 33], [63, 33], [63, 41], [56, 41]], ZLOTO); punkt(o, 57, 33, "#ffffff", 5, 2);
+  } },
+  zlecenia: { osoba: "herold", rysuj: (o) => {
+    for (const x of [10, 50]) punkt(o, x, 20, "#5a3b26", 4, 42); wielokat(o, [[4, 18], [60, 18], [60, 48], [4, 48]], "#9c6a3e"); wielokat(o, [[2, 19], [32, 8], [62, 19]], "#6b4226");
+    for (const [x, y, k] of [[9, 22, "#f1ecdf"], [24, 24, "#ead9a8"], [40, 22, "#f1ecdf"], [14, 35, "#ead9a8"], [46, 34, "#f1ecdf"]]) { wielokat(o, [[x, y], [x + 11, y], [x + 11, y + 11], [x, y + 11]], k); for (const d of [4, 6, 8]) punkt(o, x + 2, y + d, "#8d7a5a", 7, 1); punkt(o, x + 5, y, "#cc3f3f", 2, 2); }
+  } },
+};
+Object.assign(WYGLADY, {
+  kupiec: [czlowiek, { szer: 6, brzuch: "#3f6fa8", wlosy: "#5a3722", broda: "#5a3722", tunika: "#3f6fa8", glowa: "turban", czapka: "#e5b454" }],
+  kowalMiejski: [czlowiek, { szer: 6.6, reka: 2.6, wlosy: "#a8482c", broda: "#a8482c", tunika: "#5a4a40", rekaw: "#f0b98a", brzuch: "#6b4226", bron: "mlot" }],
+  karczmarz: [czlowiek, { szer: 6.4, wlosy: "#c9a35a", tunika: "#6f8a4a", brzuch: "#f1ecdf" }],
+  herold: [czlowiek, { szer: 4.6, wlosy: "#3a2a20", tunika: "#8d2230", plaszcz: "#4f2a6b", druga: "ksiega", glowa: "helm", czapka: "#8d2230" }],
+});
+
+function postawBudynki() {
+  for (const [id, { osoba, rysuj }] of Object.entries(BUDYNKI)) {
+    const scena = element("budynek-" + id);
+    if (scena.children.length) continue;
+    const czlek = document.createElement("canvas");
+    narysuj(czlek, osoba, id === "kowal");
+    scena.append(pieczatka(64, rysuj), czlek);
+  }
+}

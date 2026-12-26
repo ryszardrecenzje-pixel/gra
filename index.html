@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="14">
+<html lang="pl" data-wersja="15">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -102,37 +102,39 @@
 
   #towarzysz { --rozmiar: .7; --rzad: .06; z-index: 6; }
 
+  .ikona { width: 48px; margin: 0 auto; }
+  .przedmiot-ikona canvas:not(.ikona) { width: 72px; margin: -12px; }
+  #materialy { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+  #materialy span { display: flex; align-items: center; gap: 6px; }
+  #materialy .ikona { width: 24px; }
+
   /* Miasto */
-  #miasto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; text-align: left; }
+  .budynek { position: relative; height: 200px; margin-bottom: 12px; overflow: hidden; border: 2px solid #0d0a12; border-radius: 6px; background: linear-gradient(#5f86b8, #a9c4d8 70%, #6f9a52 70%, #557d40); }
+  .budynek canvas { position: absolute; bottom: 14px; left: calc(50% - 130px); width: 192px; }
+  .budynek canvas + canvas { left: calc(50% + 20px); bottom: 4px; width: 144px; }
+  #miasto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin-top: 20px; text-align: left; }
   #miasto h2 { text-align: center; }
   #miasto .przedmiot { grid-template-columns: 40px minmax(0, 1fr); }
   #miasto .przedmiot-akcje { grid-column: 1 / -1; }
 
   /* Mapa */
   #mapa {
-    position: relative; height: 400px; margin-bottom: 12px; overflow: hidden;
+    position: relative; height: 430px; margin-bottom: 12px; overflow: hidden;
     border: 2px solid #0d0a12; border-radius: 6px;
-    background:
-      radial-gradient(circle at 8% 15%, #2f4a33 0 12%, #0000 12.5%),
-      radial-gradient(circle at 50% 12%, #35506b 0 9%, #0000 9.5%),
-      radial-gradient(circle at 93% 22%, #5c3a34 0 11%, #0000 11.5%),
-      radial-gradient(circle at 30% 92%, #2f4a33 0 10%, #0000 10.5%),
-      radial-gradient(circle at 70% 90%, #4a4454 0 10%, #0000 10.5%),
-      #3d4a38;
+    background: #5d8a4a;
   }
-  #mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #mapa path { fill: none; stroke: #d9c18a; stroke-width: 4; stroke-dasharray: 10 8; vector-effect: non-scaling-stroke; }
-  .szlak-waski { display: none; }
+  #teren { position: absolute; inset: 0; width: 100%; height: 100%; }
   .miejsce {
     position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); width: 21%;
-    display: flex; flex-direction: column; align-items: center; padding: 8px 4px; line-height: 1.3;
-    background: #1d1826f2; color: var(--tekst); border: 2px solid var(--ramka); font-size: .9rem;
+    display: flex; flex-direction: column; align-items: center; padding: 0; line-height: 1.3;
+    background: none; color: var(--tekst); font-size: .9rem;
   }
-  .miejsce canvas { width: 96px; margin: -20px 0 0; }
+  .miejsce canvas { width: 144px; max-width: 100%; margin-bottom: -4px; }
+  .podpis { display: flex; flex-direction: column; padding: 5px 10px; background: #1d1826e6; border: 2px solid var(--ramka); border-radius: 8px; }
   .miejsce span { color: #9df08a; font-weight: 400; }
   .miejsce.trudne span { color: #f5a59f; }
   .miejsce small { color: var(--przygaszony); font-weight: 400; font-size: .85rem; }
-  .miejsce[aria-pressed="true"] { border-color: var(--zloty); box-shadow: 0 0 0 3px #e5b45466; }
+  .miejsce[aria-pressed="true"] .podpis, .miejsce:hover .podpis { border-color: var(--zloty); box-shadow: 0 0 0 3px #e5b45466; }
   .miejsce[aria-pressed="true"] strong { color: var(--zloty); }
 
   /* Wybór klasy */
@@ -203,12 +205,12 @@
     .przedmiot { grid-template-columns: 40px minmax(0, 1fr); }
     .przedmiot-akcje { grid-column: 1 / -1; flex-direction: row; }
     .przedmiot-akcje button { flex: 1; }
-    #mapa { height: auto; padding: 12px; }
+    #mapa { height: auto; padding: 0 8px 12px; background: #1d1826; }
     #miejsca { position: relative; display: grid; gap: 14px; }
-    .miejsce { position: static; transform: none; width: 100%; display: grid; grid-template-columns: 64px 1fr; text-align: left; column-gap: 12px; padding: 6px 12px; }
-    .miejsce canvas { width: 72px; margin: -8px 0 0 -4px; grid-row: 1 / 4; }
-    .szlak-szeroki { display: none; }
-    .szlak-waski { display: inline; }
+    .miejsce { position: static; transform: none; width: 100%; display: grid; grid-template-columns: 96px 1fr; align-items: center; text-align: left; column-gap: 8px; padding: 0; }
+    .wioska { grid-template-columns: 1fr; text-align: center; order: 1; }
+    .miejsce canvas { width: 96px; margin: 0; }
+    #teren { position: static; height: auto; margin-bottom: 12px; }
     #pole { --bok: 64px; height: 190px; }
     /* W walce przyciski są zawsze pod kciukiem, na dole ekranu. */
     .w-walce { padding-bottom: 210px; }
@@ -245,10 +247,7 @@
   <section class="scena" id="ekran-gry">
     <p id="komnata" class="przygaszony"></p>
     <div id="mapa">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path class="szlak-szeroki" d="M12 74 C20 74 22 30 31 30 S42 74 50 74 S61 30 69 30 S80 74 88 74"/>
-        <path class="szlak-waski" d="M50 4 V96"/>
-      </svg>
+      <canvas id="teren"></canvas>
       <div id="miejsca"></div>
     </div>
     <div id="pole" aria-hidden="true">
@@ -273,9 +272,10 @@
     </div>
     <div id="akcje"></div>
     <div id="miasto" hidden>
-      <div><h2>Kupiec</h2><ul id="kupiec"></ul></div>
-      <div><h2>Kowal</h2><ul id="kowal"></ul></div>
-      <div><h2>Karczma</h2><ul id="karczma"></ul></div>
+      <div><h2>Kupiec</h2><div class="budynek" id="budynek-kupiec" aria-hidden="true"></div><ul id="kupiec"></ul></div>
+      <div><h2>Kowal</h2><div class="budynek" id="budynek-kowal" aria-hidden="true"></div><ul id="kowal"></ul></div>
+      <div><h2>Zlecenia</h2><div class="budynek" id="budynek-zlecenia" aria-hidden="true"></div><ul id="zlecenia"></ul></div>
+      <div><h2>Karczma</h2><div class="budynek" id="budynek-karczma" aria-hidden="true"></div><ul id="karczma"></ul></div>
     </div>
   </section>
 
@@ -374,26 +374,28 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=14"></script>
-<script src="umiejetnosci.js?v=14"></script>
-<script src="zapis.js?v=14"></script>
-<script src="rysik.js?v=14"></script>
-<script src="bron.js?v=14"></script>
-<script src="postacie.js?v=14"></script>
-<script src="efekty.js?v=14"></script>
-<script src="animacje.js?v=14"></script>
-<script src="statystyki.js?v=14"></script>
-<script src="przedmioty.js?v=14"></script>
-<script src="ekwipunek.js?v=14"></script>
-<script src="lochy.js?v=14"></script>
-<script src="mapa.js?v=14"></script>
-<script src="wydarzenia.js?v=14"></script>
-<script src="miasto.js?v=14"></script>
-<script src="arena.js?v=14"></script>
-<script src="osiagniecia.js?v=14"></script>
-<script src="tla.js?v=14"></script>
-<script src="walka.js?v=14"></script>
-<script src="pomoc.js?v=14"></script>
-<script src="gra.js?v=14"></script>
+<script src="dane.js?v=15"></script>
+<script src="umiejetnosci.js?v=15"></script>
+<script src="zapis.js?v=15"></script>
+<script src="rysik.js?v=15"></script>
+<script src="bron.js?v=15"></script>
+<script src="postacie.js?v=15"></script>
+<script src="ikony.js?v=15"></script>
+<script src="efekty.js?v=15"></script>
+<script src="animacje.js?v=15"></script>
+<script src="statystyki.js?v=15"></script>
+<script src="przedmioty.js?v=15"></script>
+<script src="ekwipunek.js?v=15"></script>
+<script src="lochy.js?v=15"></script>
+<script src="mapa.js?v=15"></script>
+<script src="wydarzenia.js?v=15"></script>
+<script src="miasto.js?v=15"></script>
+<script src="arena.js?v=15"></script>
+<script src="tla.js?v=15"></script>
+<script src="krainy.js?v=15"></script>
+<script src="osiagniecia.js?v=15"></script>
+<script src="walka.js?v=15"></script>
+<script src="pomoc.js?v=15"></script>
+<script src="gra.js?v=15"></script>
 </body>
 </html>

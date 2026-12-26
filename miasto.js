@@ -10,9 +10,9 @@ const PREMIA_POSILKU = 0.15;
 
 // atak: część twojego ataku. leczenie: część twojego życia co turę. ogluszenie: szansa przy ciosie.
 const TOWARZYSZE = {
-  wilk: { nazwa: "Wilk", ikona: "🐺", cena: 80, atak: 0.25, opis: "Gryzie wroga co turę." },
-  giermek: { nazwa: "Giermek", ikona: "🧑‍🌾", cena: 120, atak: 0.08, leczenie: 0.03, opis: "Opatruje twoje rany co turę i trochę walczy." },
-  duszek: { nazwa: "Duszek", ikona: "👻", cena: 150, atak: 0.12, ogluszenie: 0.15, opis: "Atakuje słabiej, ale czasem ogłusza." },
+  wilk: { nazwa: "Wilk", cena: 80, atak: 0.25, opis: "Gryzie wroga co turę." },
+  giermek: { nazwa: "Giermek", cena: 120, atak: 0.08, leczenie: 0.03, opis: "Opatruje twoje rany co turę i trochę walczy." },
+  duszek: { nazwa: "Duszek", cena: 150, atak: 0.12, ogluszenie: 0.15, opis: "Atakuje słabiej, ale czasem ogłusza." },
 };
 const MAKS_POZIOM_TOWARZYSZA = 10;
 
@@ -136,32 +136,35 @@ function rysujMiasto() {
   const wMiescie = wyprawa.etap === "miasto";
   element("miasto").hidden = !wMiescie;
   if (!wMiescie) return;
+  postawBudynki();
   const zakup = (tekst, klucz, cena, dzialanie, blokada) =>
     przyciskSprzetu(cena ? `${tekst} · ${cena} 🪙` : tekst, tekst, klucz, dzialanie, zajete || postac.zloto < cena || Boolean(blokada));
 
   const cenaMikstury = cenaWMiescie(CENY.mikstura), cenaPosilku = cenaWMiescie(CENY.posilek);
   element("kupiec").replaceChildren(
-    kartaPrzedmiotu("🧪", "Mikstura na drogę", [`Zapas na następną wyprawę: ${postac.zapas} / ${MAKS_ZAPAS}`],
+    kartaPrzedmiotu(ikonaMaterialu("mikstura"), "Mikstura na drogę", [`Zapas na następną wyprawę: ${postac.zapas} / ${MAKS_ZAPAS}`],
       [zakup("Kup", "kup-miksture", cenaMikstury, () => zaplac(cenaMikstury, () => postac.zapas++), postac.zapas >= MAKS_ZAPAS)]),
     ...(postac.sklep || []).map((p, i) => {
-      const { ikona, miejsce } = wzorPrzedmiotu(p);
-      return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p), porownanie(p), plecakPelny() ? "Plecak jest pełny" : ""],
+      const { miejsce } = wzorPrzedmiotu(p);
+      return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p), porownanie(p), plecakPelny() ? "Plecak jest pełny" : ""],
         [zakup("Kup", "kup-" + i, cenaKupna(p), () => kup(i), plecakPelny())], "j-" + p.jakosc);
     }));
 
   const zalozone = Object.entries(postac.ekwipunek).filter(([, p]) => p);
   element("kowal").replaceChildren(...(zalozone.length ? zalozone.map(([miejsce, p]) => {
     const { zloto, ruda } = kosztUlepszenia(p), blokada = blokadaUlepszenia(p);
-    return kartaPrzedmiotu(wzorPrzedmiotu(p).ikona, tytulPrzedmiotu(p), [`Ranga ${p.stopien} → ${p.stopien + 1}`, opisPremii(premiePoUlepszeniu(p)), `Koszt: ${zloto} 🪙, ${MATERIALY.ruda.ikona} ${ruda}`, blokada],
+    return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`Ranga ${p.stopien} → ${p.stopien + 1}`, opisPremii(premiePoUlepszeniu(p)), `Koszt: ${zloto} 🪙, ${MATERIALY.ruda.ikona} ${ruda}`, blokada],
       [przyciskSprzetu("Ulepsz", "Ulepsz: " + wzorPrzedmiotu(p).nazwa, "ulepsz-" + miejsce, () => ulepsz(miejsce), zajete || Boolean(blokada))], "j-" + p.jakosc);
   }) : [napis("li", "Załóż sprzęt, który chcesz ulepszyć.", "przygaszony")]));
 
   element("karczma").replaceChildren(
-    kartaPrzedmiotu("🍲", "Ciepły posiłek", [postac.posilek ? "Zjedzony. Działa w następnej wyprawie." : `Życie +${procent(PREMIA_POSILKU)} przez całą następną wyprawę.`],
+    kartaPrzedmiotu(ikonaMaterialu("posilek"), "Ciepły posiłek", [postac.posilek ? "Zjedzony. Działa w następnej wyprawie." : `Życie +${procent(PREMIA_POSILKU)} przez całą następną wyprawę.`],
       [zakup("Zjedz", "posilek", cenaPosilku, () => zaplac(cenaPosilku, () => { postac.posilek = true; }), postac.posilek)]),
     ...Object.entries(TOWARZYSZE).map(([id, t]) => {
       const mam = postac.towarzysze[id], idzie = postac.towarzysz === id;
-      return kartaPrzedmiotu(t.ikona, t.nazwa + (mam ? `, poziom ${mam.poziom}` : ""), [t.opis, mam ? "" : "Rośnie w siłę po wygranych walkach. Tylko jeden towarzysz naraz."],
+      const obraz = document.createElement("canvas");
+      narysuj(obraz, id);
+      return kartaPrzedmiotu(obraz, t.nazwa + (mam ? `, poziom ${mam.poziom}` : ""), [t.opis, mam ? "" : "Rośnie w siłę po wygranych walkach. Tylko jeden towarzysz naraz."],
         [zakup(idzie ? "Idzie z tobą" : mam ? "Zabierz" : "Najmij", "towarzysz-" + id, mam ? 0 : t.cena, () => wybierzTowarzysza(id), idzie)], idzie ? "j-legendarny" : "");
     }));
 }

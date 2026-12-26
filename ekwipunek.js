@@ -217,7 +217,9 @@ function kartaPrzedmiotu(ikona, tytul, wiersze, przyciski, nazwaKlasy = "") {
   const karta = napis("li", "", "przedmiot " + nazwaKlasy);
   const tekst = napis("div", "", "przedmiot-opis");
   tekst.append(napis("strong", tytul), ...wiersze.filter(Boolean).map((w) => napis("span", w)));
-  const ikonka = napis("div", ikona, "przedmiot-ikona");
+  // ikona: znak albo narysowany obrazek
+  const ikonka = napis("div", "", "przedmiot-ikona");
+  ikonka.append(ikona);
   ikonka.setAttribute("aria-hidden", "true");
   karta.append(ikonka, tekst);
   if (przyciski.length) {
@@ -243,13 +245,15 @@ function ulozonyPlecak() {
     .sort(SORTOWANIE[element("sortowanie").value]);
 }
 
+const ikonaPrzedmiotu = (p) => ikonaSprzetu(p.typ, wzorPrzedmiotu(p).miejsce, p.jakosc);
+
 function rysujEkwipunek() {
   element("uwaga-sprzet").hidden = wyprawa.etap !== "walka";
   element("zalozone").replaceChildren(...Object.entries(MIEJSCA).map(([miejsce, nazwaMiejsca]) => {
     const p = postac.ekwipunek[miejsce];
     if (!p) return kartaPrzedmiotu("➖", nazwaMiejsca, ["Puste miejsce"], [], "puste");
-    const { nazwa, ikona } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${nazwaMiejsca}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p)], [
+    const { nazwa } = wzorPrzedmiotu(p);
+    return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`${nazwaMiejsca}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p)], [
       przyciskSprzetu("Zdejmij", "Zdejmij: " + nazwa, "zdejmij-" + miejsce, () => zdejmij(miejsce), wWalce() || plecakPelny()),
     ], "zalozony j-" + p.jakosc);
   }));
@@ -257,8 +261,8 @@ function rysujEkwipunek() {
   rysujZestawy();
   element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
   element("plecak").replaceChildren(...ulozonyPlecak().map(([p, i]) => {
-    const { nazwa, ikona, miejsce } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p), porownanie(p)], [
+    const { nazwa, miejsce } = wzorPrzedmiotu(p);
+    return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p), porownanie(p)], [
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
       przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce() || p.blokada),
       przyciskSprzetu(p.blokada ? "🔒" : "🔓", (p.blokada ? "Odblokuj: " : "Zablokuj przed rozebraniem: ") + nazwa, "blokada-" + i, () => przelaczBlokade(i), false),
@@ -279,8 +283,11 @@ function rysujRzemioslo() {
     return b;
   }));
 
-  element("materialy").textContent = Object.entries(MATERIALY)
-    .map(([id, m]) => `${m.ikona} ${m.nazwa}: ${postac.materialy[id] || 0}`).join("   ");
+  element("materialy").replaceChildren(...Object.entries(MATERIALY).map(([id, m]) => {
+    const pole = napis("span", "");
+    pole.append(ikonaMaterialu(id), `${m.nazwa}: ${postac.materialy[id] || 0}`);
+    return pole;
+  }));
   element("przepisy").replaceChildren(...Object.entries(SPRZET[postac.klasa])
     .filter(([, wzor]) => wzor.miejsce === wybraneMiejsce).map(([typ, wzor]) => {
     const blokada = blokadaRzemiosla(typ);
@@ -288,7 +295,7 @@ function rysujRzemioslo() {
     const { mnoznik, nazwa: jakosc, dodatki, efekty } = JAKOSCI[jakoscRzemiosla()];
     const premie = Object.fromEntries(Object.entries(wzor.premie)
       .map(([id, ile]) => [id, ile < 0 ? Math.round(ile * wzrost) : Math.max(1, Math.round(ile * wzrost * mnoznik))]));
-    return kartaPrzedmiotu(wzor.ikona, wzor.nazwa, [
+    return kartaPrzedmiotu(ikonaSprzetu(typ, wzor.miejsce, jakoscRzemiosla()), wzor.nazwa, [
       `${MIEJSCA[wzor.miejsce]}, ${jakosc.toLowerCase()}, ranga ${stopienRzemiosla()}`,
       `${opisPremii(premie)} i losowe premie: ${dodatki}${efekty ? `, efekty: ${efekty}` : ""}`,
       "Koszt: " + opisMaterialow(kosztWytworzenia(typ)), blokada,
