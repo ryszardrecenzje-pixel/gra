@@ -18,12 +18,14 @@ const klasa = () => KLASY[postac.klasa];
 
 // ---------- Postać ----------
 
+const czystaPostac = (idKlasy) => ({
+  klasa: idKlasy, statystyki: { ...KLASY[idKlasy].statystyki },
+  poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 0, umiejetnosci: {},
+  zabojstwa: 0, zloto: ZASADY.zlotoNaStart, ...NOWA_POSTAC_W_MIESCIE(), ukonczone: {}, tajne: {}, ekwipunek: {}, plecak: [], materialy: {},
+});
+
 function nowaPostac(idKlasy) {
-  postac = {
-    klasa: idKlasy, statystyki: { ...KLASY[idKlasy].statystyki },
-    poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 0, umiejetnosci: {},
-    zabojstwa: 0, zloto: ZASADY.zlotoNaStart, ...NOWA_POSTAC_W_MIESCIE(), ukonczone: {}, tajne: {}, ekwipunek: {}, plecak: [], materialy: {},
-  };
+  postac = czystaPostac(idKlasy);
   postac.zycie = maksZycie();
   wyprawa = { etap: "obóz", loch: "krypta" };
   return rozpocznij("Rozkładasz mapę. Od którego lochu zaczniesz?");
@@ -39,6 +41,7 @@ function rozpocznij(powitanie) {
   zapisz(powitanie);
   element("sluga").hidden = true;
   autoWyprawa = null;
+  odlozonaGra = null;
   raportWyprawy = "";
   pokazEkran(true);
   return wykonaj(pokazKomnate, -1);
@@ -88,15 +91,20 @@ function rozwinUmiejetnosc(lista, numer) {
   zapiszPostep();
 }
 
+// W czasie wyzwania dnia zapisujemy prawdziwą postać, a nie bohatera dnia.
+const prawdziwaGra = () => odlozonaGra || { postac, wyprawa };
+
 function zapiszPostep() {
-  element("stan-zapisu").textContent = zapiszStan(postac, wyprawa)
-    ? "Gra zapisuje się sama w tej przeglądarce."
+  const gra = prawdziwaGra();
+  element("stan-zapisu").textContent = zapiszStan(gra.postac, gra.wyprawa)
+    ? odlozonaGra ? "Wyzwanie dnia nie zapisuje się w trakcie. Twoja postać jest bezpieczna." : "Gra zapisuje się sama w tej przeglądarce."
     : "Uwaga: przeglądarka blokuje zapis gry.";
 }
 
 function opisMiejsca() {
   if (wyprawa.etap === "obóz") return "Mapa: wybierz loch";
   if (wyprawa.etap === "miasto") return "Miasto";
+  if (wyprawa.wyzwanie) return `Wyzwanie dnia, komnata ${wyprawa.pokoj + 1} z ${WYZWANIE.komnaty}`;
   if (wyprawa.arena) return `Arena, fala ${wyprawa.arena.fala}. Rekord: ${postac.rekordAreny}`;
   if (wyprawa.otchlan) return `Otchłań, piętro ${wyprawa.pokoj + 1}. Rekord: ${postac.rekordOtchlani}${opisUtrudnien()}`;
   return `${loch().nazwa}, stopień ${wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`);
@@ -143,6 +151,7 @@ async function nastepnyPokoj(droga = losujDrogi()[0]) {
   if (wyprawa.pokoj >= 0) await druzynaIdzie(105);
   wyprawa.pokoj++;
   if (wyprawa.otchlan) wyprawa.ranga = rangaOtchlani(wyprawa.pokoj + 1);
+  if (wyprawa.wyzwanie) wyprawa.ranga = WYZWANIE.ranga(wyprawa.pokoj);
   wyprawa.wynik = "";
   if (droga.typ === "skarb") {
     wyprawa.etap = "skarb";
@@ -240,6 +249,7 @@ const SCENY = {
   "tajemne": () => ["Ukryta komnata!", "Czeka tu ktoś groźniejszy od poprzedniego bossa. Pokonany zostawia legendarny sprzęt. Loch masz już zaliczony."],
   "zwycięstwo": () => [wyprawa.tajna ? "🏆 Ukryty boss pokonany!" : "🏆 Loch ukończony!", wyprawa.tajna ? "Legendarny przedmiot czeka w plecaku." : `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
   "utrudnienie": () => ["Strażnik pokonany!", "Otchłań żąda zapłaty. Wybierz utrudnienie, które zostanie do końca wyprawy. Każde poprawia też znaleziska."],
+  "wynik": () => [wyprawa.wyzwanie.komnaty === WYZWANIE.komnaty ? "🏆 Wyzwanie ukończone!" : "Koniec wyzwania", wyprawa.wynik],
   "miasto": () => ["Miasto", "Tu wydasz złoto. Sprzęt z plecaka sprzedasz w widoku Ekwipunek."],
   "arena": () => [`Fala ${wyprawa.arena.fala - 1} pokonana!`, `W puli masz ${wyprawa.arena.zloto} złota. Możesz odejść z całością albo walczyć dalej. Po porażce dostaniesz tylko połowę.`],
   "porażka": () => ["Porażka", wyprawa.arena ? `Z puli zostaje ci ${wyprawa.arena.zloto} złota.` : "Zachowujesz poziom, sprzęt i materiały."],
@@ -259,7 +269,8 @@ function akcje() {
     case "skarb": return [["Otwórz skrzynię", otworzSkrzynie], ["Zostaw ją w spokoju", zostawSkrzynie]];
     case "tajemne": return [["☠️ Wejdź do ukrytej komnaty", wejdzDoUkrytejKomnaty], ["Zostaw ją", zostawUkrytaKomnate]];
     case "przejście": return [
-      ...(wyprawa.drogi || [losujDrogi()[0]]).map((d) => [opisDrogi(d), () => nastepnyPokoj(d)]), ["🗺️ Wróć na mapę", wrocNaMape]];
+      ...(wyprawa.drogi || [losujDrogi()[0]]).map((d) => [opisDrogi(d), () => nastepnyPokoj(d)]), wyprawa.wyzwanie ? ["Zakończ i policz punkty", podsumujWyzwanie] : ["🗺️ Wróć na mapę", wrocNaMape]];
+    case "wynik": return [["📋 Skopiuj wynik", kopiujWynik], ["Spróbuj jeszcze raz", zacznijWyzwanie], ["Wróć do swojej postaci", opuscWyzwanie]];
     case "wydarzenie": return WYDARZENIA[wyprawa.wydarzenie].wybory()
       .map(([tekst, skutek, wylaczony, reputacja]) => [tekst + (reputacja ? ` · reputacja ${zeZnakiem(reputacja)}` : ""), () => wybierzWydarzenie(skutek, reputacja), wylaczony]);
     case "obóz": return [["Wejdź do lochu", wejdzDoLochu], ["🏘️ Miasto", wejdzDoMiasta], [`🏟️ Arena (rekord: ${postac.rekordAreny})`, wejdzNaArene],
@@ -280,7 +291,7 @@ async function wykonaj(dzialanie, numer) {
     await dzialanie();
   } finally {
     zajete = false;
-    sprawdzOsiagniecia();
+    if (!odlozonaGra) sprawdzOsiagniecia();
     rysuj();
     zapiszPostep();
     zaplanujAuto();
@@ -358,6 +369,7 @@ function rysuj() {
   document.body.classList.toggle("w-walce", wyprawa.etap === "walka");
   rysujReputacje();
   rysujDruzyne();
+  rysujWyzwanie();
   rysujMape();
   rysujMiasto();
   rysujPorade();
@@ -388,7 +400,7 @@ function rysujDrzewko() {
   const odNowa = element("od-nowa");
   delete odNowa.dataset.pewny;
   odNowa.textContent = "Rozdaj wszystkie punkty od nowa";
-  odNowa.disabled = zajete || wyprawa.etap === "walka";
+  odNowa.disabled = wWalce();
   element("punkty-umiejetnosci").textContent = postac.punktyUmiejetnosci
     ? `Punkty umiejętności: ${postac.punktyUmiejetnosci}`
     : "Każdy nowy poziom daje 1 punkt umiejętności.";
@@ -415,7 +427,7 @@ function rysujDrzewko() {
 // Dwa kliknięcia, żeby nie skasować rozdania przez przypadek.
 function kliknijOdNowa() {
   const b = element("od-nowa");
-  if (zajete || wyprawa.etap === "walka") return;
+  if (wWalce()) return;
   if (!b.dataset.pewny) {
     b.dataset.pewny = "tak";
     b.textContent = "Na pewno? Kliknij jeszcze raz";
@@ -459,6 +471,7 @@ function rysujWybor() {
 
 przygotujInterfejs();
 przygotujAutoWyprawe();
+przygotujWyzwanie();
 przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();

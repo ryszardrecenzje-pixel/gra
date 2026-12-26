@@ -3,7 +3,8 @@
 
 const wzorPrzedmiotu = (przedmiot) => SPRZET[postac.klasa][przedmiot.typ];
 const plecakPelny = () => postac.plecak.length >= ZASADY.miejscaWPlecaku;
-const wWalce = () => zajete || wyprawa.etap === "walka";
+// Bohatera dnia (wyzwanie.js) też nie wolno zmieniać, żeby był taki sam dla wszystkich.
+const wWalce = () => zajete || wyprawa.etap === "walka" || Boolean(odlozonaGra);
 
 function premiaSprzetu(statystyka) {
   return Object.values(postac.ekwipunek).reduce((suma, p) => suma + ((p && premieRazem(p)[statystyka]) || 0), 0);
@@ -119,7 +120,7 @@ function dodajMaterialy(lista) {
 // Zmiana sprzętu nie leczy: po zdjęciu życie najwyżej spada do nowego maksimum.
 function poZmianieSprzetu() {
   postac.zycie = Math.min(postac.zycie, maksZycie());
-  sprawdzOsiagniecia();
+  if (!odlozonaGra) sprawdzOsiagniecia();
   rysuj();
   zapiszPostep();
 }

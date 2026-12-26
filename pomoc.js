@@ -124,7 +124,7 @@ function obsluzKlawisz(zdarzenie) {
 // ---------- Przenoszenie zapisu ----------
 
 async function skopiujKod() {
-  const kod = kodZapisu(postac, wyprawa);
+  const gra = prawdziwaGra(), kod = kodZapisu(gra.postac, gra.wyprawa);
   element("kod-wyjscie").value = kod;
   element("kod-wyjscie").select();
   try {

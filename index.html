@@ -159,6 +159,10 @@
   #auto-pola { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; text-align: left; }
   #auto-pola label { display: flex; flex-direction: column; gap: 4px; font-size: .92rem; color: var(--przygaszony); }
   #auto-start { width: 100%; }
+  .rzad-wyzwania { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rzad-wyzwania button { flex: 1 1 220px; }
+  .siatka-kart { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 12px; }
+  .siatka-kart canvas { width: 48px; }
   #sterowanie { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
   #tempo { display: flex; gap: 4px; }
   #auto-walka, #tempo button { background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
@@ -332,6 +336,7 @@
     <button data-zakladka="rozwoj"><span aria-hidden="true">✨</span>Rozwój<span class="licznik" id="licznik-rozwoj" hidden></span></button>
     <button data-zakladka="rzemioslo"><span aria-hidden="true">🔨</span>Rzemiosło</button>
     <button data-zakladka="druzyna"><span aria-hidden="true">🐺</span>Drużyna<span class="licznik" id="licznik-druzyna" hidden></span></button>
+    <button data-zakladka="wyzwanie"><span aria-hidden="true">📅</span>Wyzwanie dnia</button>
     <button data-zakladka="osiagniecia"><span aria-hidden="true">🏆</span>Osiągnięcia</button>
     <button data-zakladka="pomoc"><span aria-hidden="true">⚙️</span>Pomoc i ustawienia</button>
   </nav>
@@ -510,6 +515,21 @@
       <div id="druzyna"></div>
     </section>
 
+    <section class="zakladka" id="zakladka-wyzwanie" hidden>
+      <h2 id="wyzwanie-tytul"></h2>
+      <p>Dzisiaj wszyscy prowadzą tego samego bohatera przez ten sam loch. Kto zdobędzie więcej punktów?</p>
+      <p id="wyzwanie-wynik"></p>
+      <div class="rzad-wyzwania">
+        <button id="wyzwanie-start"></button>
+        <button id="wyzwanie-kopiuj">📋 Skopiuj wynik dla znajomych</button>
+      </div>
+      <p id="wyzwanie-uwaga" class="przygaszony">Najpierw dokończ wyprawę i wróć na mapę.</p>
+      <p id="wyzwanie-stan" role="status"></p>
+      <textarea id="wyzwanie-tekst" rows="4" readonly aria-label="Tekst z wynikiem" placeholder="Tu pojawi się tekst z wynikiem."></textarea>
+      <p class="przygaszony">Punkty: 100 za komnatę. Po przejściu całości także za pozostałe życie, mikstury i szybkość. Nagrodę za każdą komnatę twoja postać dostaje raz dziennie.</p>
+      <ul id="wyzwanie-plan" class="siatka-kart"></ul>
+    </section>
+
     <section class="zakladka" id="zakladka-osiagniecia" hidden>
       <h2 id="osiagniecia-tytul"></h2>
       <ul id="osiagniecia"></ul>
@@ -566,6 +586,7 @@
 <script src="walka.js?v=21"></script>
 <script src="pomoc.js?v=21"></script>
 <script src="interfejs.js?v=21"></script>
+<script src="wyzwanie.js?v=21"></script>
 <script src="wyprawy.js?v=21"></script>
 <script src="auto.js?v=21"></script>
 <script src="gra.js?v=21"></script>

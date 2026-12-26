@@ -61,10 +61,9 @@ function ocenaPostaci() {
   return obrazenia * trwalosc ** ZASADY.wagaTrwalosci * maksEnergia() ** ZASADY.wagaEnergii;
 }
 
-// Każdy punkt trafia tam, gdzie w tej chwili najbardziej wzmacnia postać.
-function rozdajAutomatycznie() {
-  if (zajete || postac.punkty < 1) return;
-  const { statystyki } = postac, przed = maksZycie(), dodane = {};
+// Każdy punkt trafia tam, gdzie w tej chwili najbardziej wzmacnia postać. Zwraca, co dodano.
+function rozdzielPunkty() {
+  const { statystyki } = postac, dodane = {};
   while (postac.punkty > 0) {
     let najlepsza = "", wynik = -1;
     for (const id of Object.keys(statystyki)) {
@@ -77,6 +76,12 @@ function rozdajAutomatycznie() {
     postac.punkty--;
     dodane[najlepsza] = (dodane[najlepsza] || 0) + 1;
   }
+  return dodane;
+}
+
+function rozdajAutomatycznie() {
+  if (zajete || postac.punkty < 1) return;
+  const przed = maksZycie(), dodane = rozdzielPunkty();
   postac.zycie += maksZycie() - przed;
   zapisz(`Rozdano punkty: ${opisPremii(dodane)}.`, "nagroda");
   rysuj();

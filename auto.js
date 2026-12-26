@@ -44,6 +44,7 @@ function zaplanujAuto() {
   if (!autoDziala()) return;
   zegarAuto = setTimeout(() => {
     if (!autoDziala() || zajete) return;
+    if (wyprawa.wyzwanie) wyprawa.licznik.automat = true;
     if (wyprawa.etap === "walka") wykonaj(() => ruchAutomatyczny()(), -1);
     else wykonajKrokWyprawy();
   }, AUTO.przerwa / tempo());

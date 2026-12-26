@@ -8,7 +8,7 @@ function stworzWrogow(lista, wIlu = lista.length) {
   const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
   const { trudnosc = 1 } = wyprawa.arena || wyprawa.otchlan ? {} : loch();
-  const { zycie: twardosc = trudnosc, atak: sila = trudnosc } = wyprawa.otchlan || {};
+  const { zycie: twardosc = trudnosc, atak: sila = trudnosc } = wyprawa.otchlan || wyprawa.wyzwanie || {};
   // Na arenie i w Otchłani doświadczenie i złoto nie rosną bez końca razem z siłą wrogów.
   const bezKonca = wyprawa.arena || wyprawa.otchlan;
   const rangaNauki = 1 + ((bezKonca ? Math.min(wyprawa.ranga, stopienRzemiosla() + 2) : wyprawa.ranga) - 1) * ZASADY.wzrostNauki;
@@ -323,6 +323,7 @@ async function ciosWSluge(pole, wrog, potezny) {
 async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
   for (const id of Object.keys(wyprawa.odnowienia)) wyprawa.odnowienia[id] = Math.max(0, wyprawa.odnowienia[id] - 1);
   odzyskajEnergie(przyrostEnergii());
+  if (wyprawa.wyzwanie) wyprawa.licznik.tury++;
 
   await turaTowarzyszy();
   if (!zywi().length) return koniecWalki();
@@ -463,6 +464,7 @@ function przyjmijCios(i, obrazenia, opis) {
 async function porazka() {
   zapisz("Padasz bez sił. Budzisz się na zewnątrz z nowym doświadczeniem.", "rana");
   await padnij(element("bohater"), false);
+  if (wyprawa.wyzwanie) return podsumujWyzwanie();
   if (wyprawa.arena) porazkaNaArenie();
   wyprawa.etap = "porażka";
 }
@@ -497,6 +499,11 @@ function materialyZWroga(wrog, boss) {
 }
 
 function nagrodaZaZabojstwo(wrog) {
+  if (wyprawa.wyzwanie) { // bohater dnia nie zbiera łupów, liczą się punkty
+    zapisz(`Pokonano: ${wrog.nazwa}.`, "nagroda");
+    if (premia("leczenieProc")) ulecz(Math.round(maksZycie() * premia("leczenieProc")));
+    return;
+  }
   postac.zabojstwa++;
   zglos("wrog", wrog.id);
   if (wrog.elita) {
@@ -516,6 +523,7 @@ function nagrodaZaZabojstwo(wrog) {
 }
 
 function koniecWalki() {
+  if (wyprawa.wyzwanie) return koniecKomnatyWyzwania();
   doswiadczenieTowarzysza();
   if (wyprawa.arena) return koniecFali();
   if (wyprawa.otchlan) return koniecPietra();
