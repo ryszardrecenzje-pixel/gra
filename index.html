@@ -152,6 +152,13 @@
 
   #sluga progress::-webkit-progress-value { background: #8fe0c8; }
   #sluga progress::-moz-progress-bar { background: #8fe0c8; }
+  #auto-wyprawa { margin-top: 14px; }
+  #auto-raport { padding: 10px 14px; background: var(--tlo); border: 1px solid var(--zloty); border-radius: 8px; }
+  #auto-zasady { padding: 10px 14px; border: 1px solid var(--ramka); border-radius: 8px; }
+  #auto-zasady summary { min-height: 32px; font-weight: 600; cursor: pointer; }
+  #auto-pola { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; text-align: left; }
+  #auto-pola label { display: flex; flex-direction: column; gap: 4px; font-size: .92rem; color: var(--przygaszony); }
+  #auto-start { width: 100%; }
   #sterowanie { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
   #tempo { display: flex; gap: 4px; }
   #auto-walka, #tempo button { background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
@@ -381,6 +388,15 @@
       <progress id="energia" aria-label="Energia"></progress>
     </div>
     <div id="akcje"></div>
+    <div id="auto-wyprawa" hidden>
+      <p id="auto-raport" role="status" hidden></p>
+      <details id="auto-zasady">
+        <summary>🤖 Automatyczna wyprawa</summary>
+        <p class="przygaszony">Automat sam przejdzie wybrany loch według tych zasad. Zatrzyma się po porażce, a ty możesz go zatrzymać w każdej chwili.</p>
+        <div id="auto-pola"></div>
+        <button id="auto-start"></button>
+      </details>
+    </div>
     <div id="miasto" class="podzakladki" hidden>
       <div data-tytul="🛒 Kupiec"><div class="budynek" id="budynek-kupiec" aria-hidden="true"></div><ul id="kupiec"></ul></div>
       <div data-tytul="⚒️ Kowal"><div class="budynek" id="budynek-kowal" aria-hidden="true"></div><ul id="kowal"></ul></div>
@@ -550,6 +566,7 @@
 <script src="walka.js?v=21"></script>
 <script src="pomoc.js?v=21"></script>
 <script src="interfejs.js?v=21"></script>
+<script src="wyprawy.js?v=21"></script>
 <script src="auto.js?v=21"></script>
 <script src="gra.js?v=21"></script>
 </body>

@@ -38,6 +38,8 @@ function rozpocznij(powitanie) {
   element("dziennik").replaceChildren();
   zapisz(powitanie);
   element("sluga").hidden = true;
+  autoWyprawa = null;
+  raportWyprawy = "";
   pokazEkran(true);
   return wykonaj(pokazKomnate, -1);
 }
@@ -456,6 +458,7 @@ function rysujWybor() {
 }
 
 przygotujInterfejs();
+przygotujAutoWyprawe();
 przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();

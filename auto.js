@@ -1,4 +1,4 @@
-// Walka automatyczna: gra sama wybiera ruchy. Bomb nie używa, a poza walką decyduje gracz.
+// Walka automatyczna: gra sama wybiera ruchy. Bomb nie używa. Poza walką decyduje gracz albo automat z wyprawy.js.
 
 const AUTO = { przerwa: 350, malaZdrowia: 0.45 };
 let zegarAuto = 0;
@@ -35,18 +35,27 @@ function ruchAutomatyczny() {
     || (mozeZaatakowac ? () => uderz(zwyklyAtak()) : bronSie);
 }
 
-const autoDziala = () => Boolean(ustawienia.auto) && wyprawa?.etap === "walka" && element("ekran-wyboru").hidden;
+const wGrze = () => Boolean(wyprawa) && element("ekran-wyboru").hidden;
+const autoDziala = () => wGrze() && (wyprawa.etap === "walka" ? Boolean(ustawienia.auto || autoWyprawa) : Boolean(autoWyprawa));
 
 // Wywoływane po każdym ruchu. Wyłączenie działa od następnej tury.
 function zaplanujAuto() {
   clearTimeout(zegarAuto);
   if (!autoDziala()) return;
   zegarAuto = setTimeout(() => {
-    if (autoDziala() && !zajete) wykonaj(() => ruchAutomatyczny()(), -1);
+    if (!autoDziala() || zajete) return;
+    if (wyprawa.etap === "walka") wykonaj(() => ruchAutomatyczny()(), -1);
+    else wykonajKrokWyprawy();
   }, AUTO.przerwa / tempo());
 }
 
+// Ten sam przycisk zatrzymuje walkę automatyczną i automatyczną wyprawę.
 function przelaczAuto() {
+  if (autoWyprawa) {
+    zakonczAutoWyprawe("Zatrzymano na twoje życzenie.");
+    zmienUstawienia({ auto: false });
+    return rysuj();
+  }
   zmienUstawienia({ auto: !ustawienia.auto });
   rysujAuto();
   zaplanujAuto();
@@ -54,8 +63,9 @@ function przelaczAuto() {
 
 function rysujAuto() {
   const b = element("auto-walka");
-  element("sterowanie").hidden = wyprawa.etap !== "walka";
+  element("sterowanie").hidden = wyprawa.etap !== "walka" && !autoWyprawa;
   rysujTempo();
-  b.setAttribute("aria-pressed", Boolean(ustawienia.auto));
-  b.textContent = ustawienia.auto ? "⏸️ Zatrzymaj walkę automatyczną" : "▶️ Walka automatyczna";
+  rysujAutoWyprawe();
+  b.setAttribute("aria-pressed", Boolean(ustawienia.auto || autoWyprawa));
+  b.textContent = autoWyprawa ? `⏹️ Zatrzymaj automat (zostało wypraw: ${autoWyprawa.zostalo})` : ustawienia.auto ? "⏸️ Zatrzymaj walkę automatyczną" : "▶️ Walka automatyczna";
 }

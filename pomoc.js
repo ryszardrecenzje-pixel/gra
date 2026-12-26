@@ -42,6 +42,8 @@ const PORADY = [
     tekst: "Masz materiały na własny sprzęt. W widoku Rzemiosło wybierz jakość: im lepsza, tym więcej wymaga. Każda praca podnosi poziom rzemiosła." },
   { id: "miasto", kiedy: () => wyprawa.etap === "obóz" && postac.zloto >= 80,
     tekst: "Masz już trochę złota. Zajrzyj do miasta: kowal ulepszy sprzęt, a w karczmie znajdziesz towarzysza." },
+  { id: "autoWyprawa", kiedy: () => wyprawa.etap === "obóz" && Object.values(postac.ukonczone).some((ile) => ile > 1),
+    tekst: "Potrzebujesz materiałów? Pod mapą rozwiń „Automatyczna wyprawa”, ustal zasady i wyślij automat do lochu, który już znasz." },
   { id: "mapa", kiedy: () => wyprawa.etap === "obóz",
     tekst: "Wybierz loch na mapie. Zielony poziom oznacza, że dasz sobie radę, czerwony, że będzie trudno." },
 ];
