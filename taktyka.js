@@ -209,6 +209,7 @@ function dalszyRuch(s, ciosy) {
 }
 
 // Wynik walki po danym ruchu: wygrana z dużą ilością życia jest najlepsza, a przegrana tym lepsza, im bliżej było.
+// Samo przetrwanie nic nie daje, bo inaczej automat w trudnej walce broniłby się bez końca.
 function wynikRuchu(start, ruch, ciosy, silaWrogow) {
   const s = kopiaWalki(start);
   for (let r = ruch; ; r = dalszyRuch(s, ciosy)) {
@@ -216,7 +217,7 @@ function wynikRuchu(start, ruch, ciosy, silaWrogow) {
     if (najslabszy(s) >= 0 && !r.cios?.wzmocnienie) turaWPamieci(s, silaWrogow);
     const zostalo = s.wrogowie.reduce((suma, w) => suma + w.zycie, 0);
     if (s.zycie > 0 && !zostalo) return 2 + s.zycie / liczbyPostaci(s.wzmocnienia).maks + TAKTYKA.wagaMikstury * s.mikstury - 0.01 * s.tury;
-    if (s.zycie <= 0 || s.tury >= TAKTYKA.maksTur) return -zostalo / s.wrogowie.reduce((suma, w) => suma + w.maks, 0) + 0.01 * s.tury;
+    if (s.zycie <= 0 || s.tury >= TAKTYKA.maksTur) return -zostalo / s.wrogowie.reduce((suma, w) => suma + w.maks, 0);
   }
 }
 
@@ -224,7 +225,7 @@ function wynikRuchu(start, ruch, ciosy, silaWrogow) {
 function najlepszyRuch() {
   pamiecLiczb = new Map();
   pamiecPomocnikow = new Map();
-  const start = migawkaWalki(), ruchy = [{ obrona: true }];
+  const start = migawkaWalki(), ruchy = [];
   const rodzaje = new Set(wyprawa.wrogowie.flatMap((w) => [w.id, ...(Array.isArray(PRZECIWNICY[w.id].faza) ? PRZECIWNICY[w.id].faza : [])]));
   const ciosy = [zwyklyAtak(), ciosSpecjalny(), ...poznaneCiosy()].map((cios) => ({
     ...cios, skutek: Object.fromEntries([...rodzaje].map((id) => [id, skutecznosc(cios, { id }) * premiaBieglosci(zywiolCiosu(cios))])),
@@ -234,6 +235,7 @@ function najlepszyRuch() {
     for (const cel of cios.mnoznik ? zywi() : [zywi()[0]]) ruchy.push({ cios, cel });
   }
   if (wyprawa.mikstury > 0 && postac.zycie < maksZycie()) ruchy.push({ mikstura: true });
+  ruchy.push({ obrona: true }); // na końcu, więc przy remisie wygrywa atak
   start.najmocniejszy = najmocniejszyCios(ciosy).id;
   let najlepszy = null, wynik = -Infinity;
   for (const ruch of ruchy) {

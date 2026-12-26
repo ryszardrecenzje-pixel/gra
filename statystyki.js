@@ -32,8 +32,8 @@ function maksZycie() {
 
 // Mag zaczyna słabo, a od pewnego poziomu jego czary rosną dużo szybciej.
 function mocKlasy() {
-  const { start, naPoziom, przelom, poPrzelomie } = klasa().moc;
-  return start + naPoziom * (postac.poziom - 1) + poPrzelomie * Math.max(0, postac.poziom - przelom);
+  const { start, naPoziom, przelom, poPrzelomie } = klasa().moc, poziom = Math.min(postac.poziom, ZASADY.kresMocy);
+  return start + naPoziom * (poziom - 1) + poPrzelomie * Math.max(0, poziom - przelom);
 }
 
 function silaAtaku() {

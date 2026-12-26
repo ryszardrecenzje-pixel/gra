@@ -124,7 +124,7 @@ const dzienWczesniej = (dzien, ile) => { const [r, m, d] = dzien.split("-").map(
 function seriaDni(dzien = dzisiaj()) {
   const historia = ustawienia.historia || {};
   let ile = 0;
-  for (let i = historia[dzien] ? 0 : 1; historia[dzienWczesniej(dzien, i)]; i++) ile++;
+  for (let i = historia[dzien] ? 0 : 1; ile < WYZWANIE.historia && historia[dzienWczesniej(dzien, i)]; i++) ile++;
   return ile;
 }
 const premiaSerii = () => 1 + WYZWANIE.seria.premia * Math.min(WYZWANIE.seria.maks, Math.max(0, seriaDni() - 1));

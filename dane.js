@@ -10,26 +10,26 @@ const KLASY = {
   wojownik: {
     nazwa: "Wojownik", opis: "Dużo życia, a Mocny cios rani też pozostałych wrogów.",
     statystyki: { sila: 5, zrecznosc: 3, celnosc: 4, obrona: 5, wytrzymalosc: 7, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 1 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 0.96, naPoziom: 0, przelom: 0, poPrzelomie: 0 }, cechy: {},
+    obrazeniaZ: { sila: 1 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.009 }, cechy: {},
     cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   zabojca: {
     nazwa: "Zabójca", opis: "Mało życia, ale częste krytyki i uniki.",
     statystyki: { sila: 5, zrecznosc: 9, celnosc: 6, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 1, naPoziom: 0, przelom: 0, poPrzelomie: 0 },
+    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 1, naPoziom: 0, przelom: 5, poPrzelomie: 0.01 },
     cechy: { krytyk: 0.12, unik: 0.05 },
     cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   mag: {
-    nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej.",
+    nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej ze wszystkich.",
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 1, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "🔮 Magiczny pocisk", moc: { start: 0.58, naPoziom: 0, przelom: 14, poPrzelomie: 0.1 }, cechy: {},
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "🔮 Magiczny pocisk", moc: { start: 0.58, naPoziom: 0, przelom: 14, poPrzelomie: 0.036 }, cechy: {},
     cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5, energia: 18 },
   },
   nekromanta: {
     nazwa: "Nekromanta", opis: "Przywołuje szkielet, który walczy i przyjmuje na siebie ciosy wrogów.", ukryta: true,
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 2, wytrzymalosc: 5, kondycja: 5, charyzma: 4, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "💀 Pocisk dusz", moc: { start: 0.62, naPoziom: 0, przelom: 14, poPrzelomie: 0.03 }, cechy: {},
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "💀 Pocisk dusz", moc: { start: 0.56, naPoziom: 0, przelom: 14, poPrzelomie: 0.022 }, cechy: {},
     cios: { nazwa: "Przywołanie", ikona: "☠️", mnoznik: 0.8, uderzenia: 1, rozprysk: 0, odepchniecie: 0, przywolanie: true, odnowienie: 5, energia: 18 },
   },
 };
@@ -46,6 +46,7 @@ const OPISY_STATYSTYK = {
 };
 
 const ZASADY = {
+  kresMocy: 45,                // od tego poziomu moc klasy już nie rośnie, żeby mag nie uciekł innym w Nowej grze plus
   zycieBazowe: 30,
   zycieZaWytrzymalosc: 4,
   rozrzutObrazen: 3,           // do głównej statystyki dodajemy losowo od 0 do tylu
@@ -75,7 +76,7 @@ const ZASADY = {
   mnoznikZamachu: 3,           // tyle razy mocniejszy jest potężny cios
   slugaAtak: 0.3,              // szkielet nekromanty zadaje taką część jego ataku
   slugaZycie: 0.35,            // i ma taką część jego życia
-  slugaOslona: 0.75,           // szansa, że wróg zaatakuje szkielet, a nie nekromantę
+  slugaOslona: 0.65,           // szansa, że wróg zaatakuje szkielet, a nie nekromantę
   premiaSlabosci: 1.3,         // tyle razy mocniej rani żywioł, na który wróg jest słaby
   karaOdpornosci: 0.75,
   silaSzalu: 1.25,             // tyle razy mocniej bije boss w szale (faza w lochy.js)

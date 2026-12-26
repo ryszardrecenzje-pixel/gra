@@ -61,7 +61,9 @@ function plonyObozu() {
 
 // ---------- Nowa gra plus ----------
 
-const OBIEG = { ranga: 24, poziom: 45, trudnosc: 1.7, zostaje: 0.5 };
+// ranga i poziom: o tyle wyższe są lochy w każdym obiegu. trudnosc: najmniejsza trudność lochu,
+// pierwszy: mnożnik siły wrogów w Nowej grze +1, nastepny: w każdej kolejnej jeszcze tyle razy.
+const OBIEG = { ranga: 24, poziom: 45, trudnosc: 1.7, pierwszy: 2.9, nastepny: 1.4, zostaje: 0.5 };
 const ZNAMIONA = {
   ostrze: { ikona: "⚔️", nazwa: "Znamię ostrza", premie: { obrazenia: 0.12 } },
   serce: { ikona: "❤️", nazwa: "Znamię serca", premie: { zycieProc: 0.12 } },
@@ -75,7 +77,7 @@ const ZNAMIONA = {
 // W kolejnych obiegach te same lochy mają wyższe rangi i poziomy.
 const rangaLochu = (id, stopien = 1) => LOCHY[id].ranga + stopien - 1 + postac.obieg * OBIEG.ranga;
 const poziomLochu = (id) => LOCHY[id].poziom + postac.obieg * OBIEG.poziom;
-const trudnoscLochu = (id) => Math.max(LOCHY[id].trudnosc || 1, postac.obieg ? OBIEG.trudnosc : 1);
+const trudnoscLochu = (id) => (postac.obieg ? Math.max(LOCHY[id].trudnosc || 1, OBIEG.trudnosc) * OBIEG.pierwszy * OBIEG.nastepny ** (postac.obieg - 1) : LOCHY[id].trudnosc || 1);
 // Co raz otwarte, zostaje otwarte po rozpoczęciu od nowa.
 const przeszedl = (id) => Boolean(postac.ukonczone[id] || postac.obieg);
 const nowaGraOtwarta = () => Boolean(postac.ukonczone.tron) && wyprawa.etap === "obóz" && !wWalce();
