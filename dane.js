@@ -6,7 +6,7 @@
 const KLASY = {
   wojownik: {
     nazwa: "Wojownik", opis: "Dużo życia i jeden potężny cios.",
-    statystyki: { sila: 5, wytrzymalosc: 5, zrecznosc: 5 },
+    statystyki: { sila: 5, wytrzymalosc: 7, zrecznosc: 5 },
     glowna: "sila", dystans: 0,
     cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, odepchniecie: 0, odnowienie: 3 },
   },
@@ -31,19 +31,6 @@ const OPISY_STATYSTYK = {
   zrecznosc: { nazwa: "Zręczność", opis: "krytyki i uniki" },
 };
 
-// lupy: materiały po zabójstwie, od ilu do ilu sztuk.
-const PRZECIWNICY = {
-  szczur: { nazwa: "Wielki szczur", zycie: 18, atak: [3, 5], doswiadczenie: 10, lupy: { skora: [1, 2] } },
-  goblin: { nazwa: "Goblin", zycie: 30, atak: [4, 7], doswiadczenie: 20, lupy: { skora: [1, 1], ruda: [1, 2] } },
-  szkielet: { nazwa: "Szkielet", zycie: 50, atak: [6, 10], doswiadczenie: 30, lupy: { ruda: [1, 1], krysztal: [1, 2] } },
-  ork: { nazwa: "Wódz orków", zycie: 105, atak: [9, 14], doswiadczenie: 60, rozmiar: 1.3, lupy: { ruda: [1, 2], krysztal: [1, 1], serce: [1, 1] } },
-};
-
-const LOCH = {
-  nazwa: "Zapomniana krypta",
-  pokoje: ["szczur", "goblin", "skarb", "szkielet", "ork"],
-};
-
 const ZASADY = {
   zycieBazowe: 30,
   zycieZaWytrzymalosc: 4,
@@ -56,7 +43,7 @@ const ZASADY = {
   doswiadczenieNaPoziom: 20,   // próg = ta liczba razy obecny poziom
   punktyZaPoziom: 2,
   doswiadczenieZaSkarb: 15,
-  wzmocnienieStopnia: 0.6,     // każdy kolejny stopień lochu to wrogowie silniejsi o 60%
+  wzmocnienieStopnia: 0.6,     // każdy kolejny stopień lochu to wrogowie silniejsi o 60%, to samo z rangą
   miejscaWPlecaku: 12,
   premiaRzadkiego: 1,          // sprzęt ze skrzyni ma każdą premię większą o tyle
   przyrostPremii: 0.5,         // na każdym stopniu premie rosną o połowę podstawowej

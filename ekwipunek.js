@@ -70,7 +70,10 @@ function rozbierz(numer) {
 
 // ---------- Rzemiosło ----------
 
-const stopienRzemiosla = () => postac.ukonczone + 1;
+// Im trudniejszy loch masz za sobą, tym lepszy sprzęt umiesz wytworzyć.
+const stopienRzemiosla = () => Math.max(1, ...Object.entries(postac.ukonczone)
+  .map(([id, ile]) => LOCHY[id].ranga + ile));
+
 
 function kosztWytworzenia(typ) {
   const mnoznik = (1 + (stopienRzemiosla() - 1) * ZASADY.wzrostKosztu) * (1 - premia("tansze"));
@@ -125,7 +128,7 @@ function rysujEkwipunek() {
     const p = postac.ekwipunek[miejsce];
     if (!p) return kartaPrzedmiotu("➖", nazwaMiejsca, ["Puste miejsce"], [], "puste");
     const { nazwa, ikona } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, nazwa, [`${nazwaMiejsca}, stopień ${p.stopien}`, opisPremii(p.premie)], [
+    return kartaPrzedmiotu(ikona, nazwa, [`${nazwaMiejsca}, jakość ${p.stopien}`, opisPremii(p.premie)], [
       przyciskSprzetu("Zdejmij", "Zdejmij: " + nazwa, "zdejmij-" + miejsce, () => zdejmij(miejsce), wWalce() || plecakPelny()),
     ], "zalozony");
   }));
@@ -133,7 +136,7 @@ function rysujEkwipunek() {
   element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
   element("plecak").replaceChildren(...postac.plecak.map((p, i) => {
     const { nazwa, ikona, miejsce } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, nazwa, [`${MIEJSCA[miejsce]}, stopień ${p.stopien}`, opisPremii(p.premie)], [
+    return kartaPrzedmiotu(ikona, nazwa, [`${MIEJSCA[miejsce]}, jakość ${p.stopien}`, opisPremii(p.premie)], [
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
       przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce()),
     ]);
@@ -148,7 +151,7 @@ function rysujRzemioslo() {
     const blokada = blokadaRzemiosla(typ);
     const { premie } = stworzPrzedmiot(typ, stopienRzemiosla(), premia("arcydzielo"));
     return kartaPrzedmiotu(wzor.ikona, wzor.nazwa, [
-      `${MIEJSCA[wzor.miejsce]}, stopień ${stopienRzemiosla()}`, opisPremii(premie),
+      `${MIEJSCA[wzor.miejsce]}, jakość ${stopienRzemiosla()}`, opisPremii(premie),
       "Koszt: " + opisMaterialow(kosztWytworzenia(typ)), blokada,
     ], [przyciskSprzetu("Wytwórz", "Wytwórz: " + wzor.nazwa, "wytworz-" + typ, () => wytworz(typ), Boolean(blokada))],
     blokada ? "" : "zalozony");

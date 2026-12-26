@@ -51,6 +51,36 @@ const RYSUNKI = {
     ".kkkVVVVVVkkkggk", "kvvkRRRRRRkvvkbk", "kvvvRRyyRRvvvkbk", "kvVkRRRRRRkVvvbk",
     ".kvkByyyyBkkkkbk", "..kkRRRRRRk..kbk", "...kBBkkBBk..kk.", "..kBBBkkBBBk....",
   ],
+  nietoperz: [
+    "................", "................", ".k..........k...", "knk..k..k..knk..",
+    "knnk.knnk.knnk..", "knNnkknnkknNnk..", "knNNnnnnnnNNnk..", "knNNnennenNNnk..",
+    "knNnnnnnnnnNnk..", ".knk.nwnwn.knk..", "..k..knnk...k...", "......kk........",
+    "................", "................", "................", "................",
+  ],
+  pajak: [
+    "................", "................", "................", "..kk........kk..",
+    ".k..k.kkkk.k..k.", "k...kknnnnkk...k", "k.kkknNNnnnkkk.k", ".k..knNnnnnk..k.",
+    "k.kkknnnnnnkkk.k", "k.k.knennenk.k.k", "k.k.knneennk.k.k", "k.k..knwwnk..k.k",
+    "..k...kkkk...k..", ".k............k.", "................", "................",
+  ],
+  duch: [
+    "................", ".....kkkkk......", "....kcccccck....", "...kcwwcccck....",
+    "...kcwkcckcck...", "...kcckcckcck...", "...kccccccck....", "..kccckkkcccck..",
+    ".kcccckkkccccck.", ".kckcccccccckck.", "..k.kcccccck.k..", "....kccccccck...",
+    "....kcccccccck..", ".....kccckcccck.", "......kck.kcck..", ".......k...kk...",
+  ],
+  golem: [
+    "....kkkkkkk.....", "...kGGGGGGGk....", "...kGuuGuuGk....", "...kGGGGGGGk....",
+    ".kkkkGGGGGkkkk..", "kgGGkkkkkkkGGgk.", "kGGGGgGGGgGGGGGk", "kGGkGGGuGGGkGGGk",
+    "kGGkGGuuuGGkGGGk", "kGGkGGGuGGGkGGGk", "kGGkkGGGGGkkGGGk", "kGGGkGGGGGkGGGGk",
+    ".kkkkGGkGGkkkkk.", "...kGGGkGGGk....", "...kGGGkGGGk....", "...kkkkkkkkk....",
+  ],
+  smok: [
+    "..........kk.k..", ".........krrkrk.", "..kk....krrrrrk.", ".krRk...krrerrrk",
+    ".krRRk..krrrrrrk", "krRRRRk.krrkwkwk", "krRRRRRkrrrkkkk.", "kRRkRRRkrrrk....",
+    "kRk.kRRrrrrk....", "kk..krrrrryyk...", ".k.krrrrryyyk...", "k.krrrrrryyyk...",
+    "kkkrrrrrryyyk...", "krrrrRrrryyk....", ".kkkkRRkrrkk....", "....krrkkrrk....",
+  ],
   skrzynia: [
     "................", "................", "................", "................", "................",
     "..kkkkkkkkkkkk..", ".kbbbbbbbbbbbbk.", "kbbBBBBBBBBBBbbk", "kyyyyyyyyyyyyyyk",
@@ -59,12 +89,12 @@ const RYSUNKI = {
   ],
 };
 
-function narysuj(plotno, nazwa, odwrocony = false) {
+function narysuj(plotno, nazwa, odwrocony = false, barwy = {}) {
   plotno.width = plotno.height = 16;
   const pedzel = plotno.getContext("2d");
   RYSUNKI[nazwa].forEach((wiersz, y) => [...wiersz].forEach((znak, x) => {
     if (znak === ".") return;
-    pedzel.fillStyle = PALETA[znak];
+    pedzel.fillStyle = barwy[znak] || PALETA[znak];
     pedzel.fillRect(odwrocony ? 15 - x : x, y, 1, 1);
   }));
 }

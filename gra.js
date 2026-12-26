@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "3";
+const WERSJA = "4";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -22,11 +22,11 @@ function nowaPostac(idKlasy) {
   postac = {
     klasa: idKlasy, statystyki: { ...KLASY[idKlasy].statystyki },
     poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 0, umiejetnosci: {},
-    zabojstwa: 0, ukonczone: 0, ekwipunek: {}, plecak: [], materialy: {},
+    zabojstwa: 0, ukonczone: {}, ekwipunek: {}, plecak: [], materialy: {},
   };
   postac.zycie = maksZycie();
-  wyprawa = { etap: "obóz" };
-  return rozpocznij("Stoisz przed wejściem do lochu: " + LOCH.nazwa + ".");
+  wyprawa = { etap: "obóz", loch: "krypta" };
+  return rozpocznij("Rozkładasz mapę. Od którego lochu zaczniesz?");
 }
 
 function wczytajPostac(stan) {
@@ -124,7 +124,8 @@ function dodajDoswiadczenie(ile) {
 
 async function wejdzDoLochu() {
   postac.zycie = maksZycie();
-  wyprawa = { pokoj: -1, stopien: postac.ukonczone + 1, mikstury: ZASADY.miksturyNaWyprawe };
+  const id = wyprawa.loch, stopien = stopienLochu(id);
+  wyprawa = { loch: id, pokoj: -1, stopien, ranga: LOCHY[id].ranga + stopien - 1, mikstury: ZASADY.miksturyNaWyprawe };
   element("dziennik").replaceChildren();
   await nastepnyPokoj();
 }
@@ -132,7 +133,7 @@ async function wejdzDoLochu() {
 async function nastepnyPokoj() {
   if (wyprawa.pokoj >= 0) await idz(element("bohater"), 105);
   wyprawa.pokoj++;
-  const zawartosc = LOCH.pokoje[wyprawa.pokoj];
+  const zawartosc = loch().pokoje[wyprawa.pokoj];
   if (zawartosc === "skarb") {
     wyprawa.etap = "skarb";
     zapisz("Znajdujesz zakurzoną skrzynię.");
@@ -146,9 +147,9 @@ async function nastepnyPokoj() {
   await pokazKomnate();
 }
 
-// Na wyższych stopniach lochu wrogowie są silniejsi, ale dają więcej doświadczenia.
+// Na wyższych rangach wrogowie są silniejsi, ale dają więcej doświadczenia.
 function stworzWroga(wzor) {
-  const razy = (liczba) => Math.round(liczba * (1 + (wyprawa.stopien - 1) * ZASADY.wzmocnienieStopnia));
+  const razy = (liczba) => Math.round(liczba * (1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia));
   return {
     ...wzor, zycie: razy(wzor.zycie), maksZycie: razy(wzor.zycie),
     atak: wzor.atak.map(razy), doswiadczenie: razy(wzor.doswiadczenie),
@@ -158,7 +159,7 @@ function stworzWroga(wzor) {
 // Ustawia pole walki według stanu wyprawy: przy wejściu do komnaty i po wczytaniu gry.
 async function pokazKomnate() {
   const bohater = element("bohater"), wrog = element("wrog");
-  const zawartosc = LOCH.pokoje[wyprawa.pokoj];
+  const zawartosc = loch().pokoje[wyprawa.pokoj];
   const walka = wyprawa.etap === "walka";
   przygotujPole();
   rysuj();
@@ -172,7 +173,7 @@ async function pokazKomnate() {
     wrog.style.left = "58%";
     return idz(bohater, 34, -25);
   }
-  narysuj(wrog.querySelector("canvas"), zawartosc, true);
+  narysujWroga(wrog.querySelector("canvas"), zawartosc);
   wrog.style.setProperty("--rozmiar", wyprawa.wrog.rozmiar || 1);
   await Promise.all([idz(bohater, klasa().dystans ? 5 : 26, -25), idz(wrog, miejsceWroga(), 105)]);
 }
@@ -188,7 +189,7 @@ function przygotujPole() {
 
 async function otworzSkrzynie() {
   const typy = Object.keys(SPRZET[postac.klasa]);
-  const przedmiot = stworzPrzedmiot(typy[losuj(0, typy.length - 1)], wyprawa.stopien, ZASADY.premiaRzadkiego);
+  const przedmiot = stworzPrzedmiot(typy[losuj(0, typy.length - 1)], wyprawa.ranga, ZASADY.premiaRzadkiego);
   const { nazwa, ikona } = wzorPrzedmiotu(przedmiot);
   await otrzymajCios(element("wrog"));
   zapisz(`Rzadki przedmiot: ${nazwa}! ${opisPremii(przedmiot.premie)}.`, "nagroda");
@@ -289,8 +290,9 @@ async function wygranaWalka() {
   element("wrog").hidden = true;
   postac.zabojstwa++;
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
-  const { lupy } = PRZECIWNICY[LOCH.pokoje[wyprawa.pokoj]];
-  dodajMaterialy(Object.fromEntries(Object.entries(lupy).map(([id, zakres]) => [id, losuj(...zakres)])));
+  const { lupy } = PRZECIWNICY[loch().pokoje[wyprawa.pokoj]];
+  dodajMaterialy(Object.fromEntries(Object.entries(lupy)
+    .map(([id, zakres]) => [id, losuj(...zakres)]).filter(([, ile]) => ile > 0)));
   const leczenie = Math.min(premia("leczenie"), maksZycie() - postac.zycie);
   if (leczenie > 0) {
     postac.zycie += leczenie;
@@ -298,8 +300,8 @@ async function wygranaWalka() {
     dymek(element("bohater"), "+" + leczenie, "leczenie");
   }
   dodajDoswiadczenie(wrog.doswiadczenie);
-  const koniec = wyprawa.pokoj === LOCH.pokoje.length - 1;
-  if (koniec) postac.ukonczone = wyprawa.stopien;
+  const koniec = wyprawa.pokoj === loch().pokoje.length - 1;
+  if (koniec) postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
   wyprawa.etap = koniec ? "zwycięstwo" : "przejście";
 }
 
@@ -308,19 +310,20 @@ async function wygranaWalka() {
 const OPISY_DYSTANSU = ["tuż przy tobie", "1 krok od ciebie", "2 kroki od ciebie"];
 
 const SCENY = {
-  "obóz": () => [LOCH.nazwa, "Pięć komnat, a na końcu wódz orków."],
+  "obóz": () => [loch().nazwa + (stopienLochu(wyprawa.loch) > 1 ? `, stopień ${stopienLochu(wyprawa.loch)}` : ""), opisLochu()],
   "walka": () => [
     `${wyprawa.wrog.nazwa}: ${wyprawa.wrog.zycie} / ${wyprawa.wrog.maksZycie} życia`,
     `Atak: ${wyprawa.wrog.atak.join("–")}` + (klasa().dystans ? `, ${OPISY_DYSTANSU[wyprawa.dystans]}` : ""),
   ],
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "przejście": () => ["Komnata oczyszczona", "Rozdaj punkty, zmień sprzęt i idź dalej."],
-  "zwycięstwo": () => ["🏆 Loch ukończony!", `Czeka stopień ${postac.ukonczone + 1}: silniejsi wrogowie i więcej doświadczenia.`],
+  "zwycięstwo": () => ["🏆 Loch ukończony!", `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
   "porażka": () => ["Porażka", "Zachowujesz poziom, sprzęt i materiały."],
 };
 
 function akcje() {
   const { cios } = klasa();
+  const mapa = ["🗺️ Mapa", wrocNaMape];
   const nowa = ["Zmień postać", () => pokazEkran(false)];
   switch (wyprawa.etap) {
     case "walka": return [
@@ -329,9 +332,9 @@ function akcje() {
       [`🧪 Mikstura (${wyprawa.mikstury})`, wypijMiksture, wyprawa.mikstury === 0 || postac.zycie === maksZycie()],
     ];
     case "skarb": return [["Otwórz skrzynię", otworzSkrzynie]];
-    case "przejście": return [["Idź dalej", nastepnyPokoj]];
+    case "przejście": return [["Idź dalej", nastepnyPokoj], ["🗺️ Wróć na mapę", wrocNaMape]];
     case "obóz": return [["Wejdź do lochu", wejdzDoLochu], nowa];
-    default: return [["Wejdź ponownie", wejdzDoLochu], nowa];
+    default: return [["Wejdź ponownie", wejdzDoLochu], mapa, nowa];
   }
 }
 
@@ -390,7 +393,7 @@ function rysuj() {
   ustawPasek(element("doswiadczenie"), postac.doswiadczenie, progPoziomu());
   element("doswiadczenie-opis").textContent = `${postac.doswiadczenie} / ${progPoziomu()}`;
   element("punkty").textContent = postac.punkty ? `Punkty do rozdania: ${postac.punkty}` : `Zabójstwa: ${postac.zabojstwa}`;
-  element("komnata").textContent = wyprawa.etap === "obóz" ? "Przed lochem" : `Stopień ${wyprawa.stopien}, komnata ${wyprawa.pokoj + 1} z ${LOCH.pokoje.length}`;
+  element("komnata").textContent = wyprawa.etap === "obóz" ? "Mapa: wybierz loch" : `${loch().nazwa}, stopień ${wyprawa.stopien}, komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`;
 
   element("statystyki").replaceChildren(...Object.keys(postac.statystyki).map((id) => {
     const { nazwa, opis } = OPISY_STATYSTYK[id];
@@ -406,6 +409,7 @@ function rysuj() {
     }
     return wiersz;
   }));
+  rysujMape();
   rysujDrzewko();
   rysujEkwipunek();
   rysujRzemioslo();
