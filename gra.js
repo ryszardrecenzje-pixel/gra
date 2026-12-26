@@ -1,5 +1,12 @@
 // Zasady gry i rysowanie ekranu. Liczby są w dane.js i umiejetnosci.js, zapis w zapis.js, obrazki w grafika.js, ruch w animacje.js.
 
+// Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
+// starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
+const WERSJA = "3";
+if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
+  location.replace("?swieza=" + Date.now());
+}
+
 const element = (id) => document.getElementById(id);
 const losuj = (od, doIlu) => od + Math.floor(Math.random() * (doIlu - od + 1));
 
@@ -15,7 +22,7 @@ function nowaPostac(idKlasy) {
   postac = {
     klasa: idKlasy, statystyki: { ...KLASY[idKlasy].statystyki },
     poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 0, umiejetnosci: {},
-    zabojstwa: 0, ukonczone: 0, przedmioty: [],
+    zabojstwa: 0, ukonczone: 0, ekwipunek: {}, plecak: [], materialy: {},
   };
   postac.zycie = maksZycie();
   wyprawa = { etap: "obóz" };
@@ -53,24 +60,23 @@ function ciosSpecjalny() {
   };
 }
 
+// Statystyka postaci razem z premiami założonego sprzętu.
+const statystyka = (id) => postac.statystyki[id] + premiaSprzetu(id);
+
 function maksZycie() {
-  return ZASADY.zycieBazowe + postac.statystyki.wytrzymalosc * ZASADY.zycieZaWytrzymalosc + premia("zycie");
+  return ZASADY.zycieBazowe + statystyka("wytrzymalosc") * ZASADY.zycieZaWytrzymalosc + premia("zycie");
 }
 
-const szansaKrytyka = () => Math.min(1, postac.statystyki.zrecznosc * ZASADY.krytykZaZrecznosc + premia("krytyk"));
-const szansaUniku = () => Math.min(0.5, postac.statystyki.zrecznosc * ZASADY.unikZaZrecznosc + premia("unik"));
+const szansaKrytyka = () => Math.min(1, statystyka("zrecznosc") * ZASADY.krytykZaZrecznosc + premia("krytyk"));
+const szansaUniku = () => Math.min(0.5, statystyka("zrecznosc") * ZASADY.unikZaZrecznosc + premia("unik"));
 const progPoziomu = () => postac.poziom * ZASADY.doswiadczenieNaPoziom;
 
-function zwiekszStatystyke(statystyka, ile) {
-  const przed = maksZycie();
-  postac.statystyki[statystyka] += ile;
-  postac.zycie += maksZycie() - przed;
-}
-
-function wydajPunkt(statystyka) {
+function wydajPunkt(id) {
   if (zajete || postac.punkty < 1) return;
   postac.punkty--;
-  zwiekszStatystyke(statystyka, 1);
+  const przed = maksZycie();
+  postac.statystyki[id]++;
+  postac.zycie += maksZycie() - przed;
   rysuj();
   zapiszPostep();
 }
@@ -181,15 +187,21 @@ function przygotujPole() {
 }
 
 async function otworzSkrzynie() {
-  const pasujace = RZADKIE_PRZEDMIOTY.filter((p) => p.statystyka in postac.statystyki);
-  const przedmiot = pasujace[losuj(0, pasujace.length - 1)];
+  const typy = Object.keys(SPRZET[postac.klasa]);
+  const przedmiot = stworzPrzedmiot(typy[losuj(0, typy.length - 1)], wyprawa.stopien, ZASADY.premiaRzadkiego);
+  const { nazwa, ikona } = wzorPrzedmiotu(przedmiot);
   await otrzymajCios(element("wrog"));
-  postac.przedmioty.push(przedmiot);
-  zapisz(`Rzadki przedmiot: ${przedmiot.nazwa}! ${OPISY_STATYSTYK[przedmiot.statystyka].nazwa} +${przedmiot.premia}.`, "nagroda");
-  zwiekszStatystyke(przedmiot.statystyka, przedmiot.premia);
+  zapisz(`Rzadki przedmiot: ${nazwa}! ${opisPremii(przedmiot.premie)}.`, "nagroda");
+  if (plecakPelny()) {
+    zapisz("Plecak jest pełny, więc rozbierasz znalezisko.");
+    dodajMaterialy(odzysk(przedmiot));
+  } else {
+    postac.plecak.push(przedmiot);
+    zapisz("Przedmiot trafia do plecaka.");
+  }
   dodajDoswiadczenie(ZASADY.doswiadczenieZaSkarb);
   wyprawa.etap = "przejście";
-  await dymek(element("wrog"), przedmiot.ikona, "krytyk");
+  await dymek(element("wrog"), ikona, "krytyk");
 }
 
 // ---------- Walka ----------
@@ -202,7 +214,7 @@ async function uderz(specjalny) {
   for (let i = 0; i < cios.uderzenia && wrog.zycie > 0; i++) {
     const krytyk = Math.random() < szansaKrytyka();
     const obrazenia = Math.round(
-      (postac.statystyki[klasa().glowna] + losuj(0, ZASADY.rozrzutObrazen))
+      (statystyka(klasa().glowna) + losuj(0, ZASADY.rozrzutObrazen))
       * cios.mnoznik * (1 + premia("obrazenia")) * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1));
     const trafienie = () => {
       wrog.zycie = Math.max(0, wrog.zycie - obrazenia);
@@ -277,6 +289,8 @@ async function wygranaWalka() {
   element("wrog").hidden = true;
   postac.zabojstwa++;
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
+  const { lupy } = PRZECIWNICY[LOCH.pokoje[wyprawa.pokoj]];
+  dodajMaterialy(Object.fromEntries(Object.entries(lupy).map(([id, zakres]) => [id, losuj(...zakres)])));
   const leczenie = Math.min(premia("leczenie"), maksZycie() - postac.zycie);
   if (leczenie > 0) {
     postac.zycie += leczenie;
@@ -300,9 +314,9 @@ const SCENY = {
     `Atak: ${wyprawa.wrog.atak.join("–")}` + (klasa().dystans ? `, ${OPISY_DYSTANSU[wyprawa.dystans]}` : ""),
   ],
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
-  "przejście": () => ["Komnata oczyszczona", "Rozdaj punkty, jeśli je masz, i idź dalej."],
+  "przejście": () => ["Komnata oczyszczona", "Rozdaj punkty, zmień sprzęt i idź dalej."],
   "zwycięstwo": () => ["🏆 Loch ukończony!", `Czeka stopień ${postac.ukonczone + 1}: silniejsi wrogowie i więcej doświadczenia.`],
-  "porażka": () => ["Porażka", "Zachowujesz poziom, statystyki i przedmioty."],
+  "porażka": () => ["Porażka", "Zachowujesz poziom, sprzęt i materiały."],
 };
 
 function akcje() {
@@ -382,7 +396,7 @@ function rysuj() {
     const { nazwa, opis } = OPISY_STATYSTYK[id];
     const wiersz = document.createElement("li");
     const tekst = document.createElement("span");
-    tekst.textContent = `${nazwa}: ${postac.statystyki[id]} (${opis})`;
+    tekst.textContent = `${nazwa}: ${statystyka(id)}` + (premiaSprzetu(id) ? ` (w tym sprzęt +${premiaSprzetu(id)})` : ` (${opis})`);
     wiersz.append(tekst);
     if (postac.punkty) {
       const plus = przycisk("+", () => wydajPunkt(id), zajete);
@@ -392,11 +406,9 @@ function rysuj() {
     }
     return wiersz;
   }));
-  element("przedmioty").textContent = postac.przedmioty.length
-    ? postac.przedmioty.map((p) => `${p.ikona} ${p.nazwa}`).join(", ")
-    : "Brak przedmiotów";
-
   rysujDrzewko();
+  rysujEkwipunek();
+  rysujRzemioslo();
   if (wybrany) document.querySelector(`[data-klucz="${wybrany}"]`)?.focus({ preventScroll: true });
 
   element("akcje").replaceChildren(...akcje().map(([tekst, dzialanie, wylaczony], i) =>
@@ -414,6 +426,7 @@ function napis(znacznik, tekst, nazwaKlasy = "") {
 }
 
 function rysujDrzewko() {
+  element("zakladka-przycisk-umiejetnosci").textContent = "Umiejętności" + (postac.punktyUmiejetnosci ? ` (${postac.punktyUmiejetnosci})` : "");
   element("punkty-umiejetnosci").textContent = postac.punktyUmiejetnosci
     ? `Punkty umiejętności: ${postac.punktyUmiejetnosci}`
     : "Każdy nowy poziom daje 1 punkt umiejętności.";
@@ -439,7 +452,7 @@ function rysujDrzewko() {
 
 function pokazEkran(gra) {
   element("ekran-wyboru").hidden = gra;
-  for (const id of ["ekran-gry", "panel-postaci", "panel-dziennika", "panel-drzewka"]) element(id).hidden = !gra;
+  for (const id of ["ekran-gry", "panel-postaci", "panel-dziennika", "panel-zakladek"]) element(id).hidden = !gra;
   if (!gra) rysujWybor();
 }
 
@@ -471,4 +484,6 @@ function rysujWybor() {
   }));
 }
 
+document.querySelectorAll("#zakladki button").forEach((b) => { b.onclick = () => pokazZakladke(b.dataset.zakladka); });
+pokazZakladke("ekwipunek");
 pokazEkran(false);

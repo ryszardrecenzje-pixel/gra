@@ -31,20 +31,13 @@ const OPISY_STATYSTYK = {
   zrecznosc: { nazwa: "Zręczność", opis: "krytyki i uniki" },
 };
 
+// lupy: materiały po zabójstwie, od ilu do ilu sztuk.
 const PRZECIWNICY = {
-  szczur: { nazwa: "Wielki szczur", zycie: 18, atak: [3, 5], doswiadczenie: 10 },
-  goblin: { nazwa: "Goblin", zycie: 30, atak: [4, 7], doswiadczenie: 20 },
-  szkielet: { nazwa: "Szkielet", zycie: 50, atak: [6, 10], doswiadczenie: 30 },
-  ork: { nazwa: "Wódz orków", zycie: 105, atak: [9, 14], doswiadczenie: 60, rozmiar: 1.3 },
+  szczur: { nazwa: "Wielki szczur", zycie: 18, atak: [3, 5], doswiadczenie: 10, lupy: { skora: [1, 2] } },
+  goblin: { nazwa: "Goblin", zycie: 30, atak: [4, 7], doswiadczenie: 20, lupy: { skora: [1, 1], ruda: [1, 2] } },
+  szkielet: { nazwa: "Szkielet", zycie: 50, atak: [6, 10], doswiadczenie: 30, lupy: { ruda: [1, 1], krysztal: [1, 2] } },
+  ork: { nazwa: "Wódz orków", zycie: 105, atak: [9, 14], doswiadczenie: 60, rozmiar: 1.3, lupy: { ruda: [1, 2], krysztal: [1, 1], serce: [1, 1] } },
 };
-
-// Skrzynia losuje jeden z przedmiotów pasujących do klasy. Premie sumują się.
-const RZADKIE_PRZEDMIOTY = [
-  { nazwa: "Miecz Starego Króla", ikona: "🗡️", statystyka: "sila", premia: 2 },
-  { nazwa: "Kostur Arcymaga", ikona: "🪄", statystyka: "inteligencja", premia: 2 },
-  { nazwa: "Pancerz Olbrzyma", ikona: "🥋", statystyka: "wytrzymalosc", premia: 3 },
-  { nazwa: "Pierścień Cienia", ikona: "💍", statystyka: "zrecznosc", premia: 4 },
-];
 
 const LOCH = {
   nazwa: "Zapomniana krypta",
@@ -64,4 +57,8 @@ const ZASADY = {
   punktyZaPoziom: 2,
   doswiadczenieZaSkarb: 15,
   wzmocnienieStopnia: 0.6,     // każdy kolejny stopień lochu to wrogowie silniejsi o 60%
+  miejscaWPlecaku: 12,
+  premiaRzadkiego: 1,          // sprzęt ze skrzyni ma każdą premię większą o tyle
+  przyrostPremii: 0.5,         // na każdym stopniu premie rosną o połowę podstawowej
+  wzrostKosztu: 0.3,           // na każdym stopniu rzemiosło jest droższe o 30%
 };

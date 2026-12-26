@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-wersja="3">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -81,9 +81,24 @@
   .usun { margin-top: 6px; background: none; color: var(--przygaszony); font-weight: 400; text-decoration: underline; }
 
   /* Drzewko umiejętności */
-  #panel-drzewka { grid-column: 1 / -1; }
+  #panel-zakladek { grid-column: 1 / -1; }
+  #zakladki { display: flex; gap: 8px; margin-bottom: 16px; }
+  #zakladki button { flex: 1; padding: 8px 6px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  #zakladki button[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
+  .dwie-kolumny { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .przedmiot { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px; margin-bottom: 8px; background: var(--tlo); border: 2px solid var(--ramka); border-radius: 8px; }
+  .przedmiot.zalozony { border-color: var(--niebieski); }
+  .przedmiot.puste { opacity: .7; border-style: dashed; }
+  .przedmiot-ikona { font-size: 1.9rem; text-align: center; }
+  .przedmiot-opis { display: flex; flex-direction: column; font-size: .95rem; line-height: 1.4; }
+  .przedmiot-opis span { color: var(--przygaszony); }
+  .przedmiot-akcje { display: flex; flex-direction: column; gap: 6px; }
+  #materialy { white-space: pre-wrap; font-weight: 600; }
+  #przepisy { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  #przepisy .przedmiot { align-content: center; }
+
   #punkty-umiejetnosci { color: var(--zloty); font-weight: 600; }
-  #drzewko { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  #drzewko { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 16px; }
   .galaz h3 { margin: 0 0 8px; font-size: 1rem; text-align: center; }
   .umiejetnosc { position: relative; display: flex; flex-direction: column; width: 100%; padding: 10px 14px; text-align: left; background: var(--tlo); color: var(--przygaszony); border: 2px solid var(--ramka); }
   .umiejetnosc + .umiejetnosc { margin-top: 22px; }
@@ -100,7 +115,9 @@
     main { grid-template-columns: minmax(0, 1fr); }
     #pole { --bok: 64px; height: 170px; }
     .pocisk { bottom: 58px; }
-    #wybor, #drzewko { grid-template-columns: 1fr; }
+    #zakladki { gap: 4px; }
+    #zakladki button { flex: 1 1 auto; padding: 8px 4px; font-size: .9rem; }
+    #wybor, #drzewko, .dwie-kolumny, #przepisy { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .na-polu canvas { animation: none !important; }
@@ -135,7 +152,6 @@
     <progress id="doswiadczenie" aria-label="Doświadczenie"></progress>
     <p id="punkty"></p>
     <ul id="statystyki"></ul>
-    <p id="przedmioty" class="przygaszony"></p>
   </section>
 
   <section id="panel-dziennika">
@@ -144,17 +160,49 @@
     <p id="stan-zapisu" class="przygaszony"></p>
   </section>
 
-  <section id="panel-drzewka">
-    <h2>Drzewko umiejętności</h2>
-    <p id="punkty-umiejetnosci"></p>
-    <div id="drzewko"></div>
+  <section id="panel-zakladek">
+    <div id="zakladki">
+      <button data-zakladka="ekwipunek">Ekwipunek</button>
+      <button data-zakladka="umiejetnosci" id="zakladka-przycisk-umiejetnosci">Umiejętności</button>
+      <button data-zakladka="rzemioslo">Rzemiosło</button>
+    </div>
+
+    <div class="zakladka" id="zakladka-ekwipunek">
+      <p id="uwaga-sprzet" class="przygaszony">Sprzęt zmienisz po walce.</p>
+      <div class="dwie-kolumny">
+        <div>
+          <h2>Założone</h2>
+          <ul id="zalozone"></ul>
+        </div>
+        <div>
+          <h2 id="plecak-tytul"></h2>
+          <p id="plecak-pusty" class="przygaszony">Pusto. Sprzęt znajdziesz w skrzyni w lochu albo wytworzysz w zakładce Rzemiosło.</p>
+          <ul id="plecak"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="zakladka" id="zakladka-umiejetnosci">
+      <h2>Drzewko umiejętności</h2>
+      <p id="punkty-umiejetnosci"></p>
+      <div id="drzewko"></div>
+    </div>
+
+    <div class="zakladka" id="zakladka-rzemioslo">
+      <h2>Rzemiosło</h2>
+      <p class="przygaszony">Materiały zdobywasz z pokonanych wrogów i z rozbierania sprzętu. Przepisy odblokujesz w drzewku umiejętności.</p>
+      <p id="materialy"></p>
+      <ul id="przepisy"></ul>
+    </div>
   </section>
 </main>
-<script src="dane.js"></script>
-<script src="umiejetnosci.js"></script>
-<script src="zapis.js"></script>
-<script src="grafika.js"></script>
-<script src="animacje.js"></script>
-<script src="gra.js"></script>
+<script src="dane.js?v=3"></script>
+<script src="umiejetnosci.js?v=3"></script>
+<script src="zapis.js?v=3"></script>
+<script src="grafika.js?v=3"></script>
+<script src="animacje.js?v=3"></script>
+<script src="przedmioty.js?v=3"></script>
+<script src="ekwipunek.js?v=3"></script>
+<script src="gra.js?v=3"></script>
 </body>
 </html>
