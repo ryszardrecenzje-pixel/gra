@@ -35,6 +35,7 @@ const PIKSEL = 3; // jedna cząstka to kwadrat 3 na 3 piksele ekranu
 let czastki = [], ksztalty = [], ostatniCzas = 0;
 
 function pokazEfekt(cel, styl) {
+  zagrajDzwiek(DZWIEK_STYLU[styl] || "cios");
   if (bezAnimacji) return;
   const s = STYLE_EFEKTOW[styl], x = (cel.offsetLeft + cel.offsetWidth / 2) / PIKSEL, y = (cel.offsetTop + cel.offsetHeight * 0.55) / PIKSEL;
   const promien = cel.offsetWidth / PIKSEL / 2;

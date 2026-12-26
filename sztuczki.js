@@ -48,6 +48,7 @@ async function wykonajSztuczke(i) {
   postac.zycie = Math.min(postac.zycie, maksZycie());
   zapisz(`${wrog.nazwa}: ${s.nazwa}! ${s.opis[0].toUpperCase()}${s.opis.slice(1)}.${dodatek}`, "rana");
   pokazEfekt(s.oslona || s.leczenie ? polaWrogow()[i] : bohater, "mrok");
+  zagrajDzwiek("sztuczka");
   rysujZycie();
   await dymek(polaWrogow()[i], `${s.ikona} ${s.nazwa}`, "krytyk");
 }

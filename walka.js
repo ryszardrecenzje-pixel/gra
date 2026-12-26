@@ -200,7 +200,10 @@ function zadajObrazenia(i, cios, czesc) {
     * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
   cwicz(zywiolCiosu(cios));
   zabierzZycie(i, obrazenia, krytyk);
-  if (krytyk) wstrzas(3);
+  if (krytyk) {
+    wstrzas(3);
+    zagrajDzwiek("krytyk");
+  }
   zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.${skutek > 1 ? " To jego słabość!" : skutek < 1 ? " Jest na to odporny." : ""}`);
 
   if (premia("wampiryzm")) ulecz(Math.round(obrazenia * premia("wampiryzm")));
@@ -466,6 +469,7 @@ function przyjmijCios(i, obrazenia, opis) {
   postac.zycie = Math.max(0, postac.zycie - obrazenia + pochloniete);
   zapisz(opis + (pochloniete ? ` Tarcza pochłania ${pochloniete}.` : ""), "rana");
   otrzymajCios(bohater);
+  zagrajDzwiek("bol");
   dymek(bohater, obrazenia, "bol");
   if (premia("kolce")) {
     const oddane = Math.max(1, Math.round(obrazenia * premia("kolce")));
@@ -482,6 +486,7 @@ function przyjmijCios(i, obrazenia, opis) {
 
 async function porazka() {
   zapisz("Padasz bez sił. Budzisz się na zewnątrz z nowym doświadczeniem.", "rana");
+  zagrajDzwiek("porazka");
   await padnij(element("bohater"), false);
   if (wyprawa.wyzwanie) return podsumujWyzwanie();
   if (wyprawa.arena) porazkaNaArenie();
@@ -549,6 +554,7 @@ function koniecWalki() {
   if (wyprawa.tajna) {
     postac.tajne[wyprawa.loch] = (postac.tajne[wyprawa.loch] || 0) + 1;
     dajLegende();
+    zagrajDzwiek("zwyciestwo");
     wyprawa.etap = "zwycięstwo";
     return;
   }
@@ -567,6 +573,7 @@ function koniecWalki() {
   if (wyprawa.loch === "twierdza" && WARUNKI.bezMikstur()) dodajWyczyn("smokBezMikstur");
   const odkryty = WARUNKI[loch().tajny.warunek]();
   if (odkryty) zapisz("Ściana odsuwa się ze zgrzytem. Za nią jest ukryta komnata!", "nagroda");
+  zagrajDzwiek("zwyciestwo");
   wyprawa.etap = odkryty ? "tajemne" : "zwycięstwo";
 }
 

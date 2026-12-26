@@ -25,6 +25,7 @@ function wejdzDoMiasta() {
 function zaplac(cena, dzialanie) {
   if (zajete || wyprawa.etap !== "miasto" || postac.zloto < cena) return;
   postac.zloto -= cena;
+  zagrajDzwiek("moneta");
   dzialanie();
   poZmianieSprzetu();
 }
@@ -45,6 +46,7 @@ function sprzedaj(numer) {
   postac.plecak.splice(numer, 1);
   wyjmijRuny(p);
   zapisz(`Sprzedajesz: ${wzorPrzedmiotu(p).nazwa}.`);
+  zagrajDzwiek("moneta");
   dodajZloto(cenaSprzedazy(p));
   poZmianieSprzetu();
 }

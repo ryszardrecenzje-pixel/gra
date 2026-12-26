@@ -130,6 +130,7 @@ function dodajDoswiadczenie(ile) {
     postac.punktyUmiejetnosci++;
     postac.zycie = Math.min(maksZycie(), postac.zycie + Math.round(maksZycie() / 2));
     zapisz(`Awans na poziom ${postac.poziom}! Odzyskujesz część życia i masz punkty do rozdania.`, "nagroda");
+    zagrajDzwiek("awans");
     dymek(element("bohater"), "Awans!", "krytyk");
     pokazEfekt(element("bohater"), "swiatlo");
   }
@@ -217,6 +218,7 @@ async function otworzSkrzynie() {
   wyprawa.licznik.skrzynie++;
   narysuj(polaWrogow()[0].querySelector("canvas"), "skrzyniaOtwarta");
   pokazEfekt(polaWrogow()[0], "swiatlo");
+  zagrajDzwiek("skrzynia");
   znajdzPrzedmiot(przedmiot);
   dodajDoswiadczenie(ZASADY.doswiadczenieZaSkarb);
   dodajZloto(losuj(8, 14) * wyprawa.ranga);
@@ -476,6 +478,7 @@ przygotujInterfejs();
 przygotujAutoWyprawe();
 przygotujWyzwanie();
 przygotujOboz();
+przygotujDzwiek();
 przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();

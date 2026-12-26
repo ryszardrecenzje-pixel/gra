@@ -7,6 +7,8 @@ const WYZWANIE = {
   leczenie: 0.25,                      // tyle życia wraca po każdej komnacie
   punkty: { komnata: 100, zycie: 200, mikstura: 50, tura: 2 },
   nagroda: { zloto: 25, krysztal: 1 }, // za każdą komnatę, tylko raz dziennie
+  historia: 60, // tyle ostatnich dni pamięta kalendarz
+  seria: { premia: 0.1, maks: 5 }, // każdy kolejny dzień z rzędu daje o 10% więcej złota, najwyżej pięć razy
   adres: "https://ryszardrecenzje-pixel.github.io/gra/",
 };
 // Ułatwienie dnia: wplyw działa jak błogosławieństwo na całe wyzwanie.
@@ -109,7 +111,36 @@ const wynikDnia = (dzien) => (ustawienia.wyzwanie?.dzien === dzien ? ustawienia.
 function zmienWynik(dzien, zmiana) {
   const wynik = { ...wynikDnia(dzien) };
   zmiana(wynik);
-  zmienUstawienia({ wyzwanie: wynik });
+  const historia = { ...ustawienia.historia, [dzien]: { punkty: wynik.punkty, komnaty: wynik.komnaty } };
+  for (const stary of Object.keys(historia).sort().slice(0, -WYZWANIE.historia)) delete historia[stary];
+  zmienUstawienia({ wyzwanie: wynik, historia });
+}
+
+// ---------- Kalendarz ----------
+
+const dzienWczesniej = (dzien, ile) => { const [r, m, d] = dzien.split("-").map(Number); return dzisiaj(new Date(r, m - 1, d - ile)); };
+
+// Ile dni z rzędu gracz próbował. Dzisiejszy brak próby jeszcze nie przerywa serii.
+function seriaDni(dzien = dzisiaj()) {
+  const historia = ustawienia.historia || {};
+  let ile = 0;
+  for (let i = historia[dzien] ? 0 : 1; historia[dzienWczesniej(dzien, i)]; i++) ile++;
+  return ile;
+}
+const premiaSerii = () => 1 + WYZWANIE.seria.premia * Math.min(WYZWANIE.seria.maks, Math.max(0, seriaDni() - 1));
+
+// Pięć tygodni od poniedziałku, z dzisiejszym dniem w ostatnim rzędzie.
+function rysujKalendarz(dzien) {
+  const historia = ustawienia.historia || {}, [r, m, d] = dzien.split("-").map(Number), odPoniedzialku = (new Date(r, m - 1, d).getDay() + 6) % 7;
+  const wyniki = Object.values(historia).map((h) => h.punkty), seria = seriaDni(dzien);
+  element("kalendarz-opis").textContent = `Seria: ${seria} ${seria === 1 ? "dzień" : "dni"} z rzędu${premiaSerii() > 1 ? `, złoto za komnaty +${Math.round((premiaSerii() - 1) * 100)}%` : ""}. Rekord: ${Math.max(0, ...wyniki)} pkt.`;
+  element("kalendarz").replaceChildren(...["pn", "wt", "śr", "cz", "pt", "so", "nd"].map((x) => napis("div", x, "przygaszony")), ...Array.from({ length: 35 }, (_, i) => {
+    const ten = dzienWczesniej(dzien, 28 + odPoniedzialku - i), h = historia[ten];
+    const pole = napis("div", "", "dzien" + (h ? h.komnaty === WYZWANIE.komnaty ? " calosc" : " proba" : "") + (ten === dzien ? " dzisiaj" : "") + (ten > dzien ? " przyszly" : ""));
+    pole.append(napis("span", String(Number(ten.slice(8)))), napis("strong", h ? String(h.punkty) : ""));
+    pole.title = h ? `${ten}: ${h.punkty} pkt, komnaty ${h.komnaty} z ${WYZWANIE.komnaty}` : ten;
+    return pole;
+  }));
 }
 
 function podsumujWyzwanie() {
@@ -123,7 +154,7 @@ function podsumujWyzwanie() {
   });
   let nagroda = "";
   if (doNagrody > 0) {
-    const { postac: prawdziwa } = odlozonaGra, zloto = WYZWANIE.nagroda.zloto * doNagrody, krysztal = WYZWANIE.nagroda.krysztal * doNagrody;
+    const { postac: prawdziwa } = odlozonaGra, zloto = Math.round(WYZWANIE.nagroda.zloto * doNagrody * premiaSerii()), krysztal = WYZWANIE.nagroda.krysztal * doNagrody;
     prawdziwa.zloto += zloto;
     prawdziwa.materialy.krysztal = (prawdziwa.materialy.krysztal || 0) + krysztal;
     nagroda = ` Twoja postać dostaje ${zloto} 🪙 i ${opisMaterialow({ krysztal })}.`;
@@ -168,6 +199,7 @@ function rysujWyzwanie() {
       kartaPrzedmiotu(u.ikona, "Utrudnienie: " + u.nazwa, [u.opis], []), kartaPrzedmiotu(l.ikona, "Ułatwienie: " + l.nazwa, [l.opis], []),
       ...plan.komnaty.map((grupa, i) => kartaPrzedmiotu(PRZECIWNICY[grupa[0]].boss ? "👑" : "⚔️", `Komnata ${i + 1}`, [grupa.map((id) => PRZECIWNICY[id].nazwa).join(", ")], [])));
   }
+  rysujKalendarz(dzien);
   element("wyzwanie-tytul").textContent = `Wyzwanie dnia ${dzien}`;
   element("wyzwanie-wynik").textContent = wynik.proby ? `Twój najlepszy wynik: ${wynik.punkty} pkt, komnaty ${wynik.komnaty} z ${WYZWANIE.komnaty}. Próby: ${wynik.proby}.` : "Dzisiaj jeszcze nie próbowano.";
   const start = element("wyzwanie-start");

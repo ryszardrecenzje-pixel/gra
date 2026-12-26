@@ -261,6 +261,15 @@
   .przedmiot-opis .gorszy { color: #f0958c; font-weight: 700; }
   #zakladki button.nowe::after { content: "nowe"; margin-left: auto; padding: 0 8px; border-radius: 99px; background: var(--niebieski); color: #10131f; font-size: .78rem; font-weight: 700; }
   #zakladki button.nowe:has(.licznik:not([hidden]))::after { content: none; }
+  #dzwiek { width: 100%; min-height: 40px; margin-top: 8px; background: none; color: var(--przygaszony); border: 1px solid var(--ramka); font-weight: 500; }
+  #glosnosc { vertical-align: middle; width: 160px; accent-color: var(--zloty); }
+  #kalendarz { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 560px; text-align: center; font-size: .85rem; }
+  .dzien { display: flex; flex-direction: column; min-height: 50px; padding: 4px 2px; background: var(--tlo); border: 2px solid var(--ramka); border-radius: 8px; line-height: 1.3; }
+  .dzien span { color: var(--przygaszony); }
+  .dzien.proba { border-color: var(--niebieski); }
+  .dzien.calosc { border-color: #8fdc7c; }
+  .dzien.dzisiaj { outline: 2px solid var(--zloty); }
+  .dzien.przyszly { opacity: .4; }
   .galaz > p { font-size: .85rem; text-align: center; min-height: 2.6em; line-height: 1.3; }
   .galaz h3 { margin: 0; font-size: 1rem; text-align: center; }
   .umiejetnosc { position: relative; display: flex; flex-direction: column; width: 100%; padding: 8px 9px; font-size: .88rem; line-height: 1.35; text-align: left; background: var(--tlo); color: var(--przygaszony); border: 2px solid var(--ramka); }
@@ -347,6 +356,7 @@
     <button data-zakladka="osiagniecia"><span aria-hidden="true">🏆</span>Osiągnięcia</button>
     <button data-zakladka="pomoc"><span aria-hidden="true">⚙️</span>Pomoc i ustawienia</button>
   </nav>
+  <button id="dzwiek"></button>
   <p id="stan-zapisu" class="przygaszony"></p>
 </aside>
 <main>
@@ -548,6 +558,9 @@
       <textarea id="wyzwanie-tekst" rows="4" readonly aria-label="Tekst z wynikiem" placeholder="Tu pojawi się tekst z wynikiem."></textarea>
       <p class="przygaszony">Punkty: 100 za komnatę. Po przejściu całości także za pozostałe życie, mikstury i szybkość. Nagrodę za każdą komnatę twoja postać dostaje raz dziennie.</p>
       <ul id="wyzwanie-plan" class="siatka-kart"></ul>
+      <h3>Twoje wyniki</h3>
+      <p id="kalendarz-opis"></p>
+      <div id="kalendarz"></div>
     </section>
 
     <section class="zakladka" id="zakladka-osiagniecia" hidden>
@@ -561,6 +574,7 @@
           <h2>Ustawienia</h2>
           <p><label><input type="checkbox" id="porady-wlaczone"> Pokazuj porady w trakcie gry</label></p>
           <p><label><input type="checkbox" id="cale-menu"> Pokazuj całe menu od początku</label></p>
+          <p><label>Głośność dźwięków <input type="range" id="glosnosc" min="0" max="100" step="10"></label></p>
           <h2>Przenieś postać na inne urządzenie</h2>
           <p class="przygaszony">Kod zawiera całą postać. Warto go też zachować jako kopię zapasową.</p>
           <button id="kod-kopiuj">Skopiuj kod zapisu</button>
@@ -584,6 +598,7 @@
 <script src="bron.js?v=22"></script>
 <script src="postacie.js?v=22"></script>
 <script src="ikony.js?v=22"></script>
+<script src="dzwieki.js?v=22"></script>
 <script src="efekty.js?v=22"></script>
 <script src="animacje.js?v=22"></script>
 <script src="statystyki.js?v=22"></script>

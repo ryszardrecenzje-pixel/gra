@@ -79,6 +79,7 @@ function zmienUstawienia(zmiany) {
 function rysujUstawienia() {
   element("porady-wlaczone").checked = !ustawienia.bezPorad;
   element("cale-menu").checked = Boolean(ustawienia.caleMenu);
+  rysujDzwiek();
 }
 
 // ---------- Podgląd następnego punktu ----------
