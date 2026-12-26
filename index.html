@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="9">
+<html lang="pl" data-wersja="10">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -102,6 +102,9 @@
   #lista-porad li { margin-bottom: 10px; }
   #statystyki small, .umiejetnosc small { font-weight: 400; }
   #statystyki small { display: block; color: #9df08a; font-size: .85rem; line-height: 1.2; margin-bottom: 4px; }
+
+  .znak { font-size: calc(var(--bok) * .7); line-height: 1.2; text-align: center; }
+  .znak::before { z-index: -1; }
 
   /* Mapa */
   #mapa {
@@ -265,6 +268,7 @@
     <progress id="zycie" aria-label="Życie"></progress>
     <div class="pasek"><span>Doświadczenie</span><span id="doswiadczenie-opis"></span></div>
     <progress id="doswiadczenie" aria-label="Doświadczenie"></progress>
+    <p id="zloto"></p>
     <p id="punkty"></p>
     <ul id="statystyki"></ul>
     <p id="pochodne" class="przygaszony"></p>
@@ -346,18 +350,19 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=9"></script>
-<script src="umiejetnosci.js?v=9"></script>
-<script src="zapis.js?v=9"></script>
-<script src="grafika.js?v=9"></script>
-<script src="animacje.js?v=9"></script>
-<script src="statystyki.js?v=9"></script>
-<script src="przedmioty.js?v=9"></script>
-<script src="ekwipunek.js?v=9"></script>
-<script src="lochy.js?v=9"></script>
-<script src="mapa.js?v=9"></script>
-<script src="walka.js?v=9"></script>
-<script src="pomoc.js?v=9"></script>
-<script src="gra.js?v=9"></script>
+<script src="dane.js?v=10"></script>
+<script src="umiejetnosci.js?v=10"></script>
+<script src="zapis.js?v=10"></script>
+<script src="grafika.js?v=10"></script>
+<script src="animacje.js?v=10"></script>
+<script src="statystyki.js?v=10"></script>
+<script src="przedmioty.js?v=10"></script>
+<script src="ekwipunek.js?v=10"></script>
+<script src="lochy.js?v=10"></script>
+<script src="mapa.js?v=10"></script>
+<script src="wydarzenia.js?v=10"></script>
+<script src="walka.js?v=10"></script>
+<script src="pomoc.js?v=10"></script>
+<script src="gra.js?v=10"></script>
 </body>
 </html>

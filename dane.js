@@ -34,7 +34,7 @@ const OPISY_STATYSTYK = {
   obrona: { nazwa: "Obrona", opis: "mniej otrzymanych obrażeń" },
   wytrzymalosc: { nazwa: "Wytrzymałość", opis: "więcej życia" },
   kondycja: { nazwa: "Kondycja", opis: "więcej energii na ciosy" },
-  charyzma: { nazwa: "Charyzma", opis: "zastraszanie i lepsze znaleziska" },
+  charyzma: { nazwa: "Charyzma", opis: "zastraszanie, znaleziska, ceny" },
   inteligencja: { nazwa: "Magia", opis: "siła czarów" },
 };
 
@@ -77,6 +77,9 @@ const ZASADY = {
   wzmocnienieStopnia: 0.9,     // każdy stopień lochu i każda ranga to wrogowie silniejsi o 90% podstawy
   miejscaWPlecaku: 24,
   silaDodatku: 0.8,            // wielkość losowej premii (na randze 1 zawsze co najmniej 1)
+  zlotoNaStart: 20,
+  szansaElity: 0.4,            // jak często druga droga prowadzi do elity, a nie do wydarzenia
+  elita: { zycie: 2.4, atak: 1.5 },
   szansaZnaleziska: 0.18,      // szansa, że zwykły wróg zostawi przedmiot (boss zostawia zawsze)
   szczescieZaCharyzme: 0.03,   // każdy punkt charyzmy zwiększa szansę na lepszą jakość
   przyrostPremii: 0.35,        // z każdą rangą premie rosną o 35% podstawowej

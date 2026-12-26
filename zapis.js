@@ -3,7 +3,7 @@
 // Klucz ma dawną nazwę gry. Nie zmieniaj go, bo gracze stracą zapisy.
 const kluczZapisu = (idKlasy) => "zapomniana-krypta-" + idKlasy;
 
-const tekstStanu = (postac, wyprawa) => JSON.stringify({ wersja: 6, postac, wyprawa });
+const tekstStanu = (postac, wyprawa) => JSON.stringify({ wersja: 7, postac, wyprawa });
 
 function zapiszStan(postac, wyprawa) {
   try {
@@ -68,6 +68,12 @@ function przeniesZWersji5(stan) {
   stan.wersja = 6;
 }
 
+// W wersji 6 nie było złota. Starsze postacie dostają go trochę na początek.
+function przeniesZWersji6(stan) {
+  stan.postac.zloto = ZASADY.zlotoNaStart * stan.postac.poziom;
+  stan.wersja = 7;
+}
+
 // Zwraca poprawny, unowocześniony stan albo null.
 function stanZTekstu(tekst) {
   try {
@@ -78,7 +84,8 @@ function stanZTekstu(tekst) {
     if (stan.wersja === 3) przeniesZWersji3(stan);
     if (stan.wersja === 4) przeniesZWersji4(stan);
     if (stan.wersja === 5) przeniesZWersji5(stan);
-    return stan.wersja === 6 && poprawnaPostac(stan.postac) && LOCHY[stan.wyprawa.loch] ? stan : null;
+    if (stan.wersja === 6) przeniesZWersji6(stan);
+    return stan.wersja === 7 && poprawnaPostac(stan.postac) && LOCHY[stan.wyprawa.loch] ? stan : null;
   } catch {
     return null;
   }
@@ -86,7 +93,7 @@ function stanZTekstu(tekst) {
 
 // Kod mógł zostać ucięty albo zmieniony ręcznie, więc sprawdzamy najważniejsze pola.
 function poprawnaPostac(postac) {
-  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, ...Object.values(postac.statystyki)];
+  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, ...Object.values(postac.statystyki)];
   const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek)];
   return liczby.every(Number.isFinite)
     && Object.keys(KLASY[postac.klasa].statystyki).every((id) => id in postac.statystyki)

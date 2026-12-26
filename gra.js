@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "9";
+const WERSJA = "10";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -22,7 +22,7 @@ function nowaPostac(idKlasy) {
   postac = {
     klasa: idKlasy, statystyki: { ...KLASY[idKlasy].statystyki },
     poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 0, umiejetnosci: {},
-    zabojstwa: 0, ukonczone: {}, tajne: {}, ekwipunek: {}, plecak: [], materialy: {},
+    zabojstwa: 0, zloto: ZASADY.zlotoNaStart, ukonczone: {}, tajne: {}, ekwipunek: {}, plecak: [], materialy: {},
   };
   postac.zycie = maksZycie();
   wyprawa = { etap: "obóz", loch: "krypta" };
@@ -92,6 +92,17 @@ function zapiszPostep() {
     : "Uwaga: przeglądarka blokuje zapis gry.";
 }
 
+function dodajZloto(ile) {
+  postac.zloto += ile;
+  if (ile > 0) zapisz(`Złoto +${ile}.`, "nagroda");
+}
+
+// Błogosławieństwa i klątwy z wydarzeń trwają do końca wyprawy.
+function opisWplywu() {
+  const ile = wyprawa.wplyw?.obrazenia || 0;
+  return ile ? ` · ${ile > 0 ? "✨" : "🥀"} obrażenia ${ile > 0 ? "+" : "−"}${procent(Math.abs(ile))}` : "";
+}
+
 function dodajDoswiadczenie(ile) {
   postac.doswiadczenie += ile;
   while (postac.doswiadczenie >= progPoziomu()) {
@@ -116,15 +127,19 @@ async function wejdzDoLochu() {
   await nastepnyPokoj();
 }
 
-async function nastepnyPokoj() {
+// droga: wybrane drzwi z losujDrogi. Bez niej wchodzimy do pierwszej komnaty lochu.
+async function nastepnyPokoj(droga = losujDrogi()[0]) {
   if (wyprawa.pokoj >= 0) await idz(element("bohater"), 105);
   wyprawa.pokoj++;
-  const zawartosc = loch().pokoje[wyprawa.pokoj];
-  if (zawartosc === "skarb") {
+  wyprawa.wynik = "";
+  if (droga.typ === "skarb") {
     wyprawa.etap = "skarb";
     zapisz("Znajdujesz zakurzoną skrzynię.");
+  } else if (droga.typ === "wydarzenie") {
+    Object.assign(wyprawa, { etap: "wydarzenie", wydarzenie: droga.id, byleWydarzenia: [...(wyprawa.byleWydarzenia || []), droga.id] });
+    zapisz(WYDARZENIA[droga.id].nazwa + ". " + WYDARZENIA[droga.id].opis);
   } else {
-    rozpocznijWalke([zawartosc].flat());
+    rozpocznijWalke(droga.wrogowie, droga.typ === "elita");
   }
   if (element("ekran-gry").getBoundingClientRect().top < 0) element("ekran-gry").scrollIntoView();
   await pokazKomnate();
@@ -137,8 +152,9 @@ async function pokazKomnate() {
   element("wrogowie").replaceChildren();
   if (wyprawa.etap === "walka") postawWrogow();
   if (wyprawa.etap === "skarb") postawSkrzynie();
+  if (wyprawa.etap === "wydarzenie") postawZnak(WYDARZENIA[wyprawa.wydarzenie].ikona);
   rysuj();
-  if (wyprawa.etap === "skarb") return idz(bohater, 34, -25);
+  if (["skarb", "wydarzenie"].includes(wyprawa.etap)) return idz(bohater, 34, -25);
   if (wyprawa.etap !== "walka") {
     bohater.style.left = "38%";
     return;
@@ -155,20 +171,28 @@ function postawSkrzynie() {
   element("wrogowie").replaceChildren(pole);
 }
 
+// Duży znak na polu, który przedstawia wydarzenie.
+function postawZnak(ikona) {
+  const pole = napis("div", ikona, "na-polu znak");
+  pole.style.left = "58%";
+  element("wrogowie").replaceChildren(pole);
+}
+
 async function otworzSkrzynie() {
-  const przedmiot = stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc("rzadki"));
+  const przedmiot = losowyLup("rzadki");
   const { ikona } = wzorPrzedmiotu(przedmiot);
   wyprawa.licznik.skrzynie++;
   await otrzymajCios(polaWrogow()[0]);
   znajdzPrzedmiot(przedmiot);
   dodajDoswiadczenie(ZASADY.doswiadczenieZaSkarb);
-  wyprawa.etap = "przejście";
+  dodajZloto(losuj(8, 14) * wyprawa.ranga);
+  przejdzDalej();
   await dymek(polaWrogow()[0], ikona, "krytyk");
 }
 
 function zostawSkrzynie() {
   zapisz("Zostawiasz skrzynię w spokoju.");
-  wyprawa.etap = "przejście";
+  przejdzDalej();
 }
 
 // ---------- Ekran ----------
@@ -186,7 +210,8 @@ const SCENY = {
       opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + cechy + stany];
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
-  "przejście": () => ["Komnata oczyszczona", "Rozdaj punkty, zmień sprzęt i idź dalej."],
+  "wydarzenie": () => [WYDARZENIA[wyprawa.wydarzenie].nazwa, WYDARZENIA[wyprawa.wydarzenie].opis],
+  "przejście": () => ["Komnata za tobą", [wyprawa.wynik, opisRozwidlenia()].filter(Boolean).join(" ")],
   "tajemne": () => ["Ukryta komnata!", "Czeka tu ktoś groźniejszy od poprzedniego bossa. Pokonany zostawia legendarny sprzęt. Loch masz już zaliczony."],
   "zwycięstwo": () => [wyprawa.tajna ? "🏆 Ukryty boss pokonany!" : "🏆 Loch ukończony!", wyprawa.tajna ? "Legendarny przedmiot czeka w plecaku." : `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
   "porażka": () => ["Porażka", "Zachowujesz poziom, sprzęt i materiały."],
@@ -205,7 +230,10 @@ function akcje() {
     ];
     case "skarb": return [["Otwórz skrzynię", otworzSkrzynie], ["Zostaw ją w spokoju", zostawSkrzynie]];
     case "tajemne": return [["☠️ Wejdź do ukrytej komnaty", wejdzDoUkrytejKomnaty], ["Zostaw ją", zostawUkrytaKomnate]];
-    case "przejście": return [["Idź dalej", nastepnyPokoj], ["🗺️ Wróć na mapę", wrocNaMape]];
+    case "przejście": return [
+      ...(wyprawa.drogi || [losujDrogi()[0]]).map((d) => [opisDrogi(d), () => nastepnyPokoj(d)]), ["🗺️ Wróć na mapę", wrocNaMape]];
+    case "wydarzenie": return WYDARZENIA[wyprawa.wydarzenie].wybory()
+      .map(([tekst, skutek, wylaczony]) => [tekst, () => wybierzWydarzenie(skutek), wylaczony]);
     case "obóz": return [["Wejdź do lochu", wejdzDoLochu], nowa];
     default: return [["Wejdź ponownie", wejdzDoLochu], mapa, nowa];
   }
@@ -268,6 +296,7 @@ function rysuj() {
   element("postac-nazwa").textContent = `${klasa().nazwa}, poziom ${postac.poziom}`;
   ustawPasek(element("doswiadczenie"), postac.doswiadczenie, progPoziomu());
   element("doswiadczenie-opis").textContent = `${postac.doswiadczenie} / ${progPoziomu()}`;
+  element("zloto").textContent = `🪙 Złoto: ${postac.zloto}` + opisWplywu();
   element("punkty").textContent = postac.punkty ? `Punkty do rozdania: ${postac.punkty}` : `Zabójstwa: ${postac.zabojstwa}`;
   element("komnata").textContent = wyprawa.etap === "obóz" ? "Mapa: wybierz loch" : `${loch().nazwa}, stopień ${wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`);
 

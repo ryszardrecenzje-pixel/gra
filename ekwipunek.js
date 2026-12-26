@@ -47,6 +47,8 @@ function losujJakosc(najmniej = "zwykly") {
   return mozliwe[Math.max(0, wagi.findIndex((w) => (los -= w) < 0))];
 }
 
+const losowyLup = (najmniej) => stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc(najmniej));
+
 // Dodaje przedmiot do plecaka, a gdy brakuje miejsca, rozbiera go na materiały.
 function znajdzPrzedmiot(przedmiot, zawszeZachowaj = false) {
   zapisz(`${JAKOSCI[przedmiot.jakosc].nazwa} przedmiot: ${wzorPrzedmiotu(przedmiot).nazwa}! ${opisPremii(przedmiot.premie)}.`, "nagroda");

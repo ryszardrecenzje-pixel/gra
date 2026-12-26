@@ -13,7 +13,7 @@ const malejaco = (id) => {
 function premia(rodzaj) {
   return UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
     .reduce((suma, u) => suma + (postac.umiejetnosci[u.id] || 0) * (u.premie?.[rodzaj] || 0),
-      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj));
+      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj) + (wyprawa?.wplyw?.[rodzaj] || 0));
 }
 
 const szansaTrafienia = () => Math.min(1, ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("celnosc"));
@@ -21,6 +21,7 @@ const szansaKrytyka = () => Math.min(0.9, statystyka("celnosc") * ZASADY.krytykZ
 const szansaUniku = () => Math.min(0.6, malejaco("zrecznosc") + premia("unik"));
 const pancerz = () => Math.min(0.75, malejaco("obrona") + premia("pancerz"));
 const zastraszenie = () => Math.min(0.4, malejaco("charyzma") + premia("zastraszenie"));
+const rabat = () => malejaco("charyzma"); // charyzma obniża ceny
 const maksEnergia = () => ZASADY.energiaBazowa + statystyka("kondycja") * ZASADY.energiaZaKondycje + premia("energia");
 const przyrostEnergii = () => Math.round(ZASADY.przyrostEnergii + statystyka("kondycja") * ZASADY.przyrostZaKondycje);
 

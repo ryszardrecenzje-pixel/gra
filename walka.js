@@ -21,8 +21,19 @@ function stworzWrogow(lista) {
   });
 }
 
-function rozpocznijWalke(lista) {
+// Elita: jeden, ale dużo silniejszy wróg.
+function wzmocnijElite(wrog) {
+  const { zycie, atak } = ZASADY.elita;
+  wrog.elita = true;
+  wrog.nazwa += " (elita)";
+  wrog.zycie = wrog.maksZycie = Math.round(wrog.zycie * zycie);
+  wrog.atak = wrog.atak.map((a) => Math.round(a * atak));
+  wrog.doswiadczenie = Math.round(wrog.doswiadczenie * zycie);
+}
+
+function rozpocznijWalke(lista, elita = false) {
   Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, cel: 0, wrogowie: stworzWrogow(lista) });
+  if (elita) wyprawa.wrogowie.forEach(wzmocnijElite);
   zapisz("Na drodze staje: " + wyprawa.wrogowie.map((w) => w.nazwa).join(", ") + ".");
 }
 
@@ -54,7 +65,7 @@ function postawWrogow() {
     const plotno = document.createElement("canvas");
     narysujWroga(plotno, w.id);
     pole.append(document.createElement("progress"), plotno, napis("div", "❗", "zamach"));
-    pole.style.setProperty("--rozmiar", PRZECIWNICY[w.id].rozmiar || 1);
+    pole.style.setProperty("--rozmiar", (PRZECIWNICY[w.id].rozmiar || 1) * (w.elita ? 1.25 : 1));
     pole.style.setProperty("--rzad", RZEDY[wrogowie.length - 1][i]);
     pole.style.zIndex = wrogowie.length - i;
     pole.style.left = miejsceWroga(i) + "%";
@@ -360,8 +371,9 @@ function nagrodaZaZabojstwo(wrog) {
   dodajMaterialy(Object.fromEntries(Object.entries(PRZECIWNICY[wrog.id].lupy)
     .map(([id, zakres]) => [id, losuj(...zakres)]).filter(([, ile]) => ile > 0)));
   const { boss } = PRZECIWNICY[wrog.id];
-  if (boss || Math.random() < ZASADY.szansaZnaleziska + premia("zdobycz") * 0.3) {
-    znajdzPrzedmiot(stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc(boss ? "solidny" : "zwykly")));
+  dodajZloto(Math.max(1, Math.round(wrog.doswiadczenie * losuj(25, 40) / 100)));
+  if (boss || wrog.elita || Math.random() < ZASADY.szansaZnaleziska + premia("zdobycz") * 0.3) {
+    znajdzPrzedmiot(losowyLup(wrog.elita ? "rzadki" : boss ? "solidny" : "zwykly"));
   }
   if (premia("leczenieProc")) ulecz(Math.round(maksZycie() * premia("leczenieProc")));
   dodajDoswiadczenie(wrog.doswiadczenie);
@@ -375,7 +387,7 @@ function koniecWalki() {
     return;
   }
   if (wyprawa.pokoj < loch().pokoje.length - 1) {
-    wyprawa.etap = "przejście";
+    przejdzDalej();
     return;
   }
   postac.ukonczone[wyprawa.loch] = wyprawa.stopien;

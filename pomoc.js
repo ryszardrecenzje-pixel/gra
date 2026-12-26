@@ -16,6 +16,8 @@ const PORADY = [
     tekst: "Jako mag strzelasz z daleka. Wróg traci tury na podejście, a Lodowa fala go odpycha." },
   { id: "walka", kiedy: () => wWalceTeraz(),
     tekst: "Walczycie na zmianę. Zwykły atak kosztuje mało energii ⚡, a cios specjalny jest mocniejszy, ale trzeba na niego poczekać." },
+  { id: "rozwidlenie", kiedy: () => wyprawa.etap === "przejście" && wyprawa.drogi?.length > 1,
+    tekst: "Wybierz drzwi. Walka daje doświadczenie, a nieznany korytarz pozwala odpocząć albo zaryzykować." },
   { id: "punkty", kiedy: () => postac.punkty > 0,
     tekst: "Masz punkty statystyk. Rozdaj je w panelu postaci. Przy każdej statystyce widać, co da następny punkt." },
   { id: "umiejetnosci", kiedy: () => postac.punktyUmiejetnosci > 0,
