@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "23";
+const WERSJA = "24";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -21,7 +21,7 @@ const klasa = () => KLASY[postac.klasa];
 const czystaPostac = (idKlasy) => ({
   klasa: idKlasy, statystyki: { ...KLASY[idKlasy].statystyki },
   poziom: 1, doswiadczenie: 0, punkty: 0, punktyUmiejetnosci: 0, umiejetnosci: {},
-  zabojstwa: 0, zloto: ZASADY.zlotoNaStart, ...NOWA_POSTAC_W_MIESCIE(), ukonczone: {}, tajne: {}, ekwipunek: {}, plecak: [], materialy: {},
+  zabojstwa: 0, zloto: ZASADY.zlotoNaStart, ...NOWA_POSTAC_W_MIESCIE(), punktyNaPoziom: ZASADY.punktyDrzewka, ukonczone: {}, tajne: {}, ekwipunek: {}, plecak: [], materialy: {},
 });
 
 function nowaPostac(idKlasy) {
@@ -61,11 +61,25 @@ function ciosSpecjalny() {
 
 const progPoziomu = () => postac.poziom * ZASADY.doswiadczenieNaPoziom;
 
+// Ile punktów naraz wydaje jedno kliknięcie (statystyki i mistrzostwo).
+const KROKI = [1, 5, 10, 50, "maks"];
+const ileNaraz = (dostepne) => (ustawienia.krok === "maks" ? dostepne : Math.min(dostepne, KROKI.includes(ustawienia.krok) ? ustawienia.krok : 1));
+
+function rysujKroki() {
+  for (const pole of document.querySelectorAll(".kroki")) {
+    pole.replaceChildren(napis("span", "Naraz:"), ...KROKI.map((ile) => {
+      const b = przyciskSprzetu(ile === "maks" ? "Wszystkie" : "×" + ile, ile === "maks" ? "Wszystkie punkty naraz" : `Po ${ile} naraz`, `${pole.id}-${ile}`, () => { zmienUstawienia({ krok: ile }); rysuj(); });
+      b.setAttribute("aria-pressed", ile === (ustawienia.krok || 1));
+      return b;
+    }));
+  }
+}
+
 function wydajPunkt(id) {
   if (zajete || postac.punkty < 1) return;
-  const przed = maksZycie();
-  postac.punkty--;
-  postac.statystyki[id]++;
+  const przed = maksZycie(), ile = ileNaraz(postac.punkty);
+  postac.punkty -= ile;
+  postac.statystyki[id] += ile;
   postac.zycie += maksZycie() - przed;
   rysuj();
   zapiszPostep();
@@ -77,8 +91,11 @@ function blokadaUmiejetnosci(lista, numer) {
   if (mamUmiejetnosc(umiejetnosc) >= umiejetnosc.maks) return "Rozwinięta w pełni";
   if (rywalka(lista, umiejetnosc)) return `Masz już: ${rywalka(lista, umiejetnosc).nazwa}`;
   if (umiejetnosc.poziom > postac.poziom) return `Od ${umiejetnosc.poziom}. poziomu postaci`;
-  if (przed.length && !przed.some((u) => mamUmiejetnosc(u) >= umiejetnosc.wymaga)) {
-    return `Wymaga: ${przed.map((u) => u.nazwa).join(" albo ")}, poziom ${umiejetnosc.wymaga}`;
+  const prog = progPunktow(lista, umiejetnosc), wydane = lista.reduce((suma, u) => suma + mamUmiejetnosc(u), 0);
+  if (wydane < prog) return `Wymaga punktów w tej drodze: ${wydane} / ${prog}`;
+  const wymaga = Math.min(umiejetnosc.wymaga || 1, przed[0]?.maks || 1);
+  if (przed.length && !przed.some((u) => mamUmiejetnosc(u) >= wymaga)) {
+    return `Wymaga: ${przed.map((u) => u.nazwa).join(" albo ")}, poziom ${wymaga}`;
   }
   return postac.punktyUmiejetnosci ? "" : "Brak punktów";
 }
@@ -110,7 +127,7 @@ function opisMiejsca() {
   if (wyprawa.arena) return `Arena, fala ${wyprawa.arena.fala}. Rekord: ${postac.rekordAreny}`;
   if (wyprawa.tytan) return `Łowy: ${PRZECIWNICY[wyprawa.tytan].nazwa}`;
   if (wyprawa.otchlan) return `Otchłań, piętro ${wyprawa.pokoj + 1}. Rekord: ${postac.rekordOtchlani}${opisUtrudnien()}`;
-  return `${loch().nazwa}, ${wyprawa.koszmar ? "Koszmar " + wyprawa.koszmar : "stopień " + wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`);
+  return `${loch().nazwa}, ${wyprawa.koszmar ? "Koszmar " + wyprawa.koszmar : "stopień " + wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `${rozmiar().nazwa.toLowerCase()}, komnata ${wyprawa.pokoj + 1} z ${komnaty().length}`);
 }
 
 function dodajZloto(ile) {
@@ -130,7 +147,7 @@ function dodajDoswiadczenie(ile) {
     postac.doswiadczenie -= progPoziomu();
     postac.poziom++;
     postac.punkty += ZASADY.punktyZaPoziom;
-    postac.punktyUmiejetnosci++;
+    postac.punktyUmiejetnosci += ZASADY.punktyDrzewka;
     postac.zycie = Math.min(maksZycie(), postac.zycie + Math.round(maksZycie() / 2));
     zapisz(`Awans na poziom ${postac.poziom}! Odzyskujesz część życia i masz punkty do rozdania.`, "nagroda");
     zagrajDzwiek("awans");
@@ -143,7 +160,7 @@ function dodajDoswiadczenie(ile) {
 
 async function wejdzDoLochu() {
   const id = wyprawa.loch, stopien = stopienLochu(id), koszmar = Math.min(postac.wybranyKoszmar, maksKoszmar());
-  wyprawa = { loch: id, pokoj: -1, stopien, koszmar, ranga: koszmar ? rangaKoszmaru(koszmar) : rangaLochu(id, stopien), ...zapasyNaWyprawe(),
+  wyprawa = { loch: id, pokoj: -1, stopien, koszmar, rozmiar: rozmiarNaMapie(id), ranga: koszmar ? rangaKoszmaru(koszmar) : rangaLochu(id, stopien), ...zapasyNaWyprawe(),
     licznik: { mikstury: 0, bloki: 0, skrzynie: 0, zycieNaKoniec: 0 } };
   if (koszmar) dodajWplyw("zdobycz", Math.min(KOSZMAR.maksZdobycz, koszmar * KOSZMAR.zdobycz));
   postac.zycie = maksZycie();
@@ -167,7 +184,8 @@ async function nastepnyPokoj(droga = losujDrogi()[0]) {
     zglos("wydarzenie");
     zapisz(WYDARZENIA[droga.id].nazwa + ". " + WYDARZENIA[droga.id].opis);
   } else {
-    rozpocznijWalke(droga.wrogowie, droga.typ === "elita");
+    rozpocznijWalke(droga.wrogowie, ["elita", "straznik"].includes(droga.typ));
+    if (droga.typ === "straznik") wyprawa.wrogowie[0].straznik = true;
   }
   if (element("ekran-gry").getBoundingClientRect().top < 0) element("ekran-gry").scrollIntoView();
   await pokazKomnate();
@@ -386,6 +404,8 @@ function rysuj() {
   rysujPorade();
   rysujAuto();
   rysujRozwoj();
+  rysujKroki();
+  przygotujOdNowa("statystyki-od-nowa", "Rozdaj statystyki od nowa");
   narysujBohatera();
   if (wyprawa.etap !== "walka") rysujEkwipunek(); // w walce tylko na żądanie, w rysujWidok
   rysujWidok();
@@ -406,47 +426,62 @@ function napis(znacznik, tekst, nazwaKlasy = "") {
   return e;
 }
 
+// Numer drogi otwartej w drzewku.
+let otwartaDroga = 0;
+
+function kartaUmiejetnosci(lista, u, pierwsza) {
+  const i = lista.indexOf(u), poziom = mamUmiejetnosc(u), blokada = blokadaUmiejetnosci(lista, i);
+  // aria-disabled zamiast disabled: zablokowaną umiejętność nadal da się przeczytać z klawiatury.
+  const b = przycisk("", () => rozwinUmiejetnosc(lista, i));
+  b.className = "umiejetnosc" + (poziom ? " poznana" : "") + (blokada ? "" : " dostepna") + (!pierwsza && u.wybor && lista[i - 1].wybor === u.wybor ? " albo" : "");
+  b.setAttribute("aria-disabled", Boolean(blokada) || zajete);
+  b.dataset.klucz = u.id;
+  b.append(
+    napis("strong", `${u.ikona} ${u.nazwa} ${poziom}/${u.maks}`),
+    napis("span", (u.cios ? "Nowy cios: " : "") + (u.opis || opisRodzajow(u.premie))),
+    napis("small", blokada || [u.cios ? opisCiosu(u.cios) : podglad(postac.umiejetnosci, u.id), "Kliknij, aby rozwinąć"].filter(Boolean).join(". ")));
+  return b;
+}
+
 function rysujDrzewko() {
-  const odNowa = element("od-nowa");
-  delete odNowa.dataset.pewny;
-  odNowa.textContent = "Rozdaj wszystkie punkty od nowa";
-  odNowa.disabled = wWalce();
-  element("punkty-umiejetnosci").textContent = postac.punktyUmiejetnosci
-    ? `Punkty umiejętności: ${postac.punktyUmiejetnosci}`
-    : "Każdy nowy poziom daje 1 punkt umiejętności.";
-  element("szczyty-opis").hidden = postac.poziom >= SZCZYTY.poziomy[SZCZYTY.poziomy.length - 1];
-  element("szczyty-opis").textContent = `Od ${SZCZYTY.poziomy[0]}. poziomu postaci każda droga rośnie dalej: wybierasz jedną z dwóch ścieżek, a na ${SZCZYTY.poziomy[3]}. poziomie najsilniejszy cios albo wielką premię z ceną.`;
-  element("drzewko").replaceChildren(...UMIEJETNOSCI[postac.klasa].map(({ galaz, opis, lista }) => {
-    const kolumna = napis("div", "", "galaz");
-    const widoczne = lista.filter((u) => !u.poziom || mamUmiejetnosc(u) || postac.poziom >= SZCZYTY.poziomy[0] - 5);
-    kolumna.append(napis("h3", galaz), napis("p", opis, "przygaszony"), ...widoczne.map((u, i) => {
-      const poziom = mamUmiejetnosc(u);
-      const blokada = blokadaUmiejetnosci(lista, i);
-      // aria-disabled zamiast disabled: zablokowaną umiejętność nadal da się przeczytać z klawiatury.
-      const b = przycisk("", () => rozwinUmiejetnosc(lista, i));
-      b.className = "umiejetnosc" + (poziom ? " poznana" : "") + (blokada ? "" : " dostepna") + (u.wybor && lista[i - 1].wybor === u.wybor ? " albo" : "");
-      b.setAttribute("aria-disabled", Boolean(blokada) || zajete);
-      b.dataset.klucz = u.id;
-      b.append(
-        napis("strong", `${u.ikona} ${u.nazwa} ${poziom}/${u.maks}`),
-        napis("span", (u.cios ? "Nowy cios: " : "") + (u.opis || opisRodzajow(u.premie))),
-        napis("small", blokada || [u.cios ? opisCiosu(u.cios) : podglad(postac.umiejetnosci, u.id), "Kliknij, aby rozwinąć"].filter(Boolean).join(". ")));
-      return b;
-    }));
+  const drogi = UMIEJETNOSCI[postac.klasa], razem = drogi.reduce((suma, _, i) => suma + punktyWDrodze(i), 0);
+  przygotujOdNowa("od-nowa", "Rozdaj umiejętności od nowa");
+  element("punkty-umiejetnosci").textContent = `Punkty umiejętności: ${postac.punktyUmiejetnosci}. Wydane w drzewku: ${razem}. Każdy nowy poziom daje ${ZASADY.punktyDrzewka}.`;
+  otwartaDroga = Math.min(otwartaDroga, drogi.length - 1);
+  element("drogi").replaceChildren(...drogi.map(({ galaz, lista }, i) => {
+    const wolne = lista.some((_, n) => !blokadaUmiejetnosci(lista, n));
+    const b = przyciskSprzetu(`${galaz} ${punktyWDrodze(i)}`, `${galaz}, wydane punkty: ${punktyWDrodze(i)}`, "droga-" + i, () => { otwartaDroga = i; rysujDrzewko(); document.querySelector(`[data-klucz="droga-${i}"]`).focus({ preventScroll: true }); });
+    b.setAttribute("aria-pressed", i === otwartaDroga);
+    b.classList.toggle("wolne", wolne);
+    return b;
+  }));
+  const { opis, lista } = drogi[otwartaDroga];
+  element("droga-opis").textContent = `${opis}. ${otwartaDroga < 4 ? "Każdy dział rozwijasz osobno. Ciosy otwierają punkty wydane w tej drodze." : "Ta droga jest dla każdego i nie liczy się do specjalizacji."}`;
+  const dzialy = [...new Set(lista.map(dzialUmiejetnosci))];
+  element("drzewko").replaceChildren(...dzialy.map((dzial) => {
+    const kolumna = napis("div", "", "galaz"), w = lista.filter((u) => dzialUmiejetnosci(u) === dzial);
+    kolumna.append(napis("h3", `${dzial} ${w.reduce((suma, u) => suma + mamUmiejetnosc(u), 0)}/${w.filter((u) => !u.wybor || u === w.find((x) => x.wybor === u.wybor)).reduce((suma, u) => suma + u.maks, 0)}`),
+      ...w.map((u, i) => kartaUmiejetnosci(lista, u, !i)));
     return kolumna;
   }));
 }
 
-// Dwa kliknięcia, żeby nie skasować rozdania przez przypadek.
-function kliknijOdNowa() {
-  const b = element("od-nowa");
+// Statystyki i umiejętności oddaje się osobno. Dwa kliknięcia, żeby nie skasować rozdania przez przypadek.
+function przygotujOdNowa(id, tekst) {
+  const b = element(id);
+  delete b.dataset.pewny;
+  b.textContent = tekst;
+  b.disabled = wWalce();
+}
+function kliknijOdNowa(id, rozdaj) {
+  const b = element(id);
   if (wWalce()) return;
   if (!b.dataset.pewny) {
     b.dataset.pewny = "tak";
     b.textContent = "Na pewno? Kliknij jeszcze raz";
     return;
   }
-  rozdajOdNowa();
+  rozdaj();
   rysuj();
   zapiszPostep();
 }
@@ -493,5 +528,6 @@ uruchomRuch();
 przygotujWarsztat();
 element("rozdaj-automatycznie").onclick = rozdajAutomatycznie;
 element("auto-walka").onclick = przelaczAuto;
-element("od-nowa").onclick = kliknijOdNowa;
+element("od-nowa").onclick = () => kliknijOdNowa("od-nowa", umiejetnosciOdNowa);
+element("statystyki-od-nowa").onclick = () => kliknijOdNowa("statystyki-od-nowa", statystykiOdNowa);
 pokazEkran(false);

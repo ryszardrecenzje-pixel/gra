@@ -6,9 +6,10 @@
 function losujDrogi() {
   if (wyprawa.wyzwanie) return drogiWyzwania();
   if (wyprawa.otchlan) return drogiOtchlani(wyprawa.pokoj + 2);
-  const { pokoje } = loch(), nastepny = wyprawa.pokoj + 1;
+  const pokoje = komnaty(), nastepny = wyprawa.pokoj + 1;
   const zwykla = pokoje[nastepny] === "skarb" ? { typ: "skarb" } : { typ: "walka", wrogowie: [pokoje[nastepny]].flat() };
   if (nastepny >= pokoje.length - 1) return [zwykla];
+  if (komnataStraznika(nastepny)) return [{ typ: "straznik", wrogowie: zwykla.wrogowie }];
   const inna = zwykla.typ === "walka" && Math.random() < ZASADY.szansaElity
     ? { typ: "elita", wrogowie: [losowy(pokoje.slice(0, -1).filter((p) => p !== "skarb").flat())] }
     : { typ: "wydarzenie", id: losujWydarzenie() };
@@ -27,7 +28,7 @@ function opisDrogi({ typ, wrogowie = [] }) {
   const nazwy = wrogowie.map((id) => PRZECIWNICY[id].nazwa).join(", ");
   return {
     skarb: "📦 Komnata ze skrzynią", wydarzenie: "❓ Nieznany korytarz",
-    elita: `💀 Elita: ${nazwy}`, walka: `${wrogowie.some((id) => PRZECIWNICY[id].boss) ? "👑" : "⚔️"} ${nazwy}`,
+    elita: `💀 Elita: ${nazwy}`, straznik: `🛡️ Strażnik piętra: ${nazwy}`, walka: `${wrogowie.some((id) => PRZECIWNICY[id].boss) ? "👑" : "⚔️"} ${nazwy}`,
   }[typ];
 }
 
@@ -35,7 +36,7 @@ const opisRozwidlenia = () => (wyprawa.drogi?.length > 1 ? {
   elita: "Droga się rozwidla. Elita jest dużo silniejsza, ale na pewno zostawi dobry sprzęt.",
   wydarzenie: "Droga się rozwidla. W nieznanym korytarzu może czekać pomoc albo kłopoty.",
   skarb: "Droga się rozwidla. Za jednymi drzwiami stoi skrzynia.",
-}[wyprawa.drogi[1].typ] : wyprawa.wyzwanie ? "Następna komnata wyzwania czeka." : wyprawa.otchlan ? "Na tym piętrze czeka strażnik schodów. Rozdaj punkty i zmień sprzęt." : "Przed tobą ostatnia komnata. Rozdaj punkty i zmień sprzęt.");
+}[wyprawa.drogi[1].typ] : wyprawa.wyzwanie ? "Następna komnata wyzwania czeka." : wyprawa.otchlan ? "Na tym piętrze czeka strażnik schodów. Rozdaj punkty i zmień sprzęt." : wyprawa.drogi?.[0].typ === "straznik" ? "Schodów pilnuje strażnik piętra. Za nim odpoczniesz." : "Przed tobą ostatnia komnata. Rozdaj punkty i zmień sprzęt.");
 
 // ---------- Wydarzenia ----------
 

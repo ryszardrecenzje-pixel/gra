@@ -24,12 +24,17 @@ const MATERIALY = {
   platek: { nazwa: "Płatek duszy", ikona: "🌸", skad: "Wiszące ogrody" },
   trybik: { nazwa: "Trybik czasu", ikona: "⚙️", skad: "Zegar bez wskazówek" },
   okruch: { nazwa: "Okruch pustki", ikona: "🔮", skad: "Serce Pustki" },
+  regolit: { nazwa: "Srebrny regolit", ikona: "🌙", skad: "Rozbity księżyc" },
+  promien: { nazwa: "Zakuty promień", ikona: "🌞", skad: "Huta słońc" },
+  warkocz: { nazwa: "Warkocz komety", ikona: "☄️", skad: "Cmentarz komet" },
+  gwiazda: { nazwa: "Spadła gwiazda", ikona: "⭐", skad: "Korona Gwiazd" },
   pyl: { nazwa: "Pył Otchłani", ikona: "🌌", skad: "Otchłań i ukryci bossowie" },
 };
 const PRZETWORZONE = { ruda: "stal", skora: "garbowana", krysztal: "klejnot" };
 const SUROWCE_LOCHOW = { krypta: "kosc", jaskinia: "jedwab", swiatynia: "perla", kuznia: "zar", twierdza: "luska",
   lodowiec: "lod", las: "zywica", biblioteka: "atrament", tron: "szept",
-  wydmy: "szklo", ogrody: "platek", zegar: "trybik", pustka: "okruch" };
+  wydmy: "szklo", ogrody: "platek", zegar: "trybik", pustka: "okruch",
+  ksiezyc: "regolit", huta: "promien", komety: "warkocz", korona: "gwiazda" };
 
 const MIEJSCA = {
   bron: "Broń", druga: "Druga ręka", glowa: "Głowa", zbroja: "Zbroja",
@@ -214,5 +219,9 @@ const ZESTAWY = {
   ogrody: { nazwa: "Zestaw Ogrodu", progi: { 2: { opis: "życie +10%", premie: { zycieProc: 0.1 } }, 4: { opis: "wampiryzm +5%", premie: { wampiryzm: 0.05 } }, 6: { opis: "życie +25%", premie: { zycieProc: 0.25 } } } },
   zegar: { nazwa: "Zestaw Czasu", progi: { 2: { opis: "energia +15", premie: { energia: 15 } }, 4: { opis: "obrażenia +12%", premie: { obrazenia: 0.12 } }, 6: { opis: "krytyk +15%", premie: { krytyk: 0.15 } } } },
   pustka: { nazwa: "Zestaw Pustki", progi: { 2: { opis: "krytyk +7%", premie: { krytyk: 0.07 } }, 4: { opis: "pancerz +7%", premie: { pancerz: 0.07 } }, 6: { opis: "obrażenia +25%", premie: { obrazenia: 0.25 } } } },
+  ksiezyc: { nazwa: "Zestaw Pływów", progi: { 2: { opis: "życie +12%", premie: { zycieProc: 0.12 } }, 4: { opis: "unik +7%", premie: { unik: 0.07 } }, 6: { opis: "wampiryzm +10%", premie: { wampiryzm: 0.1 } } } },
+  huta: { nazwa: "Zestaw Słońca", progi: { 2: { opis: "obrażenia +12%", premie: { obrazenia: 0.12 } }, 4: { opis: "oddawane obrażenia +50%", premie: { kolce: 0.5 } }, 6: { opis: "obrażenia +30%", premie: { obrazenia: 0.3 } } } },
+  komety: { nazwa: "Zestaw Komety", progi: { 2: { opis: "krytyk +9%", premie: { krytyk: 0.09 } }, 4: { opis: "energia +30", premie: { energia: 30 } }, 6: { opis: "krytyki o 120% mocniejsze", premie: { mnoznikKrytyka: 1.2 } } } },
+  korona: { nazwa: "Zestaw Gwiazd", progi: { 2: { opis: "obrażenia +12%", premie: { obrazenia: 0.12 } }, 4: { opis: "pancerz +8%", premie: { pancerz: 0.08 } }, 6: { opis: "życie +20%, obrażenia +25%", premie: { zycieProc: 0.2, obrazenia: 0.25 } } } },
   tron: { nazwa: "Zestaw Ciszy", progi: { 2: { opis: "obrażenia +7%", premie: { obrazenia: 0.07 } }, 4: { opis: "unik +5%", premie: { unik: 0.05 } }, 6: { opis: "krytyki o 70% mocniejsze", premie: { mnoznikKrytyka: 0.7 } } } },
 };

@@ -63,7 +63,7 @@ function plonyObozu() {
 
 // ranga i poziom: o tyle wyższe są lochy w każdym obiegu. trudnosc: najmniejsza trudność lochu,
 // pierwszy: mnożnik siły wrogów w Nowej grze +1, nastepny: w każdej kolejnej jeszcze tyle razy.
-const OBIEG = { ranga: 24, poziom: 45, trudnosc: 1.7, pierwszy: 2.9, nastepny: 1.4, zostaje: 0.5 };
+const OBIEG = { ranga: 24, poziom: 45, trudnosc: 3.5, pierwszy: 2.9, nastepny: 1.4, zostaje: 0.5 };
 const ZNAMIONA = {
   ostrze: { ikona: "⚔️", nazwa: "Znamię ostrza", premie: { obrazenia: 0.12 } },
   serce: { ikona: "❤️", nazwa: "Znamię serca", premie: { zycieProc: 0.12 } },

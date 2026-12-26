@@ -6,7 +6,7 @@
 const KOSZMAR = {
   poziom: 50, coPoziom: 5,     // Koszmar 1 jest dla postaci na 50. poziomie, a każdy następny o 5 poziomów wyżej
   ranga: 26, coRange: 2,       // ranga łupów i nagród
-  sila: 4.2, wzrost: 1.15,     // tyle razy silniejsi są wrogowie na Koszmarze 1 i z każdym następnym
+  sila: 11, wzrost: 1.12,      // tyle razy silniejsi są wrogowie na Koszmarze 1 i z każdym następnym
   zdobycz: 0.03, maksZdobycz: 0.9, // lepsze znaleziska za każdy poziom
   dystans: 1,                  // wrogowie zaczynają najwyżej tak daleko, więc strzelcy mają mniej darmowych tur
   drugaCecha: 10,              // od tego poziomu boss ma dwie cechy

@@ -22,13 +22,17 @@ const ELEMENTY_MAPY = {
   wyspa: () => pieczatka(44, (o) => { wielokat(o, [[5, 20], [39, 20], [27, 36], [22, 42], [15, 34]], "#6d5a7a"); elipsa(o, 22, 19, 18, 5, "#5f9a5a"); for (const [x, y, k] of [[12, 12, "#f0a0c8"], [22, 8, "#c9a5ff"], [32, 13, "#fff0a8"]]) { kreska(o, x, 19, x, y, 0.8, "#3a6a2c"); elipsa(o, x, y, 4, 3.4, k); } }),
   wieza: () => pieczatka(48, (o) => { wielokat(o, [[14, 46], [16, 16], [32, 16], [34, 46]], "#8d6a3a"); wielokat(o, [[13, 17], [24, 3], [35, 17]], "#5a3b26"); elipsa(o, 24, 25, 7, 7, "#fff6d8"); elipsa(o, 24, 25, 1.4, 1.4, "#3a2a20"); punkt(o, 21, 38, "#3a2a20", 6, 8); }),
   szczelina: () => pieczatka(48, (o) => { elipsa(o, 24, 25, 13, 20, "#3a2578"); elipsa(o, 24, 25, 9, 16, "#120c24"); elipsa(o, 24, 25, 5, 5, "#f4f0ff"); elipsa(o, 25, 25, 2.4, 3, "#7a4fd8", true); }),
+  ksiezyc: () => pieczatka(48, (o) => { elipsa(o, 22, 26, 17, 17, "#cfcde0"); for (const [x, y, r] of [[14, 20, 3], [25, 34, 4], [18, 31, 2], [27, 18, 2.4]]) elipsa(o, x, y, r, r * 0.8, "#9b99b5"); wielokat(o, [[30, 6], [33, 6], [27, 22], [34, 30], [28, 46], [25, 46], [30, 31], [23, 22]], "#141a3c", true); }),
+  huta: () => pieczatka(48, (o) => { wielokat(o, [[6, 46], [9, 24], [39, 24], [42, 46]], "#6a3420"); for (const x of [10, 30]) wielokat(o, [[x, 24], [x + 1, 6], [x + 7, 6], [x + 8, 24]], "#8a4a30"); elipsa(o, 24, 38, 9, 9, "#ff9d3b"); elipsa(o, 24, 38, 5.5, 5.5, "#fff0b0"); for (const x of [12, 33]) elipsa(o, x + 1, 4, 4, 3, "#ffb03b"); }),
+  kometa: () => pieczatka(44, (o) => { wielokat(o, [[14, 22], [42, 4], [36, 16], [43, 20], [26, 34]], "#4f8fc4"); wielokat(o, [[16, 25], [36, 11], [24, 34]], "#a8dcf5"); elipsa(o, 15, 30, 10, 10, "#e6f8ff"); elipsa(o, 12, 27, 3, 3, "#ffffff", true); }),
+  palac: () => pieczatka(48, (o) => { for (const [x, y, s] of [[6, 20, 8], [34, 20, 8], [17, 10, 14]]) { wielokat(o, [[x, y], [x + s, y], [x + s, 46], [x, 46]], "#8d7bd0"); wielokat(o, [[x - 2, y], [x + s / 2, y - 11], [x + s + 2, y]], "#ffe08a"); punkt(o, x + s / 2 - 1, y + 5, "#fff6d8", 2, 5); } wielokat(o, [[20, 46], [20, 36], [24, 31], [28, 36], [28, 46]], "#2b2760"); }),
   ognisko: () => pieczatka(20, (o) => { wielokat(o, [[1, 18], [7, 6], [13, 18]], "#a8703c"); kreska(o, 12, 18, 19, 16, 1, "#5a3b26"); wielokat(o, [[13, 16], [15, 9], [18, 16]], "#f0731c"); }),
   dom: () => pieczatka(20, (o) => { wielokat(o, [[4, 10], [16, 10], [16, 19], [4, 19]], "#d8c39a"); wielokat(o, [[2, 11], [10, 3], [18, 11]], "#a8483a"); punkt(o, 9, 14, "#5a3b26", 3, 5); punkt(o, 5, 13, "#ffd257", 2, 2); }),
 };
 
-const KRAINY = { poludnie: "☀️ Południe", polnoc: "❄️ Północ", zaswiaty: "🌌 Zaświaty" };
-const KLUCZ_KRAINY = { polnoc: "twierdza", zaswiaty: "tron" }; // loch, którego ukończenie otwiera krainę
-const MIASTA = { poludnie: "Rozdroże", polnoc: "Ostatni Ogień", zaswiaty: "Przystań Dusz" };
+const KRAINY = { poludnie: "☀️ Południe", polnoc: "❄️ Północ", zaswiaty: "🌌 Zaświaty", gwiazdy: "🌠 Gwiazdy" };
+const KLUCZ_KRAINY = { polnoc: "twierdza", zaswiaty: "tron", gwiazdy: "pustka" }; // loch, którego ukończenie otwiera krainę
+const MIASTA = { poludnie: "Rozdroże", polnoc: "Ostatni Ogień", zaswiaty: "Przystań Dusz", gwiazdy: "Latarnia" };
 const krainaLochu = (id) => LOCHY[id].kraina || "poludnie";
 const krainaOtwarta = (kraina) => !KLUCZ_KRAINY[kraina] || Boolean(postac.ukonczone[KLUCZ_KRAINY[kraina]]);
 const otwarteLochy = () => Object.keys(LOCHY).filter((id) => krainaOtwarta(krainaLochu(id)));
@@ -40,7 +44,7 @@ function narysujMape(plotno, kraina = "poludnie") {
   plotno.height = MAPA.wysokosc;
   const p = plotno.getContext("2d"), { szerokosc: s, wysokosc: w } = MAPA;
   const X = (x) => x / 100 * s, Y = (y) => y / 100 * w;
-  prostokat(p, { polnoc: "#d4e2ec", zaswiaty: "#2a2148" }[kraina] || "#5d8a4a", 0, 0, s, w);
+  prostokat(p, { polnoc: "#d4e2ec", zaswiaty: "#2a2148", gwiazdy: "#141a3c" }[kraina] || "#5d8a4a", 0, 0, s, w);
   // Okolica każdego lochu ma swoją barwę, a brzegi plam są postrzępione.
   const plama = (cx, cy, rx, ry, kolor) => { p.fillStyle = kolor; for (let y = 0; y < w; y++) for (let x = 0; x < s; x++) if (((x - X(cx)) / rx) ** 2 + ((y - Y(cy)) / ry) ** 2 < 0.8 + ziarno(x * 7 + y * 131) * 0.4) p.fillRect(x, y, 1, 1); };
   const stawiaj = (nazwa, x, y) => { const o = ELEMENTY_MAPY[nazwa](); p.drawImage(o, Math.round(X(x) - o.width / 2), Math.round(Y(y) - o.height)); };
@@ -56,6 +60,14 @@ function narysujMape(plotno, kraina = "poludnie") {
     for (const [x, y] of [[23, 46], [45, 44]]) stawiaj("wyspa", x, y);
     stawiaj("wieza", 76, 40); stawiaj("szczelina", 96, 62); stawiaj("ognisko", 47, 56); stawiaj("ognisko", 53, 58);
     for (let i = 0; i < 9; i++) stawiaj("suche", 34 + ziarno(i + 80) * 40, 84 + ziarno(i + 90) * 16);
+    return;
+  }
+  if (kraina === "gwiazdy") {
+    plama(12, 76, 46, 30, "#3a3f66"); plama(34, 30, 44, 26, "#5a2a24"); plama(66, 30, 42, 26, "#1f4468"); plama(88, 72, 46, 34, "#3a2f78");
+    for (let i = 0; i < 320; i++) prostokat(p, ["#ffffff", "#a8c8ff88", "#ffe08a99", "#c9b3f566"][i % 4], Math.floor(ziarno(i) * s), Math.floor(ziarno(i + 500) * w), 1, 1);
+    szlak([[14, 72], [33, 32], [50, 66], [66, 32], [86, 72]], "#ffe08a");
+    stawiaj("ksiezyc", 5, 60); stawiaj("huta", 25, 44); stawiaj("huta", 44, 40); stawiaj("kometa", 57, 30); stawiaj("kometa", 80, 42); stawiaj("palac", 95, 62);
+    stawiaj("ognisko", 47, 56); stawiaj("ognisko", 53, 58);
     return;
   }
   if (kraina === "polnoc") {

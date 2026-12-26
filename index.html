@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="23">
+<html lang="pl" data-wersja="24">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,7 +62,7 @@
   #pochodne { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #pochodne li { display: flex; flex-direction: column; padding: 8px 12px; background: var(--tlo); border-radius: 8px; color: var(--przygaszony); font-size: .9rem; }
   #pochodne strong { color: var(--tekst); font-size: 1.1rem; }
-  #od-nowa { margin-top: 20px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  .od-nowa { margin: 20px 0 8px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
   ul { list-style: none; margin: 0; padding: 0; }
   #statystyki li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--ramka); }
   #statystyki button { min-height: 32px; padding: 2px 12px; }
@@ -258,7 +258,13 @@
   #bieglosci progress::-moz-progress-bar { background: #6fc26a; }
 
   #punkty-umiejetnosci { color: var(--zloty); font-weight: 600; }
-  #drzewko { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 10px; }
+  #drzewko { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 24px 16px; }
+  .galaz h3 { padding: 8px; background: var(--tlo); border-radius: 8px; margin-bottom: 12px !important; }
+  #drogi button { flex: 1 1 130px; min-height: 44px; }
+  #drogi .wolne::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--zloty); }
+  .kroki { align-items: center; } .kroki span { color: var(--przygaszony); } .kroki button { flex: 0 1 auto !important; min-width: 52px; }
+  #rozmiar small { flex-basis: 100%; color: var(--przygaszony); font-size: .92rem; }
+  #rozmiar button:disabled { opacity: .6; }
   .przedmiot-opis .lepszy { color: #8fdc7c; font-weight: 700; }
   .przedmiot-opis .gorszy { color: #f0958c; font-weight: 700; }
   #zakladki button.nowe::after { content: "nowe"; margin-left: auto; padding: 0 8px; border-radius: 99px; background: var(--niebieski); color: #10131f; font-size: .78rem; font-weight: 700; }
@@ -303,7 +309,6 @@
     #boczny { position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(290px, 86vw); max-height: none; border-radius: 0; visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
     .menu-otwarte #boczny { visibility: visible; transform: none; }
     .menu-otwarte #menu-tlo { display: block; position: fixed; inset: 0; z-index: 40; background: #000a; }
-    #drzewko { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   }
   @media (max-width: 640px) {
     section { padding: 12px; }
@@ -390,6 +395,7 @@
     <p id="komnata" class="przygaszony"></p>
     <div id="koszmar" class="rzad" role="group" aria-label="Trudność" hidden></div>
     <div id="krainy" class="rzad" hidden></div>
+    <div id="rozmiar" class="rzad" role="group" aria-label="Długość lochu" hidden></div>
     <div id="mapa">
       <canvas id="teren"></canvas>
       <div id="miejsca"></div>
@@ -449,8 +455,11 @@
     <div class="dwie-kolumny">
       <div>
         <p id="punkty"></p>
+        <div id="kroki-statystyk" class="rzad kroki" role="group" aria-label="Ile punktów naraz"></div>
         <ul id="statystyki"></ul>
         <button id="rozdaj-automatycznie" hidden>Rozdaj automatycznie</button>
+        <button id="statystyki-od-nowa" class="od-nowa"></button>
+        <p class="przygaszony">Oddaje tylko punkty statystyk. Talenty wybierzesz wtedy jeszcze raz, bo zależą od statystyk. Umiejętności zostają.</p>
       </div>
       <div>
         <h3>W walce</h3>
@@ -498,9 +507,11 @@
       <p id="punkty-umiejetnosci"></p>
       <div class="podzakladki">
       <div data-tytul="🌳 Drzewko">
-      <p id="szczyty-opis" class="przygaszony"></p>
+      <div id="drogi" class="rzad" role="group" aria-label="Droga"></div>
+      <p id="droga-opis" class="przygaszony"></p>
       <div id="drzewko"></div>
-      <button id="od-nowa"></button>
+      <button id="od-nowa" class="od-nowa"></button>
+      <p class="przygaszony">Oddaje punkty z drzewka, szlifów i mistrzostwa. Specjalizację wybierzesz jeszcze raz. Statystyki i talenty zostają.</p>
       </div>
       <div data-tytul="⚔️ Szlify ciosów">
       <p id="szlify-opis" class="przygaszony"></p>
@@ -522,6 +533,8 @@
       </div>
       <div data-tytul="♾️ Mistrzostwo">
       <p class="przygaszony">Gdy pierwsze 8 umiejętności drogi jest pełnych, kolejne punkty umiejętności wzmacniają ją bez końca.</p>
+      <p id="mistrzostwo-punkty" class="nagroda"></p>
+      <div id="kroki-mistrzostwa" class="rzad kroki" role="group" aria-label="Ile punktów naraz"></div>
       <ul id="mistrzostwo" class="karty"></ul>
       </div>
       <div data-tytul="🥋 Biegłości">
@@ -620,46 +633,47 @@
     </section>
 </main>
 </div>
-<script src="dane.js?v=23"></script>
-<script src="umiejetnosci.js?v=23"></script>
-<script src="szczyty.js?v=23"></script>
-<script src="zapis.js?v=23"></script>
-<script src="rysik.js?v=23"></script>
-<script src="bron.js?v=23"></script>
-<script src="postacie.js?v=23"></script>
-<script src="ikony.js?v=23"></script>
-<script src="dzwieki.js?v=23"></script>
-<script src="efekty.js?v=23"></script>
-<script src="animacje.js?v=23"></script>
-<script src="statystyki.js?v=23"></script>
-<script src="przedmioty.js?v=23"></script>
-<script src="ekwipunek.js?v=23"></script>
-<script src="warsztat.js?v=23"></script>
-<script src="lochy.js?v=23"></script>
-<script src="mapa.js?v=23"></script>
-<script src="wydarzenia.js?v=23"></script>
-<script src="miasto.js?v=23"></script>
-<script src="arena.js?v=23"></script>
-<script src="reputacja.js?v=23"></script>
-<script src="druzyna.js?v=23"></script>
-<script src="oboz.js?v=23"></script>
-<script src="tla.js?v=23"></script>
-<script src="krainy.js?v=23"></script>
-<script src="zywioly.js?v=23"></script>
-<script src="rozwoj.js?v=23"></script>
-<script src="zlecenia.js?v=23"></script>
-<script src="otchlan.js?v=23"></script>
-<script src="koszmar.js?v=23"></script>
-<script src="tytani.js?v=23"></script>
-<script src="osiagniecia.js?v=23"></script>
-<script src="sztuczki.js?v=23"></script>
-<script src="walka.js?v=23"></script>
-<script src="pomoc.js?v=23"></script>
-<script src="interfejs.js?v=23"></script>
-<script src="wyzwanie.js?v=23"></script>
-<script src="wyprawy.js?v=23"></script>
-<script src="taktyka.js?v=23"></script>
-<script src="auto.js?v=23"></script>
-<script src="gra.js?v=23"></script>
+<script src="dane.js?v=24"></script>
+<script src="umiejetnosci.js?v=24"></script>
+<script src="szczyty.js?v=24"></script>
+<script src="komnaty.js?v=24"></script>
+<script src="zapis.js?v=24"></script>
+<script src="rysik.js?v=24"></script>
+<script src="bron.js?v=24"></script>
+<script src="postacie.js?v=24"></script>
+<script src="ikony.js?v=24"></script>
+<script src="dzwieki.js?v=24"></script>
+<script src="efekty.js?v=24"></script>
+<script src="animacje.js?v=24"></script>
+<script src="statystyki.js?v=24"></script>
+<script src="przedmioty.js?v=24"></script>
+<script src="ekwipunek.js?v=24"></script>
+<script src="warsztat.js?v=24"></script>
+<script src="lochy.js?v=24"></script>
+<script src="mapa.js?v=24"></script>
+<script src="wydarzenia.js?v=24"></script>
+<script src="miasto.js?v=24"></script>
+<script src="arena.js?v=24"></script>
+<script src="reputacja.js?v=24"></script>
+<script src="druzyna.js?v=24"></script>
+<script src="oboz.js?v=24"></script>
+<script src="tla.js?v=24"></script>
+<script src="krainy.js?v=24"></script>
+<script src="zywioly.js?v=24"></script>
+<script src="rozwoj.js?v=24"></script>
+<script src="zlecenia.js?v=24"></script>
+<script src="otchlan.js?v=24"></script>
+<script src="koszmar.js?v=24"></script>
+<script src="tytani.js?v=24"></script>
+<script src="osiagniecia.js?v=24"></script>
+<script src="sztuczki.js?v=24"></script>
+<script src="walka.js?v=24"></script>
+<script src="pomoc.js?v=24"></script>
+<script src="interfejs.js?v=24"></script>
+<script src="wyzwanie.js?v=24"></script>
+<script src="wyprawy.js?v=24"></script>
+<script src="taktyka.js?v=24"></script>
+<script src="auto.js?v=24"></script>
+<script src="gra.js?v=24"></script>
 </body>
 </html>

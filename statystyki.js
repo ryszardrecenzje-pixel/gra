@@ -90,11 +90,17 @@ function rozdajAutomatycznie() {
   zapiszPostep();
 }
 
-// Oddaje wszystkie punkty, żeby można było zbudować postać inaczej.
-function rozdajOdNowa() {
+// Oddaje punkty statystyk. Talenty też wracają do wyboru, bo zależą od statystyk. Umiejętności zostają.
+function statystykiOdNowa() {
   postac.statystyki = { ...klasa().statystyki };
-  Object.assign(postac, { umiejetnosci: {}, szlify: {}, specjalizacja: [], talenty: {}, mistrzostwo: {} }); // biegłości zostają
+  postac.talenty = {};
   postac.punkty = (postac.poziom - 1) * ZASADY.punktyZaPoziom;
-  postac.punktyUmiejetnosci = postac.poziom - 1;
+  postac.zycie = Math.min(postac.zycie, maksZycie());
+}
+
+// Oddaje punkty umiejętności razem z tym, co z nich wynika. Statystyki, talenty i biegłości zostają.
+function umiejetnosciOdNowa() {
+  Object.assign(postac, { umiejetnosci: {}, szlify: {}, specjalizacja: [], mistrzostwo: {} });
+  postac.punktyUmiejetnosci = (postac.poziom - 1) * ZASADY.punktyDrzewka + punktyZaRozmiary();
   postac.zycie = Math.min(postac.zycie, maksZycie());
 }

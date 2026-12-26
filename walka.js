@@ -8,6 +8,7 @@ function stworzWrogow(lista, wIlu = lista.length) {
   const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
   const trudnosc = wyprawa.arena || wyprawa.otchlan ? 1 : wyprawa.koszmar ? silaKoszmaru(wyprawa.koszmar) : trudnoscLochu(wyprawa.loch);
+  const dluga = wyprawa.rozmiar ? silaKomnaty() : 1, nagrody = rozmiar().nagrody;
   const { zycie: twardosc = trudnosc, atak: sila = trudnosc } = wyprawa.otchlan || wyprawa.wyzwanie || {};
   // Na arenie i w Otchłani doświadczenie i złoto nie rosną bez końca razem z siłą wrogów.
   const bezKonca = wyprawa.arena || wyprawa.otchlan;
@@ -17,11 +18,11 @@ function stworzWrogow(lista, wIlu = lista.length) {
     const wzor = PRZECIWNICY[id];
     const powtorzenia = lista.filter((x) => x === id).length;
     const numer = powtorzenia > 1 ? " " + lista.slice(0, i + 1).filter((x) => x === id).length : "";
-    const zycie = Math.round(wzor.zycie * ranga * grupa.zycie * twardosc);
+    const zycie = Math.round(wzor.zycie * ranga * grupa.zycie * twardosc * dluga);
     return {
       id, nazwa: wzor.nazwa + numer, zycie, maksZycie: zycie,
-      atak: wzor.atak.map((a) => Math.max(1, Math.round(a * ranga * grupa.atak * sila))),
-      doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * rangaNauki * grupa.zycie * nauka)),
+      atak: wzor.atak.map((a) => Math.max(1, Math.round(a * ranga * grupa.atak * sila * dluga))),
+      doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * rangaNauki * grupa.zycie * nauka * nagrody)),
       dystans: wyprawa.koszmar ? Math.min(KOSZMAR.dystans, klasa().dystans) : klasa().dystans, tura: 0, zamach: false, cechy: losujCechy(wzor),
     };
   });
@@ -538,7 +539,7 @@ function nagrodaZaZabojstwo(wrog) {
   zglos("wrog", wrog.id);
   if (wrog.elita) {
     dodajWyczyn("elity");
-    wyprawa.licznik.elity = (wyprawa.licznik.elity || 0) + 1;
+    if (!wrog.straznik) wyprawa.licznik.elity = (wyprawa.licznik.elity || 0) + 1; // strażnika nie da się ominąć
     zglos("elita");
   }
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
@@ -565,15 +566,17 @@ function koniecWalki() {
     wyprawa.etap = "zwycięstwo";
     return;
   }
-  if (wyprawa.pokoj < loch().pokoje.length - 1) {
+  if (wyprawa.pokoj < komnaty().length - 1) {
+    if (komnataStraznika(wyprawa.pokoj)) odpocznij();
     przejdzDalej();
     return;
   }
   if (wyprawa.koszmar) ukonczKoszmar();
   else {
     postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
-    if (loch().kraina === "zaswiaty") dajTrop();
+    if (["zaswiaty", "gwiazdy"].includes(loch().kraina)) dajTrop();
   }
+  ukonczRozmiar();
   zglos("loch", wyprawa.loch);
   plonyObozu();
   if (WARUNKI.bezMikstur()) zglos("bezMikstur", wyprawa.loch);

@@ -17,6 +17,10 @@ const MOTYWY = {
   ogrody: { sciana: "#3f6a78", fuga: "#3a6370", ozdoby: (p) => pnacza(p) },
   zegar: { sciana: "#5a452c", fuga: "#4c3a24", ozdoby: (p) => zebatki(p) },
   pustka: { sciana: "#120c24", fuga: "#0e091c", ozdoby: (p) => { gwiazdy(p); oczyWMroku(p); } },
+  ksiezyc: { sciana: "#2c2f4a", fuga: "#272a43", ozdoby: (p) => { gwiazdy(p); kratery(p); } },
+  huta: { sciana: "#6a3420", fuga: "#592a1a", ozdoby: (p) => { piece(p); slonca(p); lawa(p); } },
+  komety: { sciana: "#16233f", fuga: "#121d36", ozdoby: (p) => { gwiazdy(p); warkocze(p); woda(p); } },
+  korona: { sciana: "#2b2760", fuga: "#242052", ozdoby: (p) => { gwiazdy(p); kolumny(p, "#c9b3f5", "#8d7bd0"); zlote(p); } },
   arena: { sciana: "#6e5c3a", fuga: "#5c4c2f", ozdoby: (p) => publicznosc(p) },
   otchlan: { sciana: "#1c1430", fuga: "#140e24", ozdoby: (p) => { gwiazdy(p); portale(p); } },
 };
@@ -55,6 +59,15 @@ const zebatki = (p) => {
   co(40, 14, (x) => { kolo(x, 8, 6, "#c9973a"); kolo(x + 14, 12, 4, "#8d6a3a"); kolo(x + 26, 6, 3, "#e5b454"); });
 };
 const oczyWMroku = (p) => co(37, 20, (x) => { const y = 5 + Math.floor(ziarno(x) * 7); prostokat(p, "#5a3aa8", x - 3, y, 7, 3); prostokat(p, "#c9a5ff", x - 2, y, 5, 3); prostokat(p, "#120c24", x, y, 1, 3); });
+const kratery = (p) => {
+  for (const [y, r, k] of [[8, 7, "#e6e4f2"], [7, 5, "#ffffff"]]) for (let a = -r; a <= r; a++) prostokat(p, k, 122 - Math.round(Math.sqrt(r * r - a * a)), y + a, 2 * Math.round(Math.sqrt(r * r - a * a)), 1);
+  prostokat(p, "#16182a", 121, 0, 2, 8); prostokat(p, "#16182a", 123, 7, 2, 9); // pęknięcie
+  for (let x = 0; x < TLO.szerokosc; x++) { const h = Math.round(3 + Math.sin(x / 9) * 1.5 + Math.sin(x / 23) * 2); prostokat(p, "#8d8ba6", x, TLO.sciana - h, 1, h); }
+  for (let i = 0; i < 9; i++) { const x = Math.floor(ziarno(i + 4) * 150), y = 20 + Math.floor(ziarno(i + 60) * 17); prostokat(p, "#7f7d98", x, y, 9, 2); prostokat(p, "#cfcde0", x + 1, y + 2, 7, 1); }
+};
+const slonca = (p) => co(46, 39, (x) => { prostokat(p, "#ffd25733", x - 4, 2, 12, 11); prostokat(p, "#ffb03b", x - 1, 4, 6, 7); prostokat(p, "#ffb03b", x - 2, 5, 8, 5); prostokat(p, "#fff0b0", x, 5, 4, 5); });
+const warkocze = (p) => co(44, 12, (x) => { const y = 3 + Math.floor(ziarno(x) * 6); for (let i = 0; i < 16; i++) prostokat(p, i < 5 ? "#a8dcf5" : i < 10 ? "#6cc9ffaa" : "#6cc9ff55", x + i, y - Math.floor(i / 5), 1, 3 - Math.floor(i / 7)); prostokat(p, "#ffffff", x - 2, y, 3, 3); });
+const zlote = (p) => co(27, 24, (x) => { prostokat(p, ZLOTO, x, 4, 1, 7); prostokat(p, ZLOTO, x - 3, 7, 7, 1); prostokat(p, "#fff6d8", x - 1, 6, 3, 3); });
 const pnie = (p) => {
   co(17, 3, (x) => { const s = 3 + Math.floor(ziarno(x) * 4); prostokat(p, "#4a3b30", x, 0, s, 18); prostokat(p, "#6a5644", x, 0, 1, 18); prostokat(p, "#4a3b30", x - 4, 5 + s, 5, 1); prostokat(p, "#4a3b30", x + s, 3 + s, 4, 1); });
   for (let i = 0; i < 24; i++) prostokat(p, "#8a5a3a", Math.floor(ziarno(i + 20) * 156), 20 + Math.floor(ziarno(i + 90) * 18), 2, 1);

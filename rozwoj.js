@@ -151,8 +151,9 @@ const wybierzSpecjalizacje = (i) => rozwin(wyborSpecjalizacji() && punktyWDrodze
 });
 const wybierzTalent = (id) => rozwin(wolneTalenty() > 0 && talentDostepny(id), () => { postac.talenty[id] = (postac.talenty[id] || 0) + 1; });
 const rozwinMistrzostwo = (i) => rozwin(postac.punktyUmiejetnosci > 0 && drogaPelna(i), () => {
-  postac.punktyUmiejetnosci--;
-  postac.mistrzostwo[i] = (postac.mistrzostwo[i] || 0) + 1;
+  const ile = ileNaraz(postac.punktyUmiejetnosci);
+  postac.punktyUmiejetnosci -= ile;
+  postac.mistrzostwo[i] = (postac.mistrzostwo[i] || 0) + ile;
 });
 
 // ---------- Rysowanie ----------
@@ -185,11 +186,13 @@ function rysujRozwoj() {
     [przyciskSprzetu("Wybierz", "Talent: " + t.nazwa, "talent-" + id, () => wybierzTalent(id), zajete || wolne < 1 || !talentDostepny(id))], mam ? "zalozony" : talentDostepny(id) ? "" : "puste");
   }));
 
+  const naraz = Math.max(1, ileNaraz(postac.punktyUmiejetnosci));
+  element("mistrzostwo-punkty").textContent = `Punkty umiejętności do wydania: ${postac.punktyUmiejetnosci}`;
   element("mistrzostwo").replaceChildren(...drogi.map(({ galaz }, i) => {
     const mam = postac.mistrzostwo[i] || 0, { dalej } = drogaRozwoju(i);
-    return kartaPrzedmiotu("♾️", `${galaz}, mistrzostwo ${mam}`, [`Każdy poziom: ${opisRodzajow(dalej)}`, mam ? `Razem: ${opisRodzajow(dalej, mam)}` : "",
+    return kartaPrzedmiotu("♾️", `${galaz}, mistrzostwo ${mam}`, [`Każdy poziom: ${opisRodzajow(dalej)}`, naraz > 1 ? `To kliknięcie: ${opisRodzajow(dalej, naraz)}` : "", mam ? `Razem: ${opisRodzajow(dalej, mam)}` : "",
       drogaPelna(i) ? "" : "✘ Najpierw rozwiń w pełni 8 pierwszych umiejętności tej drogi"],
-    [przyciskSprzetu("+1", "Mistrzostwo: " + galaz, "mistrzostwo-" + i, () => rozwinMistrzostwo(i), zajete || !postac.punktyUmiejetnosci || !drogaPelna(i))], mam ? "zalozony" : "");
+    [przyciskSprzetu("+" + naraz, "Mistrzostwo: " + galaz, "mistrzostwo-" + i, () => rozwinMistrzostwo(i), zajete || !postac.punktyUmiejetnosci || !drogaPelna(i))], mam ? "zalozony" : "");
   }));
 
   element("bieglosci").replaceChildren(...Object.entries(BIEGLOSCI).map(([id, b]) => {

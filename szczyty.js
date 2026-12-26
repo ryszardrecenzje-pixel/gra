@@ -109,13 +109,50 @@ for (const [idKlasy, drogi] of Object.entries(LISTA_SZCZYTOW)) drogi.forEach((li
 const mamUmiejetnosc = (u) => postac.umiejetnosci[u.id] || 0;
 // Umiejętność z tej samej pary, która zamyka dostęp do u.
 const rywalka = (lista, u) => u.wybor && lista.find((x) => x !== u && x.wybor === u.wybor && mamUmiejetnosc(x));
-// Pozycja przed umiejętnością: jedna umiejętność albo para do wyboru.
-function poprzednie(lista, numer) {
-  const { wybor } = lista[numer];
-  let i = numer - 1;
+// Droga dzieli się na działy, a każdy rozwija się osobno. Drogi wspólne mają własne działy (pole dzial).
+const DZIALY = { ciosy: "⚔️ Ciosy", moc: "💪 Moc", szczyty: "🏔️ Szczyty" };
+const dzialUmiejetnosci = (u) => u.dzial || DZIALY[u.poziom ? "szczyty" : u.cios ? "ciosy" : "moc"];
+
+// Pozycja przed umiejętnością w jej dziale: jedna umiejętność albo para do wyboru.
+function poprzednie(cala, numer) {
+  const u = cala[numer], lista = cala.filter((x) => dzialUmiejetnosci(x) === dzialUmiejetnosci(u)), { wybor } = u;
+  let i = lista.indexOf(u) - 1;
   while (wybor && i >= 0 && lista[i].wybor === wybor) i--;
   if (i < 0) return [];
-  return lista[i].wybor ? lista.filter((u) => u.wybor === lista[i].wybor) : [lista[i]];
+  return lista[i].wybor ? lista.filter((x) => x.wybor === lista[i].wybor) : [lista[i]];
+}
+
+// Tyle punktów trzeba już mieć w całej drodze. Dotyczy ciosów i szczytów, bo nie stoją za działem Moc.
+const PROGI_CIOSOW = [3, 6, 9, 12], PROG_SZCZYTOW = 8;
+function progPunktow(lista, u) {
+  if (u.dzial) return 0;
+  if (u.poziom) return PROG_SZCZYTOW;
+  return u.cios ? PROGI_CIOSOW[lista.filter((x) => x.cios && !x.poziom).indexOf(u)] : 0;
+}
+
+// Drogi wspólne dla wszystkich klas. Nie liczą się do specjalizacji i mistrzostwa.
+// Zapis: [id, ikona, nazwa, premie za poziom, ile poziomów].
+const DROGI_WSPOLNE = [
+  { galaz: "🫀 Przetrwanie", opis: "Dłuższe życie w długich lochach", dzialy: {
+    "🐻 Ciało": [["kondycha", "🥖", "Dobra kondycja", { zycieProc: 0.02 }, 5], ["blizny", "🩹", "Stare blizny", { pancerz: 0.006 }, 5], ["kosciec", "🦴", "Twardy kościec", { zycieProc: 0.03 }, 5]],
+    "🦊 Czujność": [["szostyZmysl", "👂", "Szósty zmysł", { unik: 0.008 }, 5], ["skupienieWalki", "🎯", "Zimna krew", { celnosc: 0.01 }, 5], ["odwetPrzetrwania", "🦔", "Oko za oko", { kolce: 0.03 }, 5]],
+    "🌿 Uzdrawianie": [["opatrunek", "🧻", "Opatrunek w biegu", { leczenieProc: 0.008 }, 5], ["spokoj", "🧘", "Spokój ducha", { energia: 4 }, 5], ["krewZaKrew", "🩸", "Krew za krew", { wampiryzm: 0.006 }, 5]],
+  } },
+  { galaz: "🎒 Wędrówka", opis: "Bogatsze i spokojniejsze wyprawy", dzialy: {
+    "🍀 Szczęście": [["nosDoLupow", "👃", "Nos do łupów", { zdobycz: 0.04 }, 5], ["szczesliwaReka", "🎲", "Szczęśliwa ręka", { krytyk: 0.006 }, 5], ["skarbiecWedrowca", "💰", "Skarby wędrowca", { zdobycz: 0.06 }, 5]],
+    "🏃 Kondycja": [["dlugiMarsz", "🥾", "Długi marsz", { energia: 5 }, 5], ["drugiWiatr", "🌬️", "Drugi wiatr", { leczenieProc: 0.008 }, 5], ["zapasSil", "🔋", "Zapas sił", { energia: 8 }, 5]],
+    "🗣️ Postawa": [["grozneSpojrzenie", "👁️", "Groźne spojrzenie", { zastraszenie: 0.006 }, 5], ["pewnosc", "🎖️", "Pewność siebie", { obrazenia: 0.01 }, 5], ["legenda", "📯", "Żywa legenda", { zastraszenie: 0.008, zdobycz: 0.02 }, 5]],
+  } },
+  { galaz: "🥊 Sztuka walki", opis: "Podstawy, które przydają się każdemu", dzialy: {
+    "⚔️ Natarcie": [["silnaReka", "✊", "Silna ręka", { obrazenia: 0.015 }, 5], ["rozped", "🐎", "Rozpęd", { mnoznikCiosu: 0.05 }, 5], ["przelamanie", "🔨", "Przełamanie", { obrazenia: 0.02 }, 5]],
+    "🎯 Precyzja": [["cierpliwosc", "⏳", "Cierpliwość", { krytyk: 0.008 }, 5], ["czulyPunkt", "📍", "Czuły punkt", { mnoznikKrytyka: 0.04 }, 5], ["mistrzPrecyzji", "🏹", "Mistrz precyzji", { krytyk: 0.01, mnoznikKrytyka: 0.02 }, 5]],
+    "🛡️ Garda": [["postawaObronna", "🚧", "Postawa obronna", { pancerz: 0.006 }, 5], ["odbijanie", "↩️", "Odbijanie ciosów", { kontra: 0.02 }, 5], ["niezlomny", "🗿", "Niezłomny", { pancerz: 0.006, zycieProc: 0.01 }, 5]],
+  } },
+].map(({ galaz, opis, dzialy }) => ({ galaz, opis, lista: Object.entries(dzialy).flatMap(([dzial, lista]) =>
+  lista.map(([id, ikona, nazwa, premie, maks]) => ({ id: "wspolna-" + id, ikona, nazwa, premie, maks, wymaga: 3, dzial }))) }));
+for (const drogi of Object.values(UMIEJETNOSCI)) {
+  for (const u of drogi[4].lista) u.dzial = "🔨 Warsztat";
+  drogi.push(...DROGI_WSPOLNE);
 }
 
 // ---------- Szlify ciosów ----------

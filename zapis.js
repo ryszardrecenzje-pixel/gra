@@ -69,7 +69,7 @@ function przeniesZWersji5(stan) {
 }
 
 // Pola dodane razem z miastem, areną i osiągnięciami.
-const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, druzyna: [], towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0, reputacja: 0, decyzje: {}, oboz: {}, obieg: 0, znamiona: [],
+const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, druzyna: [], towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], punktyNaPoziom: 1, rozmiary: {}, wybranyRozmiar: 0, rekordOtchlani: 0, reputacja: 0, decyzje: {}, oboz: {}, obieg: 0, znamiona: [],
   specjalizacja: [], szlify: {}, koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tytani: {}, relikwie: [], tropy: 0, talenty: {}, mistrzostwo: {}, bieglosci: {},
   warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [], szkielet: {} });
 
@@ -84,6 +84,12 @@ function przeniesTowarzysza(postac) {
   if (postac.towarzysz) postac.druzyna = [postac.towarzysz];
   delete postac.towarzysz;
   for (const id of Object.keys(postac.towarzysze)) postac.towarzysze[id] = { ...nowyTowarzysz(), ...postac.towarzysze[id] };
+}
+
+// Dawniej poziom dawał jeden punkt umiejętności. Starsze postacie dostają brakujące punkty.
+function dolozPunkty(postac) {
+  postac.punktyUmiejetnosci += (postac.poziom - 1) * (ZASADY.punktyDrzewka - postac.punktyNaPoziom);
+  postac.punktyNaPoziom = ZASADY.punktyDrzewka;
 }
 
 // Zwraca poprawny, unowocześniony stan albo null.
@@ -102,6 +108,7 @@ function stanZTekstu(tekst) {
     stan.postac.warsztat ||= { poziom: Math.min(8, Math.max(1, ...Object.entries(stan.postac.ukonczone).map(([id, ile]) => LOCHY[id].ranga + ile))), doswiadczenie: 0 };
     stan.postac = { ...NOWA_POSTAC_W_MIESCIE(), ...stan.postac };
     przeniesTowarzysza(stan.postac);
+    dolozPunkty(stan.postac);
     return stan.wersja === 7 && poprawnaPostac(stan.postac) && LOCHY[stan.wyprawa.loch] ? stan : null;
   } catch {
     return null;
@@ -120,6 +127,7 @@ function poprawnaPostac(postac) {
     && Object.keys(postac.oboz).every((id) => BUDYNKI_OBOZU[id]) && postac.znamiona.every((id) => ZNAMIONA[id])
     && Object.keys(postac.talenty).every((id) => TALENTY[id])
     && Object.values(postac.szlify).every((s) => Number.isFinite(s.poziom) && (!s.odmiana || ODMIANY[s.odmiana]))
+    && [postac.wybranyRozmiar, postac.punktyNaPoziom, ...Object.values(postac.rozmiary)].every(Number.isFinite) && Object.keys(postac.rozmiary).every((id) => LOCHY[id])
     && [postac.koszmar, postac.wybranyKoszmar, postac.tropy, ...Object.values(postac.tytani)].every(Number.isFinite) && postac.relikwie.every((id) => TYTANI[id])
     && [postac.talenty, postac.mistrzostwo, postac.bieglosci].every((x) => Object.values(x).every(Number.isFinite))
     && Object.keys(postac.szkielet).every((id) => CZESCI_SZKIELETU[id]) && Object.values(postac.szkielet).every(Number.isFinite)

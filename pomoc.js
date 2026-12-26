@@ -37,7 +37,7 @@ const PORADY = [
   { id: "punkty", kiedy: () => postac.punkty > 0,
     tekst: "Masz punkty statystyk. Rozdaj je w widoku Postać. Przy każdej statystyce widać, co da następny punkt." },
   { id: "umiejetnosci", kiedy: () => postac.punktyUmiejetnosci > 0,
-    tekst: "Masz punkt umiejętności. Otwórz widok Umiejętności i wybierz drogę rozwoju. Zmienisz ją za darmo, kiedy zechcesz." },
+    tekst: "Masz punkty umiejętności. Otwórz widok Umiejętności i wybierz drogę rozwoju. Zmienisz ją za darmo, kiedy zechcesz." },
   { id: "talent", kiedy: () => !wWalceTeraz() && wolneTalenty() > 0 && Object.keys(TALENTY).some(talentDostepny),
     tekst: "Możesz wybrać talent w widoku Rozwój. Dostępne talenty zależą od tego, w które statystyki inwestujesz." },
   { id: "specjalizacja", kiedy: () => !wWalceTeraz() && wyborSpecjalizacji(),

@@ -10,7 +10,7 @@ const KLASY = {
   wojownik: {
     nazwa: "Wojownik", opis: "Dużo życia, a Mocny cios rani też pozostałych wrogów.",
     statystyki: { sila: 5, zrecznosc: 3, celnosc: 4, obrona: 5, wytrzymalosc: 7, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 1 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.009, poKresie: 0.02 }, cechy: {},
+    obrazeniaZ: { sila: 1 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.021, poKresie: 0.05 }, cechy: {},
     cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   zabojca: {
@@ -23,13 +23,13 @@ const KLASY = {
   mag: {
     nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej ze wszystkich.",
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 1, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "🔮 Magiczny pocisk", moc: { start: 0.58, naPoziom: 0, przelom: 14, poPrzelomie: 0.036 }, cechy: {},
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "🔮 Magiczny pocisk", moc: { start: 0.58, naPoziom: 0, przelom: 14, poPrzelomie: 0.032 }, cechy: {},
     cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5, energia: 18 },
   },
   nekromanta: {
     nazwa: "Nekromanta", opis: "Przywołuje szkielet, który walczy i przyjmuje na siebie ciosy wrogów.", ukryta: true,
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 2, wytrzymalosc: 5, kondycja: 5, charyzma: 4, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "💀 Pocisk dusz", moc: { start: 0.56, naPoziom: 0, przelom: 14, poPrzelomie: 0.022 }, cechy: {},
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "💀 Pocisk dusz", moc: { start: 0.56, naPoziom: 0, przelom: 14, poPrzelomie: 0.019 }, cechy: {},
     cios: { nazwa: "Przywołanie", ikona: "☠️", mnoznik: 0.8, uderzenia: 1, rozprysk: 0, odepchniecie: 0, przywolanie: true, odnowienie: 5, energia: 18 },
   },
 };
@@ -89,6 +89,7 @@ const ZASADY = {
   ],
   doswiadczenieNaPoziom: 20,   // próg = ta liczba razy obecny poziom
   punktyZaPoziom: 3,
+  punktyDrzewka: 2,            // punkty umiejętności za poziom
   wagaTrwalosci: 0.8,          // jak ważne przy automatycznym rozdawaniu są życie i obrona (obrażenia = 1)
   wagaEnergii: 0.3,
   doswiadczenieZaSkarb: 15,

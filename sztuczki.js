@@ -21,6 +21,10 @@ const SZTUCZKI = {
   sennePylki: { ikona: "🌸", nazwa: "Senne pyłki", opis: "boss odzyskuje życie, a twoje ciosy słabną", leczenie: 0.06, klatwa: { premie: { obrazenia: -0.2 }, tury: 2 } },
   cofnietyCzas: { ikona: "⏪", nazwa: "Cofnięty czas", opis: "boss cofa część ran i blokuje twój najmocniejszy cios", leczenie: 0.08, cisza: 3 },
   pierwszeSlowo: { ikona: "🗯️", nazwa: "Pierwsze słowo", opis: "zabiera połowę energii i kruszy pancerz", energia: 0.5, klatwa: { premie: { pancerz: -0.15 }, tury: 3 } },
+  przyplyw: { ikona: "🌊", nazwa: "Przypływ", opis: "zmywa twoje wzmocnienia i tarczę, a boss chowa się za falą", rozproszenie: true, oslona: { ile: -0.4, tury: 2 } },
+  rozblysk: { ikona: "🌞", nazwa: "Rozbłysk", opis: "oślepia i podpala", klatwa: { premie: { celnosc: -0.2 }, rana: 0.03, tury: 3 } },
+  warkocz: { ikona: "☄️", nazwa: "Lodowy warkocz", opis: "zabiera energię i spowalnia twoje uniki", energia: 0.4, klatwa: { premie: { unik: -0.3 }, tury: 3 } },
+  supernowa: { ikona: "💥", nazwa: "Supernowa", opis: "boss leczy się światłem, a twoje ciosy i pancerz słabną", leczenie: 0.06, klatwa: { premie: { obrazenia: -0.2, pancerz: -0.1 }, tury: 3 } },
   odbicie: { ikona: "🪞", nazwa: "Odbicie", opis: "zabiera wzmocnienia i blokuje najmocniejszy cios", rozproszenie: true, cisza: 3 },
 };
 const CO_ILE_SZTUCZKA = 6; // liczone w turach bossa, bez tury potężnego ciosu

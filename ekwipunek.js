@@ -58,7 +58,7 @@ function losujJakosc(najmniej = "zwykly") {
 function losowyLup(najmniej) {
   // Na arenie łupy nie są lepsze niż to, na co pozwalają ukończone lochy.
   // W Otchłani limit rośnie powoli razem z rekordem.
-  const ranga = wyprawa.arena || wyprawa.otchlan ? Math.min(wyprawa.ranga, stopienRzemiosla() + (wyprawa.otchlan ? Math.floor(postac.rekordOtchlani / 5) : 0)) : wyprawa.ranga;
+  const ranga = wyprawa.arena || wyprawa.otchlan ? Math.min(wyprawa.ranga, stopienRzemiosla() + (wyprawa.otchlan ? Math.floor(postac.rekordOtchlani / 5) : 0)) : wyprawa.ranga + rozmiar().ranga;
   const p = stworzPrzedmiot(losowyTyp(), ranga, losujJakosc(najmniej));
   if (!["zwykly", "solidny"].includes(p.jakosc)) p.zestaw = wyprawa.arena || wyprawa.otchlan ? losowy(otwarteLochy()) : wyprawa.loch;
   return p;
