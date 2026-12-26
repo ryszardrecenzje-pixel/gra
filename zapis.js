@@ -70,7 +70,8 @@ function przeniesZWersji5(stan) {
 
 // Pola dodane razem z miastem, areną i osiągnięciami.
 const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0,
-  specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {} });
+  specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {},
+  warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [] });
 
 // W wersji 6 nie było złota ani miasta. Starsze postacie dostają go trochę na początek.
 function przeniesZWersji6(stan) {
@@ -89,6 +90,8 @@ function stanZTekstu(tekst) {
     if (stan.wersja === 4) przeniesZWersji4(stan);
     if (stan.wersja === 5) przeniesZWersji5(stan);
     if (stan.wersja === 6) przeniesZWersji6(stan);
+    // Starsze postacie dostają poziom rzemiosła według ukończonych lochów.
+    stan.postac.warsztat ||= { poziom: Math.min(8, Math.max(1, ...Object.entries(stan.postac.ukonczone).map(([id, ile]) => LOCHY[id].ranga + ile))), doswiadczenie: 0 };
     stan.postac = { ...NOWA_POSTAC_W_MIESCIE(), ...stan.postac };
     return stan.wersja === 7 && poprawnaPostac(stan.postac) && LOCHY[stan.wyprawa.loch] ? stan : null;
   } catch {
@@ -98,14 +101,15 @@ function stanZTekstu(tekst) {
 
 // Kod mógł zostać ucięty albo zmieniony ręcznie, więc sprawdzamy najważniejsze pola.
 function poprawnaPostac(postac) {
-  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, ...Object.values(postac.statystyki)];
+  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, postac.warsztat.poziom, postac.warsztat.doswiadczenie, ...Object.values(postac.statystyki)];
   const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek)];
   return liczby.every(Number.isFinite)
     && Object.keys(KLASY[postac.klasa].statystyki).every((id) => id in postac.statystyki)
     && postac.specjalizacja.every((i) => SPECJALIZACJE[postac.klasa].drogi[i]) && Object.keys(postac.mistrzostwo).every((i) => SPECJALIZACJE[postac.klasa].drogi[i])
     && Object.keys(postac.talenty).every((id) => TALENTY[id])
     && [postac.talenty, postac.mistrzostwo, postac.bieglosci].every((x) => Object.values(x).every(Number.isFinite))
-    && sprzet.every((p) => SPRZET[postac.klasa][p.typ] && JAKOSCI[p.jakosc] && p.premie);
+    && Object.keys(postac.runy).every((id) => RUNY[id]) && postac.eliksiry.every((id) => ELIKSIRY[id])
+    && sprzet.every((p) => (p.runy || []).every((id) => RUNY[id]) && SPRZET[postac.klasa][p.typ] && JAKOSCI[p.jakosc] && p.premie);
 }
 
 function odczytajStan(idKlasy) {

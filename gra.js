@@ -108,7 +108,7 @@ function dodajZloto(ile) {
 // Błogosławieństwa i klątwy z wydarzeń trwają do końca wyprawy.
 function opisWplywu() {
   const ile = wyprawa.wplyw?.obrazenia || 0;
-  return (wyprawa.wplyw?.zycieProc ? " · 🍲 najedzony" : "") + (ile ? ` · ${ile > 0 ? "✨" : "🥀"} obrażenia ${ile > 0 ? "+" : "−"}${procent(Math.abs(ile))}` : "");
+  return (wyprawa.wplyw?.zycieProc ? " · 🍲 najedzony" : "") + (wyprawa.wypite || []).map((id) => " · 🧪 " + ELIKSIRY[id].nazwa).join("") + (ile ? ` · ${ile > 0 ? "✨" : "🥀"} obrażenia ${ile > 0 ? "+" : "−"}${procent(Math.abs(ile))}` : "");
 }
 
 function dodajDoswiadczenie(ile) {
@@ -252,7 +252,7 @@ function akcje() {
       przyciskCiosu(ciosSpecjalny()),
       ["🛡️ Obrona i odpoczynek", bronSie],
       [`🧪 Mikstura (${wyprawa.mikstury})`, wypijMiksture, wyprawa.mikstury === 0 || postac.zycie === maksZycie()],
-      ...poznaneCiosy().map(przyciskCiosu),
+      ...poznaneCiosy().map(przyciskCiosu), ...bombyWPasie().map(przyciskBomby),
     ];
     case "skarb": return [["Otwórz skrzynię", otworzSkrzynie], ["Zostaw ją w spokoju", zostawSkrzynie]];
     case "tajemne": return [["☠️ Wejdź do ukrytej komnaty", wejdzDoUkrytejKomnaty], ["Zostaw ją", zostawUkrytaKomnate]];
@@ -459,6 +459,7 @@ document.querySelectorAll("#zakladki button").forEach((b) => { b.onclick = () =>
 przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();
+przygotujWarsztat();
 element("od-nowa").onclick = kliknijOdNowa;
 pokazZakladke("ekwipunek");
 pokazEkran(false);

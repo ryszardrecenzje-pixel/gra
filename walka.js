@@ -10,7 +10,7 @@ function stworzWrogow(lista, wIlu = lista.length) {
   const { zycie: twardosc = 1, atak: sila = 1 } = wyprawa.otchlan || {};
   // Na arenie i w Otchłani doświadczenie i złoto nie rosną bez końca razem z siłą wrogów.
   const bezKonca = wyprawa.arena || wyprawa.otchlan;
-  const rangaNauki = 1 + ((bezKonca ? Math.min(wyprawa.ranga, stopienRzemiosla() + 2) : wyprawa.ranga) - 1) * ZASADY.wzmocnienieStopnia;
+  const rangaNauki = 1 + ((bezKonca ? Math.min(wyprawa.ranga, stopienRzemiosla() + 2) : wyprawa.ranga) - 1) * ZASADY.wzrostNauki;
   const nauka = wyprawa.arena ? ARENA.doswiadczenie : wyprawa.otchlan ? OTCHLAN.doswiadczenie : 1;
   return lista.map((id, i) => {
     const wzor = PRZECIWNICY[id];
@@ -122,6 +122,7 @@ async function uderz(cios) {
   const bohater = element("bohater");
   let trafieni = [];
   wyprawa.energia -= cios.energia;
+  if (cios.bomba) postac.bomby[cios.bomba]--;
   if (cios.odnowienie) wyprawa.odnowienia[cios.id] = cios.odnowienie;
   if (cios.ofiara) zran(cios.ofiara);
   if (cios.przywolanie) przywolajSluge(cios.przywolanie);
@@ -138,7 +139,7 @@ async function uderz(cios) {
     const { cel } = wyprawa;
     trafieni = cios.rozprysk ? [cel, ...zywi().filter((i) => i !== cel)] : [cel];
     const traf = (i) => zadajObrazenia(i, cios, i === cel ? 1 : cios.rozprysk);
-    if (klasa().dystans) {
+    if (klasa().dystans || cios.bomba) {
       const pocisk = ({ lod: "lod", ogien: "ogien" })[zywiolCiosu(cios)] || "mrok";
       await Promise.all(trafieni.map((i) => atakZDystansu(bohater, polaWrogow()[i], pocisk, () => traf(i), stylCiosu(cios))));
     } else {
@@ -464,6 +465,20 @@ async function pochowajPokonanych() {
   }
 }
 
+// Serca i surowce lochu nie rosną z rangą, bo ich ilość w przepisach też jest stała.
+function materialyZWroga(wrog, boss) {
+  const bezKonca = wyprawa.arena || wyprawa.otchlan;
+  const ranga = bezKonca ? Math.min(wyprawa.ranga, stopienRzemiosla()) : wyprawa.ranga;
+  const wiecej = (ile) => Math.floor(ile * (1 + (ranga - 1) * ZASADY.wzrostKosztu) + Math.random());
+  const wynik = Object.fromEntries(Object.entries(PRZECIWNICY[wrog.id].lupy)
+    .map(([id, zakres]) => [id, id === "serce" ? losuj(...zakres) : wiecej(losuj(...zakres))]));
+  wynik.ziele = Math.random() < ZASADY.szansaZiela ? wiecej(1) : 0;
+  wynik.esencja = boss || wrog.elita ? 1 : 0;
+  if (!bezKonca) wynik[SUROWCE_LOCHOW[wyprawa.loch]] = boss ? 2 : Math.random() < ZASADY.szansaSurowca ? 1 : 0;
+  wynik.pyl = wyprawa.tajna ? 2 : wyprawa.otchlan && boss ? 1 : 0;
+  return Object.fromEntries(Object.entries(wynik).filter(([, ile]) => ile >= 1));
+}
+
 function nagrodaZaZabojstwo(wrog) {
   postac.zabojstwa++;
   zglos("wrog", wrog.id);
@@ -472,9 +487,8 @@ function nagrodaZaZabojstwo(wrog) {
     zglos("elita");
   }
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
-  dodajMaterialy(Object.fromEntries(Object.entries(PRZECIWNICY[wrog.id].lupy)
-    .map(([id, zakres]) => [id, losuj(...zakres)]).filter(([, ile]) => ile > 0)));
   const { boss } = PRZECIWNICY[wrog.id];
+  dodajMaterialy(materialyZWroga(wrog, boss));
   dodajZloto(Math.max(1, Math.round(wrog.doswiadczenie * losuj(25, 40) / 100)));
   if (boss || wrog.elita || Math.random() < ZASADY.szansaZnaleziska + premia("zdobycz") * 0.3) {
     znajdzPrzedmiot(losowyLup(wrog.elita ? "rzadki" : boss ? "solidny" : "zwykly"));

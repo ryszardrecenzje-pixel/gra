@@ -34,6 +34,8 @@ const PORADY = [
     tekst: "Czas na specjalizację! W zakładce Rozwój wybierz drogę, w którą włożono dość punktów umiejętności. Na 20. poziomie możesz ją pogłębić albo połączyć z inną." },
   { id: "plecak", kiedy: () => postac.plecak.length > 0,
     tekst: "W plecaku jest nowy sprzęt. Działa dopiero po założeniu w zakładce Ekwipunek." },
+  { id: "rzemioslo", kiedy: () => !wWalceTeraz() && Object.keys(SPRZET[postac.klasa]).some((typ) => !blokadaRzemiosla(typ, "zwykly")),
+    tekst: "Masz materiały na własny sprzęt. W zakładce Rzemiosło wybierz jakość: im lepsza, tym więcej wymaga. Każda praca podnosi poziom rzemiosła." },
   { id: "miasto", kiedy: () => wyprawa.etap === "obóz" && postac.zloto >= 80,
     tekst: "Masz już trochę złota. Zajrzyj do miasta: kowal ulepszy sprzęt, a w karczmie znajdziesz towarzysza." },
   { id: "mapa", kiedy: () => wyprawa.etap === "obóz",

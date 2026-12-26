@@ -11,6 +11,7 @@ const RODZAJE_ZLECEN = {
   loch: { waga: 1.4, losuj: () => ({ cel: losowy(dostepneLochy()), ile: 1 }), opis: (z) => `Ukończ loch: ${LOCHY[z.cel].nazwa}` },
   bezMikstur: { waga: 2.2, losuj: () => ({ cel: losowy(dostepneLochy()), ile: 1 }), opis: (z) => `Ukończ bez mikstur: ${LOCHY[z.cel].nazwa}` },
   fala: { waga: 1.2, losuj: () => ({ ile: losuj(3, 6) }), opis: (z) => `Wygraj fale na arenie: ${z.ile}` },
+  rzemioslo: { waga: 1.4, losuj: () => ({ ile: 2 }), opis: (z) => `Wytwórz sprzęt rzadki lub lepszy: ${z.ile}` },
   wydarzenie: { waga: 1, losuj: () => ({ ile: 3 }), opis: (z) => `Wejdź do nieznanych korytarzy: ${z.ile}` },
 };
 

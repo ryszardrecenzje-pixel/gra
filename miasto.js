@@ -1,7 +1,7 @@
 // Miasto: kupiec, kowal i karczma. Tu wydaje się złoto.
 
 const CENY = {
-  sprzedaz: { zwykly: 5, solidny: 8, rzadki: 15, epicki: 35, legendarny: 80 },
+  sprzedaz: { zwykly: 5, solidny: 8, rzadki: 15, epicki: 35, legendarny: 80, mityczny: 200 },
   narzutKupca: 4,   // tyle razy drożej kupiec sprzedaje, niż skupuje
   mikstura: 12, posilek: 25, ulepszenie: 25,
 };
@@ -50,6 +50,7 @@ function sprzedaj(numer) {
   const p = postac.plecak[numer];
   if (zajete || wyprawa.etap !== "miasto" || p.blokada) return;
   postac.plecak.splice(numer, 1);
+  wyjmijRuny(p);
   zapisz(`Sprzedajesz: ${wzorPrzedmiotu(p).nazwa}.`);
   dodajZloto(cenaSprzedazy(p));
   poZmianieSprzetu();
@@ -126,8 +127,11 @@ async function turaTowarzysza() {
 
 // Rzeczy kupione w mieście działają przez jedną wyprawę.
 function zapasyNaWyprawe() {
+  const eliksiry = postac.eliksiry.map((id) => ELIKSIRY[id].premie);
   const zapasy = { mikstury: ZASADY.miksturyNaWyprawe + postac.zapas, wplyw: postac.posilek ? { zycieProc: PREMIA_POSILKU } : {} };
-  Object.assign(postac, { zapas: 0, posilek: false, sklep: null });
+  for (const premie of eliksiry) for (const [id, ile] of Object.entries(premie)) zapasy.wplyw[id] = (zapasy.wplyw[id] || 0) + ile;
+  zapasy.wypite = postac.eliksiry;
+  Object.assign(postac, { eliksiry: [], zapas: 0, posilek: false, sklep: null });
   return zapasy;
 }
 
@@ -148,14 +152,14 @@ function rysujMiasto() {
       [zakup("Kup", "kup-miksture", cenaMikstury, () => zaplac(cenaMikstury, () => postac.zapas++), postac.zapas >= MAKS_ZAPAS)]),
     ...(postac.sklep || []).map((p, i) => {
       const { miejsce } = wzorPrzedmiotu(p);
-      return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p), porownanie(p), plecakPelny() ? "Plecak jest pełny" : ""],
+      return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(premieRazem(p)), opisEfektow(p), opisGniazd(p), opisZestawu(p), porownanie(p), plecakPelny() ? "Plecak jest pełny" : ""],
         [zakup("Kup", "kup-" + i, cenaKupna(p), () => kup(i), plecakPelny())], "j-" + p.jakosc);
     }));
 
   const zalozone = Object.entries(postac.ekwipunek).filter(([, p]) => p);
   element("kowal").replaceChildren(...(zalozone.length ? zalozone.map(([miejsce, p]) => {
     const { zloto, ruda } = kosztUlepszenia(p), blokada = blokadaUlepszenia(p);
-    return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`Ranga ${p.stopien} → ${p.stopien + 1}`, opisPremii(premiePoUlepszeniu(p)), `Koszt: ${zloto} 🪙, ${MATERIALY.ruda.ikona} ${ruda}`, blokada],
+    return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [`Ranga ${p.stopien} → ${p.stopien + 1}`, opisPremii(premieRazem({ ...p, stopien: p.stopien + 1, premie: premiePoUlepszeniu(p) })), `Koszt: ${zloto} 🪙, ${MATERIALY.ruda.ikona} ${ruda}`, blokada],
       [przyciskSprzetu("Ulepsz", "Ulepsz: " + wzorPrzedmiotu(p).nazwa, "ulepsz-" + miejsce, () => ulepsz(miejsce), zajete || Boolean(blokada))], "j-" + p.jakosc);
   }) : [napis("li", "Załóż sprzęt, który chcesz ulepszyć.", "przygaszony")]));
 

@@ -14,13 +14,15 @@ const OSIAGNIECIA = {
   ciekawski: { ikona: "❓", tytul: "Ciekawski", opis: "Wejdź do 15 nieznanych korytarzy.", nagroda: 60, cel: 15, stan: () => postac.wyczyny.wydarzenia || 0 },
   arena: { ikona: "🏟️", tytul: "Gladiator", opis: "Pokonaj 10. falę na arenie.", nagroda: 100, cel: 10, stan: () => postac.rekordAreny },
   mistrz: { ikona: "👑", tytul: "Mistrz areny", opis: "Pokonaj 20. falę na arenie.", nagroda: 300, cel: 20, stan: () => postac.rekordAreny },
-  stroj: { ikona: "✨", tytul: "Elegant", opis: "Załóż 8 przedmiotów epickich lub legendarnych.", nagroda: 200, cel: 8,
-    stan: () => Object.values(postac.ekwipunek).filter((p) => ["epicki", "legendarny"].includes(p?.jakosc)).length },
+  stroj: { ikona: "✨", tytul: "Elegant", opis: "Załóż 8 przedmiotów epickich lub lepszych.", nagroda: 200, cel: 8,
+    stan: () => Object.values(postac.ekwipunek).filter((p) => ["epicki", "legendarny", "mityczny"].includes(p?.jakosc)).length },
   zestaw: { ikona: "◈", tytul: "Kolekcjoner", opis: "Załóż 6 części jednego zestawu.", nagroda: 150, cel: 6, stan: () => Math.max(0, ...Object.values(czesciZestawu())) },
   zlecenia: { ikona: "📜", tytul: "Człowiek od wszystkiego", opis: "Wykonaj 10 zleceń.", nagroda: 150, cel: 10, stan: () => postac.wyczyny.zlecenia || 0 },
   otchlan: { ikona: "🌀", tytul: "Zdobywca Otchłani", opis: "Pokonaj 15. piętro Otchłani.", nagroda: 300, cel: 15, stan: () => postac.rekordOtchlani },
   specjalista: { ikona: "🌳", tytul: "Własna droga", opis: "Wybierz oba stopnie specjalizacji.", nagroda: 150, cel: 2, stan: () => postac.specjalizacja.length },
   wprawa: { ikona: "🥋", tytul: "Mistrz fachu", opis: "Rozwiń dowolną biegłość do 10. poziomu.", nagroda: 200, cel: 10, stan: () => Math.max(...Object.keys(BIEGLOSCI).map(poziomBieglosci)) },
+  mistrzWarsztatu: { ikona: "🔨", tytul: "Mistrz warsztatu", opis: "Osiągnij 13. poziom rzemiosła.", nagroda: 200, cel: 13, stan: () => postac.warsztat.poziom },
+  mityczne: { ikona: "✹", tytul: "Twórca mitów", opis: "Stwórz mityczny przedmiot.", nagroda: 400, cel: 1, stan: () => postac.wyczyny.mityczne || 0 },
   przyjaciel: { ikona: "🐾", tytul: "Przyjaciel zwierząt i duchów", opis: "Rozwiń towarzysza do 10. poziomu.", nagroda: 150, cel: 10, stan: najlepszyTowarzysz },
 };
 

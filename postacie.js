@@ -272,7 +272,7 @@ BRONIE.krotkiMiecz = (o, p, m) => ostrze(o, p, 10, 1.3, m, 2);
 
 // ---------- Bohater w założonym sprzęcie ----------
 
-const BARWY_JAKOSCI = { zwykly: null, solidny: "#8fc48a", rzadki: "#7db4f2", epicki: "#bd8cf5", legendarny: "#ffce52" };
+const BARWY_JAKOSCI = { zwykly: null, solidny: "#8fc48a", rzadki: "#7db4f2", epicki: "#bd8cf5", legendarny: "#ffce52", mityczny: "#ff5f8f" };
 const TKANINY = { kurta: "#8a5a34", utwardzana: "#6e4a30", wezowa: "#4f9a58", szata: "#4f6fc4", plaszczGwiazd: "#2c3470", kaptur: "#3d3550", kapelusz: "#6b49b8", turban: "#e8e2d0", kosciana: KOSC, calun: "#26343a" };
 
 function wygladBohatera(postac) {

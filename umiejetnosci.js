@@ -10,16 +10,16 @@
 //   zMagii i zSily (część tej statystyki dodana do obrażeń), drugaSzansa (raz na wyprawę),
 //   mnoznikCiosu, uderzenia, odepchniecie, odnowienie (podstawowy cios klasy),
 //   slugaAtak, slugaTury, slugaOslona (szkielet nekromanty),
-//   rzemioslo (przepisy), tansze (koszt), arcydzielo (lepszy sprzęt).
+//   rzemioslo (poziomy rzemiosła), tansze (koszt), arcydzielo (szansa na lepszą jakość).
 //
 // cios: nowy atak do użycia w walce. Pola: mnoznik (0 = bez ataku), uderzenia, rozprysk (pozostali wrogowie),
 //   odnowienie (tury), energia, ogluszenie (tury), trucizna, leczenie i tarcza (część maks. życia),
 //   efekt (wygląd, STYLE_EFEKTOW w efekty.js), przywolanie (na ile tur wstaje szkielet),
 //   ofiara (część życia, którą kosztuje cios), nietykalnosc (unikasz wszystkiego w tej turze), egzekucja (podwójnie, gdy wróg ma mało życia).
 const RZEMIOSLO = (galaz, ikona, uczen, oszczedny, mistrz) => ({ galaz, opis: "Własny, lepszy sprzęt", lista: [
-  { id: "rzemioslo", ikona, nazwa: uczen, opis: "Odblokowuje lepsze przepisy", maks: 3, premie: { rzemioslo: 1 } },
+  { id: "rzemioslo", ikona, nazwa: uczen, opis: "Poziom rzemiosła +2", maks: 3, premie: { rzemioslo: 2 } },
   { id: "oszczednosc", ikona: "⚖️", nazwa: oszczedny, opis: "Wytwarzanie tańsze o 20%", maks: 2, wymaga: 1, premie: { tansze: 0.2 } },
-  { id: "arcydzielo", ikona: "🌟", nazwa: mistrz, opis: "Wytworzony sprzęt jest lepszej jakości", maks: 1, wymaga: 2, premie: { arcydzielo: 1 } },
+  { id: "arcydzielo", ikona: "🌟", nazwa: mistrz, opis: "+20% szansy, że sprzęt wyjdzie o jakość lepszy", maks: 1, wymaga: 1, premie: { arcydzielo: 0.2 } },
 ] });
 
 const UMIEJETNOSCI = {

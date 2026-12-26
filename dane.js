@@ -87,7 +87,8 @@ const ZASADY = {
   doswiadczenieNaPoziom: 20,   // próg = ta liczba razy obecny poziom
   punktyZaPoziom: 3,
   doswiadczenieZaSkarb: 15,
-  wzmocnienieStopnia: 0.9,     // każdy stopień lochu i każda ranga to wrogowie silniejsi o 90% podstawy
+  wzmocnienieStopnia: 1.2,     // każdy stopień lochu i każda ranga to wrogowie silniejsi o 120% podstawy
+  wzrostNauki: 0.9,            // a doświadczenie i złoto większe o 90% podstawy
   miejscaWPlecaku: 24,
   silaDodatku: 0.8,            // wielkość losowej premii (na randze 1 zawsze co najmniej 1)
   zlotoNaStart: 20,
@@ -96,5 +97,7 @@ const ZASADY = {
   szansaZnaleziska: 0.18,      // szansa, że zwykły wróg zostawi przedmiot (boss zostawia zawsze)
   szczescieZaCharyzme: 0.03,   // każdy punkt charyzmy zwiększa szansę na lepszą jakość
   przyrostPremii: 0.35,        // z każdą rangą premie rosną o 35% podstawowej
-  wzrostKosztu: 0.3,           // na każdym stopniu rzemiosło jest droższe o 30%
+  wzrostKosztu: 0.3,           // z każdą rangą rzemiosło jest droższe o 30%, a wrogowie dają o tyle więcej materiałów
+  szansaZiela: 0.45,           // szansa na ziele po zabójstwie
+  szansaSurowca: 0.35,         // szansa na surowiec lochu, boss daje zawsze 2
 };

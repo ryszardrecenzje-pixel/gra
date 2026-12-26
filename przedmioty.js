@@ -1,11 +1,25 @@
 // Materiały, miejsca na sprzęt, jakość i sam sprzęt.
 
+// skad: podpowiedź po najechaniu myszą.
 const MATERIALY = {
-  skora: { nazwa: "Skóra", ikona: "🐾" },
-  ruda: { nazwa: "Ruda", ikona: "🪨" },
-  krysztal: { nazwa: "Kryształ", ikona: "🔷" },
-  serce: { nazwa: "Serce lochu", ikona: "💎" },
+  skora: { nazwa: "Skóra", ikona: "🐾", skad: "Z bestii i z rozbierania sprzętu" },
+  ruda: { nazwa: "Ruda", ikona: "🪨", skad: "Z uzbrojonych wrogów i z rozbierania sprzętu" },
+  krysztal: { nazwa: "Kryształ", ikona: "🔷", skad: "Z magicznych wrogów i ze zleceń" },
+  ziele: { nazwa: "Ziele", ikona: "🌿", skad: "Czasem po walce, w każdym lochu" },
+  stal: { nazwa: "Sztabka stali", ikona: "🧱", skad: "Półprodukt z rudy" },
+  garbowana: { nazwa: "Garbowana skóra", ikona: "🟫", skad: "Półprodukt ze skóry" },
+  klejnot: { nazwa: "Klejnot", ikona: "💠", skad: "Półprodukt z kryształów" },
+  esencja: { nazwa: "Esencja", ikona: "✨", skad: "Z elit, bossów i z rozbierania rzadkiego sprzętu" },
+  serce: { nazwa: "Serce lochu", ikona: "💎", skad: "Z bossów" },
+  kosc: { nazwa: "Stara kość", ikona: "🦴", skad: "Zapomniana krypta" },
+  jedwab: { nazwa: "Pajęczy jedwab", ikona: "🕸️", skad: "Pajęcza jaskinia" },
+  perla: { nazwa: "Perła głębin", ikona: "🫧", skad: "Zatopiona świątynia" },
+  zar: { nazwa: "Wieczny żar", ikona: "🔥", skad: "Ognista kuźnia" },
+  luska: { nazwa: "Smocza łuska", ikona: "🐉", skad: "Smocza twierdza" },
+  pyl: { nazwa: "Pył Otchłani", ikona: "🌌", skad: "Otchłań i ukryci bossowie" },
 };
+const PRZETWORZONE = { ruda: "stal", skora: "garbowana", krysztal: "klejnot" };
+const SUROWCE_LOCHOW = { krypta: "kosc", jaskinia: "jedwab", swiatynia: "perla", kuznia: "zar", twierdza: "luska" };
 
 const MIEJSCA = {
   bron: "Broń", druga: "Druga ręka", glowa: "Głowa", zbroja: "Zbroja",
@@ -13,13 +27,15 @@ const MIEJSCA = {
 };
 
 // dodatki: ile losowych premii do statystyk. efekty: ile efektów specjalnych.
+// gniazda: miejsca na runy. esencja: ile daje rozebranie.
 // waga: jak często trafia się taka jakość. Zdobycz i charyzma zwiększają szansę na lepsze.
 const JAKOSCI = {
-  zwykly: { nazwa: "Zwykły", mnoznik: 1, dodatki: 0, efekty: 0, waga: 55 },
-  solidny: { nazwa: "Solidny", mnoznik: 1.15, dodatki: 1, efekty: 0, waga: 28 },
-  rzadki: { nazwa: "Rzadki", mnoznik: 1.3, dodatki: 2, efekty: 0, waga: 12 },
-  epicki: { nazwa: "Epicki", mnoznik: 1.45, dodatki: 2, efekty: 1, waga: 4 },
-  legendarny: { nazwa: "Legendarny", mnoznik: 1.6, dodatki: 3, efekty: 2, waga: 1 },
+  zwykly: { nazwa: "Zwykły", mnoznik: 1, dodatki: 0, efekty: 0, gniazda: 0, esencja: 0, waga: 55 },
+  solidny: { nazwa: "Solidny", mnoznik: 1.15, dodatki: 1, efekty: 0, gniazda: 0, esencja: 0, waga: 28 },
+  rzadki: { nazwa: "Rzadki", mnoznik: 1.3, dodatki: 2, efekty: 0, gniazda: 1, esencja: 1, waga: 12 },
+  epicki: { nazwa: "Epicki", mnoznik: 1.45, dodatki: 2, efekty: 1, gniazda: 1, esencja: 2, waga: 4 },
+  legendarny: { nazwa: "Legendarny", mnoznik: 1.6, dodatki: 3, efekty: 2, gniazda: 2, esencja: 5, waga: 1 },
+  mityczny: { nazwa: "Mityczny", mnoznik: 1.8, dodatki: 4, efekty: 3, gniazda: 3, esencja: 12, waga: 0 }, // tylko z rzemiosła
 };
 const KOLEJNOSC_JAKOSCI = Object.keys(JAKOSCI);
 
@@ -37,16 +53,16 @@ const EFEKTY = {
   zdobycz: { nazwa: "Fortuny", opis: "lepsze znaleziska", wartosc: 0.1 },
 };
 
-// Koszt i potrzebny poziom rzemiosła zależą od miejsca. serce: ile serc lochu.
+// Koszt i najniższy poziom rzemiosła zależą od miejsca. Jakość dokłada swoje wymagania (warsztat.js).
 const PRZEPISY = {
-  glowa: { rzemioslo: 1, koszt: { ruda: 2, skora: 2 } },
-  rekawice: { rzemioslo: 1, koszt: { skora: 3, ruda: 1 } },
-  buty: { rzemioslo: 1, koszt: { skora: 4 } },
-  zbroja: { rzemioslo: 2, koszt: { ruda: 4, skora: 3 } },
-  druga: { rzemioslo: 2, koszt: { ruda: 4, krysztal: 1 } },
-  bron: { rzemioslo: 2, koszt: { ruda: 4, krysztal: 2 } },
-  pierscien: { rzemioslo: 3, koszt: { krysztal: 4, serce: 1 } },
-  amulet: { rzemioslo: 3, koszt: { krysztal: 5, serce: 1 } },
+  glowa: { poziom: 1, koszt: { ruda: 2, skora: 2 } },
+  rekawice: { poziom: 1, koszt: { skora: 3, ruda: 1 } },
+  buty: { poziom: 1, koszt: { skora: 4 } },
+  zbroja: { poziom: 2, koszt: { ruda: 4, skora: 3 } },
+  druga: { poziom: 2, koszt: { ruda: 4, krysztal: 1 } },
+  bron: { poziom: 2, koszt: { ruda: 4, krysztal: 2 } },
+  pierscien: { poziom: 4, koszt: { krysztal: 4 } },
+  amulet: { poziom: 4, koszt: { krysztal: 5 } },
 };
 
 const SKROTY = {

@@ -91,8 +91,8 @@
   #wczytywanie summary { cursor: pointer; color: var(--przygaszony); text-align: center; }
   textarea, select { width: 100%; margin: 6px 0; padding: 8px; background: var(--tlo); color: var(--tekst); border: 1px solid var(--ramka); border-radius: 6px; font: inherit; }
   textarea { font-size: .8rem; word-break: break-all; }
-  #porzadek { display: flex; gap: 12px; }
-  #porzadek label { flex: 1; font-size: .92rem; color: var(--przygaszony); }
+  #porzadek, #wybory-przepisow { display: flex; gap: 12px; }
+  #porzadek label, #wybory-przepisow label { flex: 1; font-size: .92rem; color: var(--przygaszony); }
   #lista-porad li { margin-bottom: 10px; }
   #statystyki small, .umiejetnosc small { font-weight: 400; }
   #statystyki small { display: block; color: #9df08a; font-size: .85rem; line-height: 1.2; margin-bottom: 4px; }
@@ -164,15 +164,23 @@
   .przedmiot.j-rzadki { border-color: #6aa5e8; }
   .przedmiot.j-epicki { border-color: #b584f0; }
   .przedmiot.j-legendarny { border-color: var(--zloty); box-shadow: 0 0 8px #e5b45455; }
+  .przedmiot.j-mityczny { border-color: #ff5f8f; box-shadow: 0 0 10px #ff5f8f66; }
+  .j-mityczny strong, .rzad .j-mityczny { color: #ff8fb0; }
+  .rzad .j-solidny { color: #8fd98a; } .rzad .j-rzadki { color: #8fbdf2; } .rzad .j-epicki { color: #c9a3f7; } .rzad .j-legendarny { color: var(--zloty); }
+  #przepisy .szeroki { grid-template-columns: 48px minmax(0, 1fr); }
+  #przepisy .szeroki .przedmiot-akcje { grid-column: 1 / -1; flex-flow: row wrap; }
+  #przepisy .szeroki button { flex: 1 1 auto; font-size: .92rem; }
+  #rzemioslo-pasek::-webkit-progress-value { background: var(--zloty); }
+  #rzemioslo-pasek::-moz-progress-bar { background: var(--zloty); }
   .j-solidny strong { color: #8fd98a; }
   .j-rzadki strong { color: #8fbdf2; }
   .j-epicki strong { color: #c9a3f7; }
   .j-legendarny strong { color: var(--zloty); }
   #rozbierz-zwykle { margin-bottom: 10px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
   #rozbierz-zwykle:disabled { opacity: .5; }
-  #miejsca-przepisow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  #miejsca-przepisow button { flex: 1 1 90px; padding: 6px 8px; font-size: .92rem; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
-  #miejsca-przepisow button[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
+  .rzad { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .rzad button { flex: 1 1 90px; padding: 6px 8px; font-size: .92rem; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  .rzad button[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
   #opowiesc { max-width: 60ch; margin: 4px auto 12px; font-family: Georgia, serif; font-size: 1.05rem; color: #e8d9b0; }
   #zestawy li { display: flex; flex-direction: column; margin-top: 8px; font-size: .95rem; }
   #zestawy strong { color: var(--zloty); }
@@ -366,9 +374,18 @@
 
     <div class="zakladka" id="zakladka-rzemioslo">
       <h2>Rzemiosło</h2>
-      <p class="przygaszony">Materiały zdobywasz z pokonanych wrogów i z rozbierania sprzętu. Przepisy odblokujesz w drzewku umiejętności.</p>
+      <p id="rzemioslo-poziom" class="nagroda"></p>
+      <div class="pasek"><span>Wprawa</span><span id="rzemioslo-wprawa"></span></div>
+      <progress id="rzemioslo-pasek" aria-label="Wprawa w rzemiośle"></progress>
+      <p class="przygaszony">Wprawa rośnie z każdą pracą i rozebranym przedmiotem, bez limitu. Lepsza jakość wymaga wyższego poziomu, rzadszych materiałów i ukończonych lochów.</p>
       <p id="materialy"></p>
-      <div id="miejsca-przepisow" role="group" aria-label="Rodzaj sprzętu"></div>
+      <div id="miejsca-przepisow" class="rzad" role="group" aria-label="Rodzaj wyrobu"></div>
+      <div id="jakosci-przepisow" class="rzad" role="group" aria-label="Jakość"></div>
+      <div id="wybory-przepisow">
+        <label>Pierwsza losowa premia <select id="nacisk"><option value="">losowa</option></select></label>
+        <label id="domieszka-ramka">Domieszka (jakość rzadka lub lepsza, 3 sztuki) <select id="domieszka"><option value="">bez zestawu</option></select></label>
+      </div>
+      <div id="runy-w-torbie" class="rzad" role="group" aria-label="Runa do wstawienia"></div>
       <ul id="przepisy"></ul>
     </div>
 
@@ -411,6 +428,7 @@
 <script src="statystyki.js?v=18"></script>
 <script src="przedmioty.js?v=18"></script>
 <script src="ekwipunek.js?v=18"></script>
+<script src="warsztat.js?v=18"></script>
 <script src="lochy.js?v=18"></script>
 <script src="mapa.js?v=18"></script>
 <script src="wydarzenia.js?v=18"></script>
