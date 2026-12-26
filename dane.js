@@ -22,7 +22,7 @@ const KLASY = {
   mag: {
     nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej.",
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 1, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, dystans: 2, moc: { start: 0.65, naPoziom: 0.01, przelom: 14, poPrzelomie: 0.06 }, cechy: {},
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, moc: { start: 0.58, naPoziom: 0, przelom: 14, poPrzelomie: 0.1 }, cechy: {},
     cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5, energia: 18 },
   },
 };
@@ -74,10 +74,11 @@ const ZASADY = {
   doswiadczenieNaPoziom: 20,   // próg = ta liczba razy obecny poziom
   punktyZaPoziom: 3,
   doswiadczenieZaSkarb: 15,
-  wzmocnienieStopnia: 0.6,     // każdy kolejny stopień lochu to wrogowie silniejsi o 60%, to samo z rangą
-  miejscaWPlecaku: 12,
-  premiaRzadkiego: 1,          // sprzęt ze skrzyni ma każdą premię większą o tyle
-  premiaLegendarnego: 2,       // tak samo dla sprzętu z ukrytych bossów
-  przyrostPremii: 0.5,         // na każdym stopniu premie rosną o połowę podstawowej
+  wzmocnienieStopnia: 0.9,     // każdy stopień lochu i każda ranga to wrogowie silniejsi o 90% podstawy
+  miejscaWPlecaku: 24,
+  silaDodatku: 0.8,            // wielkość losowej premii (na randze 1 zawsze co najmniej 1)
+  szansaZnaleziska: 0.18,      // szansa, że zwykły wróg zostawi przedmiot (boss zostawia zawsze)
+  szczescieZaCharyzme: 0.03,   // każdy punkt charyzmy zwiększa szansę na lepszą jakość
+  przyrostPremii: 0.35,        // z każdą rangą premie rosną o 35% podstawowej
   wzrostKosztu: 0.3,           // na każdym stopniu rzemiosło jest droższe o 30%
 };

@@ -36,12 +36,12 @@ async function atakZDystansu(kto, cel, rodzaj, trafienie) {
   if (!bezAnimacji) {
     const pocisk = document.createElement("div");
     pocisk.className = "pocisk " + rodzaj;
-    pocisk.style.left = kto.offsetLeft + kto.offsetWidth * 0.85 + "px";
+    pocisk.style.left = kto.offsetLeft + kto.offsetWidth * (cel.offsetLeft > kto.offsetLeft ? 0.85 : 0.05) + "px";
     pocisk.style.top = kto.offsetTop + kto.offsetHeight * 0.4 + "px";
     element("pole").append(pocisk);
     const droga = cel.offsetLeft + cel.offsetWidth * 0.4 - pocisk.offsetLeft;
     const wDol = cel.offsetTop + cel.offsetHeight * 0.4 - pocisk.offsetTop;
-    await animuj(pocisk, [{ transform: "none" }, { transform: `translate(${droga}px, ${wDol}px)` }], 180 + droga * 0.7, "linear");
+    await animuj(pocisk, [{ transform: "none" }, { transform: `translate(${droga}px, ${wDol}px)` }], 180 + Math.abs(droga) * 0.7, "linear");
     pocisk.remove();
   }
   trafienie();

@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "7";
+const WERSJA = "8";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -155,19 +155,11 @@ function postawSkrzynie() {
 }
 
 async function otworzSkrzynie() {
-  const typy = Object.keys(SPRZET[postac.klasa]);
-  const przedmiot = stworzPrzedmiot(typy[losuj(0, typy.length - 1)], wyprawa.ranga, ZASADY.premiaRzadkiego);
-  const { nazwa, ikona } = wzorPrzedmiotu(przedmiot);
+  const przedmiot = stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc("rzadki"));
+  const { ikona } = wzorPrzedmiotu(przedmiot);
   wyprawa.licznik.skrzynie++;
   await otrzymajCios(polaWrogow()[0]);
-  zapisz(`Rzadki przedmiot: ${nazwa}! ${opisPremii(przedmiot.premie)}.`, "nagroda");
-  if (plecakPelny()) {
-    zapisz("Plecak jest pełny, więc rozbierasz znalezisko.");
-    dodajMaterialy(odzysk(przedmiot));
-  } else {
-    postac.plecak.push(przedmiot);
-    zapisz("Przedmiot trafia do plecaka.");
-  }
+  znajdzPrzedmiot(przedmiot);
   dodajDoswiadczenie(ZASADY.doswiadczenieZaSkarb);
   wyprawa.etap = "przejście";
   await dymek(polaWrogow()[0], ikona, "krytyk");
@@ -187,9 +179,10 @@ const SCENY = {
   "walka": () => {
     const w = wyprawa.wrogowie[wyprawa.cel];
     const stany = (w.ogluszenie ? " 💫 Ogłuszony." : "") + (w.trucizna ? ` ☠️ Trucizna: ${w.trucizna.ile} przez ${w.trucizna.tury} t.` : "");
+    const cechy = (PRZECIWNICY[w.id].zDystansu ? " Strzela z daleka." : "") + (PRZECIWNICY[w.id].ciezki && klasa().dystans ? " Nie da się go odepchnąć." : "");
     const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}.`;
     return [`${wyprawa.wrogowie.length > 1 ? "Cel: " : ""}${w.nazwa}, ${w.zycie} / ${w.maksZycie} życia`,
-      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + stany];
+      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + cechy + stany];
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "przejście": () => ["Komnata oczyszczona", "Rozdaj punkty, zmień sprzęt i idź dalej."],
@@ -390,6 +383,7 @@ function rysujWybor() {
 }
 
 document.querySelectorAll("#zakladki button").forEach((b) => { b.onclick = () => pokazZakladke(b.dataset.zakladka); });
+element("rozbierz-zwykle").onclick = rozbierzZwykle;
 element("od-nowa").onclick = kliknijOdNowa;
 pokazZakladke("ekwipunek");
 pokazEkran(false);

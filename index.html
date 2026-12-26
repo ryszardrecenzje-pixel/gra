@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="7">
+<html lang="pl" data-wersja="8">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -129,8 +129,20 @@
   .dwie-kolumny { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
   .przedmiot { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px; margin-bottom: 8px; background: var(--tlo); border: 2px solid var(--ramka); border-radius: 8px; }
   .przedmiot.zalozony { border-color: var(--niebieski); }
-  .przedmiot.legendarny { border-color: var(--zloty); box-shadow: 0 0 8px #e5b45455; }
-  .przedmiot.legendarny strong { color: var(--zloty); }
+  .przedmiot.zalozony.j-zwykly { border-color: #8d839c; }
+  .przedmiot.j-solidny { border-color: #6fc26a; }
+  .przedmiot.j-rzadki { border-color: #6aa5e8; }
+  .przedmiot.j-epicki { border-color: #b584f0; }
+  .przedmiot.j-legendarny { border-color: var(--zloty); box-shadow: 0 0 8px #e5b45455; }
+  .j-solidny strong { color: #8fd98a; }
+  .j-rzadki strong { color: #8fbdf2; }
+  .j-epicki strong { color: #c9a3f7; }
+  .j-legendarny strong { color: var(--zloty); }
+  #rozbierz-zwykle { margin-bottom: 10px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  #rozbierz-zwykle:disabled { opacity: .5; }
+  #miejsca-przepisow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  #miejsca-przepisow button { flex: 1 1 90px; padding: 6px 8px; font-size: .92rem; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  #miejsca-przepisow button[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
   #plotka { color: #c9b3f5; font-style: italic; }
   .przedmiot.puste { opacity: .7; border-style: dashed; }
   .przedmiot-ikona { font-size: 1.9rem; text-align: center; }
@@ -158,6 +170,9 @@
 
   @media (max-width: 640px) {
     main { grid-template-columns: minmax(0, 1fr); }
+    .przedmiot { grid-template-columns: 40px minmax(0, 1fr); }
+    .przedmiot-akcje { grid-column: 1 / -1; flex-direction: row; }
+    .przedmiot-akcje button { flex: 1; }
     #mapa { height: auto; padding: 12px; }
     #miejsca { position: relative; display: grid; gap: 14px; }
     .miejsce { position: static; transform: none; width: 100%; display: grid; grid-template-columns: 64px 1fr; text-align: left; column-gap: 12px; padding: 6px 12px; }
@@ -241,6 +256,7 @@
         <div>
           <h2 id="plecak-tytul"></h2>
           <p id="plecak-pusty" class="przygaszony">Pusto. Sprzęt znajdziesz w skrzyni w lochu albo wytworzysz w zakładce Rzemiosło.</p>
+          <button id="rozbierz-zwykle">Rozbierz zwykłe i solidne</button>
           <ul id="plecak"></ul>
         </div>
       </div>
@@ -257,21 +273,22 @@
       <h2>Rzemiosło</h2>
       <p class="przygaszony">Materiały zdobywasz z pokonanych wrogów i z rozbierania sprzętu. Przepisy odblokujesz w drzewku umiejętności.</p>
       <p id="materialy"></p>
+      <div id="miejsca-przepisow" role="group" aria-label="Rodzaj sprzętu"></div>
       <ul id="przepisy"></ul>
     </div>
   </section>
 </main>
-<script src="dane.js?v=7"></script>
-<script src="umiejetnosci.js?v=7"></script>
-<script src="zapis.js?v=7"></script>
-<script src="grafika.js?v=7"></script>
-<script src="animacje.js?v=7"></script>
-<script src="statystyki.js?v=7"></script>
-<script src="przedmioty.js?v=7"></script>
-<script src="ekwipunek.js?v=7"></script>
-<script src="lochy.js?v=7"></script>
-<script src="mapa.js?v=7"></script>
-<script src="walka.js?v=7"></script>
-<script src="gra.js?v=7"></script>
+<script src="dane.js?v=8"></script>
+<script src="umiejetnosci.js?v=8"></script>
+<script src="zapis.js?v=8"></script>
+<script src="grafika.js?v=8"></script>
+<script src="animacje.js?v=8"></script>
+<script src="statystyki.js?v=8"></script>
+<script src="przedmioty.js?v=8"></script>
+<script src="ekwipunek.js?v=8"></script>
+<script src="lochy.js?v=8"></script>
+<script src="mapa.js?v=8"></script>
+<script src="walka.js?v=8"></script>
+<script src="gra.js?v=8"></script>
 </body>
 </html>

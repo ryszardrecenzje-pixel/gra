@@ -1,4 +1,4 @@
-// Materiały, miejsca na sprzęt i sam sprzęt.
+// Materiały, miejsca na sprzęt, jakość i sam sprzęt.
 
 const MATERIALY = {
   skora: { nazwa: "Skóra", ikona: "🐾" },
@@ -7,30 +7,141 @@ const MATERIALY = {
   serce: { nazwa: "Serce lochu", ikona: "💎" },
 };
 
-const MIEJSCA = { bron: "Broń", glowa: "Głowa", zbroja: "Zbroja", buty: "Buty", pierscien: "Pierścień" };
+const MIEJSCA = {
+  bron: "Broń", druga: "Druga ręka", glowa: "Głowa", zbroja: "Zbroja",
+  rekawice: "Rękawice", buty: "Buty", pierscien: "Pierścień", amulet: "Amulet",
+};
 
-// premie: na 1. stopniu lochu; na każdym kolejnym rosną (patrz przyrostPremii w dane.js).
-// rzemioslo: potrzebny poziom pierwszej umiejętności z gałęzi rzemiosła.
+// dodatki: ile losowych premii do statystyk. efekty: ile efektów specjalnych.
+// waga: jak często trafia się taka jakość. Zdobycz i charyzma zwiększają szansę na lepsze.
+const JAKOSCI = {
+  zwykly: { nazwa: "Zwykły", mnoznik: 1, dodatki: 0, efekty: 0, waga: 55 },
+  solidny: { nazwa: "Solidny", mnoznik: 1.15, dodatki: 1, efekty: 0, waga: 28 },
+  rzadki: { nazwa: "Rzadki", mnoznik: 1.3, dodatki: 2, efekty: 0, waga: 12 },
+  epicki: { nazwa: "Epicki", mnoznik: 1.45, dodatki: 2, efekty: 1, waga: 4 },
+  legendarny: { nazwa: "Legendarny", mnoznik: 1.6, dodatki: 3, efekty: 2, waga: 1 },
+};
+const KOLEJNOSC_JAKOSCI = Object.keys(JAKOSCI);
+
+// Efekty specjalne epickiego i legendarnego sprzętu (rodzaje premii opisane w umiejetnosci.js).
+const EFEKTY = {
+  wampiryzm: { nazwa: "Wampira", opis: "leczy częścią zadanych obrażeń", wartosc: 0.04 },
+  krytyk: { nazwa: "Precyzji", opis: "szansa na krytyk", wartosc: 0.04 },
+  unik: { nazwa: "Wiatru", opis: "szansa na unik", wartosc: 0.03 },
+  pancerz: { nazwa: "Żółwia", opis: "mniej otrzymanych obrażeń", wartosc: 0.03 },
+  zycieProc: { nazwa: "Niedźwiedzia", opis: "życie", wartosc: 0.06 },
+  obrazenia: { nazwa: "Zniszczenia", opis: "obrażenia", wartosc: 0.05 },
+  kolce: { nazwa: "Jeża", opis: "oddawanych obrażeń", wartosc: 0.1 },
+  zatrucie: { nazwa: "Żmii", opis: "trucizna przy trafieniu", wartosc: 0.05 },
+  zastraszenie: { nazwa: "Grozy", opis: "szansa, że wróg straci turę", wartosc: 0.03 },
+  zdobycz: { nazwa: "Fortuny", opis: "lepsze znaleziska", wartosc: 0.1 },
+};
+
+// Koszt i potrzebny poziom rzemiosła zależą od miejsca. serce: ile serc lochu.
+const PRZEPISY = {
+  glowa: { rzemioslo: 1, koszt: { ruda: 2, skora: 2 } },
+  rekawice: { rzemioslo: 1, koszt: { skora: 3, ruda: 1 } },
+  buty: { rzemioslo: 1, koszt: { skora: 4 } },
+  zbroja: { rzemioslo: 2, koszt: { ruda: 4, skora: 3 } },
+  druga: { rzemioslo: 2, koszt: { ruda: 4, krysztal: 1 } },
+  bron: { rzemioslo: 2, koszt: { ruda: 4, krysztal: 2 } },
+  pierscien: { rzemioslo: 3, koszt: { krysztal: 4, serce: 1 } },
+  amulet: { rzemioslo: 3, koszt: { krysztal: 5, serce: 1 } },
+};
+
+const SKROTY = {
+  S: "sila", Z: "zrecznosc", C: "celnosc", O: "obrona",
+  W: "wytrzymalosc", K: "kondycja", H: "charyzma", M: "inteligencja",
+};
+
+// Zapis "S2 W1" oznacza: siła +2, wytrzymałość +1 (na randze 1, potem premie rosną).
+function sprzet(...wiersze) {
+  return Object.fromEntries(wiersze.map(([id, miejsce, ikona, nazwa, premie]) => [id, {
+    nazwa, ikona, miejsce, ...PRZEPISY[miejsce],
+    premie: Object.fromEntries(premie.split(" ").map((p) => [SKROTY[p[0]], Number(p.slice(1))])),
+  }]));
+}
+
 const SPRZET = {
-  wojownik: {
-    helm: { nazwa: "Żelazny hełm", ikona: "🪖", miejsce: "glowa", premie: { wytrzymalosc: 2 }, rzemioslo: 1, koszt: { ruda: 3, skora: 1 } },
-    buciory: { nazwa: "Okute buty", ikona: "🥾", miejsce: "buty", premie: { wytrzymalosc: 1, zrecznosc: 1 }, rzemioslo: 1, koszt: { skora: 3, ruda: 1 } },
-    pancerz: { nazwa: "Pancerz płytowy", ikona: "🛡️", miejsce: "zbroja", premie: { wytrzymalosc: 3 }, rzemioslo: 2, koszt: { ruda: 5, skora: 2 } },
-    miecz: { nazwa: "Miecz Starego Króla", ikona: "⚔️", miejsce: "bron", premie: { sila: 2 }, rzemioslo: 2, koszt: { ruda: 4, krysztal: 2 } },
-    sygnet: { nazwa: "Sygnet siłacza", ikona: "💍", miejsce: "pierscien", premie: { sila: 1, zrecznosc: 1 }, rzemioslo: 3, koszt: { krysztal: 4, serce: 1 } },
-  },
-  zabojca: {
-    kaptur: { nazwa: "Kaptur cienia", ikona: "🥷", miejsce: "glowa", premie: { zrecznosc: 2 }, rzemioslo: 1, koszt: { skora: 3, ruda: 1 } },
-    cichobuty: { nazwa: "Ciche buty", ikona: "👢", miejsce: "buty", premie: { zrecznosc: 2 }, rzemioslo: 1, koszt: { skora: 4 } },
-    kurta: { nazwa: "Skórzana kurta", ikona: "🧥", miejsce: "zbroja", premie: { wytrzymalosc: 2, zrecznosc: 1 }, rzemioslo: 2, koszt: { skora: 4, ruda: 2 } },
-    sztylety: { nazwa: "Bliźniacze sztylety", ikona: "🗡️", miejsce: "bron", premie: { sila: 2 }, rzemioslo: 2, koszt: { ruda: 4, krysztal: 2 } },
-    pierscienCienia: { nazwa: "Pierścień cienia", ikona: "💍", miejsce: "pierscien", premie: { sila: 1, zrecznosc: 2 }, rzemioslo: 3, koszt: { krysztal: 4, serce: 1 } },
-  },
-  mag: {
-    kapelusz: { nazwa: "Kapelusz mędrca", ikona: "🎩", miejsce: "glowa", premie: { wytrzymalosc: 2 }, rzemioslo: 1, koszt: { skora: 2, krysztal: 1 } },
-    trzewiki: { nazwa: "Trzewiki wędrowca", ikona: "👞", miejsce: "buty", premie: { zrecznosc: 2 }, rzemioslo: 1, koszt: { skora: 3, ruda: 1 } },
-    szata: { nazwa: "Tkana szata", ikona: "👘", miejsce: "zbroja", premie: { wytrzymalosc: 2, zrecznosc: 1 }, rzemioslo: 2, koszt: { skora: 4, krysztal: 2 } },
-    kostur: { nazwa: "Kostur Arcymaga", ikona: "🪄", miejsce: "bron", premie: { inteligencja: 2 }, rzemioslo: 2, koszt: { ruda: 3, krysztal: 3 } },
-    pierscienMocy: { nazwa: "Pierścień mocy", ikona: "💍", miejsce: "pierscien", premie: { inteligencja: 1, wytrzymalosc: 1 }, rzemioslo: 3, koszt: { krysztal: 4, serce: 1 } },
-  },
+  wojownik: sprzet(
+    ["miecz", "bron", "⚔️", "Miecz Starego Króla", "S2"],
+    ["topor", "bron", "🪓", "Topór rzeźnika", "S3 C-1"],
+    ["mlot", "bron", "🔨", "Młot sprawiedliwości", "S1 M2"],
+    ["wlocznia", "bron", "🔱", "Trójząb areny", "S1 C1 H1"],
+    ["puklerz", "druga", "🛡️", "Żelazny puklerz", "O2"],
+    ["pawez", "druga", "🚪", "Ciężka pawęż", "O3 Z-1"],
+    ["krotki", "druga", "🔪", "Krótki miecz", "S1 C1"],
+    ["sztandar", "druga", "🚩", "Sztandar bojowy", "H2 K1"],
+    ["helm", "glowa", "🪖", "Żelazny hełm", "W1 O1"],
+    ["rogaty", "glowa", "🐂", "Rogaty hełm", "S1 H1"],
+    ["korona", "glowa", "👑", "Korona gladiatora", "H2 C1"],
+    ["pancerz", "zbroja", "🦾", "Pancerz płytowy", "O2 W1"],
+    ["kolczuga", "zbroja", "🥋", "Lekka kolczuga", "W2 K1"],
+    ["uswiecona", "zbroja", "✝️", "Uświęcona zbroja", "O1 M2"],
+    ["plytowe", "rekawice", "🧤", "Płytowe rękawice", "S1 O1"],
+    ["piesci", "rekawice", "🥊", "Pięści zapaśnika", "S1 K1"],
+    ["laski", "rekawice", "🙌", "Dłonie łaski", "M1 W1"],
+    ["buciory", "buty", "🥾", "Okute buty", "W1 O1"],
+    ["sandaly", "buty", "🩴", "Sandały gladiatora", "K1 Z1"],
+    ["marszowe", "buty", "👢", "Buty marszowe", "K2"],
+    ["sygnet", "pierscien", "💍", "Sygnet siłacza", "S1 C1"],
+    ["obraczka", "pierscien", "⭕", "Pierścień trwania", "W2"],
+    ["kiel", "amulet", "🦷", "Kieł bestii", "S1 W1"],
+    ["medalion", "amulet", "🏅", "Medal areny", "H1 K1 C1"],
+    ["symbol", "amulet", "☀️", "Święty symbol", "M2 O1"],
+  ),
+  zabojca: sprzet(
+    ["sztylety", "bron", "🗡️", "Bliźniacze sztylety", "S2"],
+    ["szpon", "bron", "🦅", "Szpon jastrzębia", "S1 Z2"],
+    ["rapier", "bron", "🤺", "Rapier pojedynkowy", "S1 C2"],
+    ["sierp", "bron", "🌙", "Sierp nocy", "S3 O-1"],
+    ["noze", "druga", "🔪", "Noże do rzucania", "C1 S1"],
+    ["plaszcz", "druga", "🧣", "Płaszcz mroku", "Z2"],
+    ["fiolki", "druga", "🧪", "Pas z fiolkami", "S1 K1"],
+    ["karty", "druga", "🃏", "Znaczone karty", "H2 C1"],
+    ["kaptur", "glowa", "🥷", "Kaptur cienia", "Z2"],
+    ["maska", "glowa", "🎭", "Maska szpiega", "H1 C1"],
+    ["opaska", "glowa", "🏴‍☠️", "Opaska pirata", "S1 H1"],
+    ["kurta", "zbroja", "🧥", "Skórzana kurta", "W2 Z1"],
+    ["utwardzana", "zbroja", "🦺", "Utwardzana skóra", "O2 W1"],
+    ["wezowa", "zbroja", "🐍", "Wężowa zbroja", "Z1 S1"],
+    ["zlodziejskie", "rekawice", "🧤", "Rękawice złodzieja", "Z1 H1"],
+    ["bezpalcowe", "rekawice", "🖐️", "Bezpalcowe rękawice", "C2"],
+    ["pazury", "rekawice", "🐾", "Stalowe pazury", "S1 C1"],
+    ["cichobuty", "buty", "👢", "Ciche buty", "Z2"],
+    ["akrobaty", "buty", "🤸", "Buty akrobaty", "Z1 K1"],
+    ["podkute", "buty", "🥾", "Podkute buty", "W1 S1"],
+    ["pierscienCienia", "pierscien", "💍", "Pierścień cienia", "S1 Z1"],
+    ["oczko", "pierscien", "👁️", "Pierścień z okiem", "C2"],
+    ["krwawnik", "amulet", "🩸", "Krwawnik", "S1 W1"],
+    ["piorko", "amulet", "🪶", "Krucze pióro", "Z2"],
+    ["moneta", "amulet", "🪙", "Szczęśliwa moneta", "H2 C1"],
+  ),
+  mag: sprzet(
+    ["kostur", "bron", "🪄", "Kostur Arcymaga", "M2"],
+    ["rozga", "bron", "🌿", "Różdżka gaju", "M1 K2"],
+    ["ostrzeRun", "bron", "🗡️", "Runiczne ostrze", "M1 S2"],
+    ["laskaMroku", "bron", "🦴", "Kościana laska", "M3 W-1"],
+    ["ksiega", "druga", "📖", "Księga zaklęć", "M1 C1"],
+    ["orb", "druga", "🔮", "Kryształowa kula", "M2"],
+    ["egida", "druga", "🛡️", "Magiczna egida", "O2 W1"],
+    ["czaszka", "druga", "💀", "Szepcząca czaszka", "M1 H1"],
+    ["kapelusz", "glowa", "🎩", "Kapelusz mędrca", "M1 W1"],
+    ["diadem", "glowa", "👑", "Diadem umysłu", "M1 C1"],
+    ["turban", "glowa", "👳", "Turban pustelnika", "W1 K1"],
+    ["szata", "zbroja", "👘", "Tkana szata", "W2 K1"],
+    ["plaszczGwiazd", "zbroja", "🌌", "Płaszcz gwiazd", "M1 Z1"],
+    ["runiczna", "zbroja", "🥋", "Runiczny pancerz", "O2 S1"],
+    ["jedwabne", "rekawice", "🧤", "Jedwabne rękawiczki", "M1 C1"],
+    ["zelazne", "rekawice", "🦾", "Żelazna dłoń", "S1 O1"],
+    ["bandaze", "rekawice", "🩹", "Zaklęte bandaże", "W1 K1"],
+    ["trzewiki", "buty", "👞", "Trzewiki wędrowca", "Z1 W1"],
+    ["pantofle", "buty", "🥿", "Lewitujące pantofle", "Z1 M1"],
+    ["ciezkie", "buty", "🥾", "Buty strażnika", "O1 W1"],
+    ["pierscienMocy", "pierscien", "💍", "Pierścień mocy", "M1 W1"],
+    ["pieczec", "pierscien", "⭕", "Pieczęć żywiołów", "M1 C1"],
+    ["amuletZycia", "amulet", "💚", "Amulet życia", "W2"],
+    ["oko", "amulet", "🧿", "Oko proroka", "M1 C1"],
+    ["totem", "amulet", "🗿", "Kamienny totem", "O1 S1 W1"],
+  ),
 };

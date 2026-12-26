@@ -1,5 +1,5 @@
 // Zakładanie i zdejmowanie sprzętu, plecak oraz rzemiosło.
-// Przedmiot w grze to { typ, stopien, premie }, a jego opis jest w SPRZET.
+// Przedmiot w grze to { typ, stopien, jakosc, premie, efekty }, a jego opis jest w SPRZET.
 
 const wzorPrzedmiotu = (przedmiot) => SPRZET[postac.klasa][przedmiot.typ];
 const plecakPelny = () => postac.plecak.length >= ZASADY.miejscaWPlecaku;
@@ -14,17 +14,67 @@ function premiaEfektow(rodzaj) {
   return Object.values(postac.ekwipunek).reduce((suma, p) => suma + (p?.efekty?.[rodzaj] || 0), 0);
 }
 
-function stworzPrzedmiot(typ, stopien, dodatek) {
-  const premie = {};
+// Podstawowe premie rosną z rangą, a jakość dokłada losowe statystyki i efekty.
+function stworzPrzedmiot(typ, stopien, jakosc) {
+  const { mnoznik, dodatki, efekty: ileEfektow } = JAKOSCI[jakosc];
+  const wzrost = 1 + (stopien - 1) * ZASADY.przyrostPremii;
+  const premie = {}, efekty = {};
   for (const [id, ile] of Object.entries(SPRZET[postac.klasa][typ].premie)) {
-    premie[id] = ile + dodatek + Math.floor((stopien - 1) * ile * ZASADY.przyrostPremii);
+    premie[id] = ile < 0 ? Math.round(ile * wzrost) : Math.max(1, Math.round(ile * wzrost * mnoznik));
   }
-  return { typ, stopien, premie };
+  for (let i = 0; i < dodatki; i++) {
+    const id = losowy(Object.keys(OPISY_STATYSTYK));
+    premie[id] = (premie[id] || 0) + Math.max(1, Math.round(wzrost * ZASADY.silaDodatku));
+  }
+  for (let i = 0; i < ileEfektow; i++) {
+    const id = losowy(Object.keys(EFEKTY).filter((e) => !(e in efekty)));
+    efekty[id] = EFEKTY[id].wartosc;
+  }
+  for (const id of Object.keys(premie)) if (!premie[id]) delete premie[id];
+  return { typ, stopien, jakosc, premie, efekty };
 }
 
-const tytulPrzedmiotu = (p) => (p.legendarny ? "★ " : "") + wzorPrzedmiotu(p).nazwa;
+const losowy = (lista) => lista[losuj(0, lista.length - 1)];
+const losowyTyp = () => losowy(Object.keys(SPRZET[postac.klasa]));
+
+// najmniej: najsłabsza możliwa jakość. Zdobycz i charyzma przesuwają losowanie ku lepszym.
+function losujJakosc(najmniej = "zwykly") {
+  const szczescie = 1 + premia("zdobycz") * 2 + statystyka("charyzma") * ZASADY.szczescieZaCharyzme;
+  const mozliwe = KOLEJNOSC_JAKOSCI.slice(KOLEJNOSC_JAKOSCI.indexOf(najmniej));
+  const wagi = mozliwe.map((j, i) => JAKOSCI[j].waga * (i ? szczescie : 1));
+  let los = Math.random() * wagi.reduce((a, b) => a + b, 0);
+  return mozliwe[Math.max(0, wagi.findIndex((w) => (los -= w) < 0))];
+}
+
+// Dodaje przedmiot do plecaka, a gdy brakuje miejsca, rozbiera go na materiały.
+function znajdzPrzedmiot(przedmiot, zawszeZachowaj = false) {
+  zapisz(`${JAKOSCI[przedmiot.jakosc].nazwa} przedmiot: ${wzorPrzedmiotu(przedmiot).nazwa}! ${opisPremii(przedmiot.premie)}.`, "nagroda");
+  if (plecakPelny() && !zawszeZachowaj) {
+    zapisz("Plecak jest pełny, więc rozbierasz znalezisko.");
+    dodajMaterialy(odzysk(przedmiot));
+  } else {
+    postac.plecak.push(przedmiot);
+  }
+}
+
+const tytulPrzedmiotu = (p) => (p.jakosc === "legendarny" ? "★ " : "") + wzorPrzedmiotu(p).nazwa;
 const opisPremii = (premie) => Object.entries(premie)
-  .map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} +${ile}`).join(", ");
+  .map(([id, ile]) => `${OPISY_STATYSTYK[id].nazwa} ${ile > 0 ? "+" : "−"}${Math.abs(ile)}`).join(", ");
+const opisEfektow = (p) => Object.entries(p.efekty || {})
+  .map(([id, ile]) => `✦ ${EFEKTY[id].nazwa}: ${EFEKTY[id].opis} +${procent(ile)}`).join(", ");
+
+// Co się zmieni po założeniu przedmiotu zamiast obecnego.
+function porownanie(p) {
+  const obecny = postac.ekwipunek[wzorPrzedmiotu(p).miejsce];
+  if (!obecny) return "";
+  const roznice = {};
+  for (const id of Object.keys(OPISY_STATYSTYK)) {
+    const ile = (p.premie[id] || 0) - (obecny.premie[id] || 0);
+    if (ile) roznice[id] = ile;
+  }
+  return "Po zamianie: " + (Object.keys(roznice).length ? opisPremii(roznice) : "bez zmian w statystykach");
+}
+
 const opisMaterialow = (lista) => Object.entries(lista)
   .map(([id, ile]) => `${MATERIALY[id].ikona} ${MATERIALY[id].nazwa} ${ile}`).join(", ");
 
@@ -74,6 +124,18 @@ function rozbierz(numer) {
   poZmianieSprzetu();
 }
 
+function rozbierzZwykle() {
+  if (wWalce()) return;
+  const zwykle = postac.plecak.filter((p) => ["zwykly", "solidny"].includes(p.jakosc));
+  if (!zwykle.length) return;
+  postac.plecak = postac.plecak.filter((p) => !zwykle.includes(p));
+  const razem = {};
+  for (const p of zwykle) for (const [id, ile] of Object.entries(odzysk(p))) razem[id] = (razem[id] || 0) + ile;
+  zapisz(`Rozbierasz przedmioty: ${zwykle.length}.`);
+  dodajMaterialy(razem);
+  poZmianieSprzetu();
+}
+
 // ---------- Rzemiosło ----------
 
 // Im trudniejszy loch masz za sobą, tym lepszy sprzęt umiesz wytworzyć.
@@ -96,10 +158,12 @@ function blokadaRzemiosla(typ) {
   return wWalce() ? "Dostępne po walce" : "";
 }
 
+const jakoscRzemiosla = () => (premia("arcydzielo") ? "epicki" : "solidny");
+
 function wytworz(typ) {
   if (blokadaRzemiosla(typ)) return;
   for (const [id, ile] of Object.entries(kosztWytworzenia(typ))) postac.materialy[id] -= ile;
-  postac.plecak.push(stworzPrzedmiot(typ, stopienRzemiosla(), premia("arcydzielo")));
+  postac.plecak.push(stworzPrzedmiot(typ, stopienRzemiosla(), jakoscRzemiosla()));
   zapisz(`Wytwarzasz: ${SPRZET[postac.klasa][typ].nazwa}. Szukaj w plecaku.`, "nagroda");
   poZmianieSprzetu();
 }
@@ -134,30 +198,45 @@ function rysujEkwipunek() {
     const p = postac.ekwipunek[miejsce];
     if (!p) return kartaPrzedmiotu("➖", nazwaMiejsca, ["Puste miejsce"], [], "puste");
     const { nazwa, ikona } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${nazwaMiejsca}, jakość ${p.stopien}`, opisPremii(p.premie)], [
+    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${nazwaMiejsca}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p)], [
       przyciskSprzetu("Zdejmij", "Zdejmij: " + nazwa, "zdejmij-" + miejsce, () => zdejmij(miejsce), wWalce() || plecakPelny()),
-    ], "zalozony" + (p.legendarny ? " legendarny" : ""));
+    ], "zalozony j-" + p.jakosc);
   }));
 
   element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
   element("plecak").replaceChildren(...postac.plecak.map((p, i) => {
     const { nazwa, ikona, miejsce } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, jakość ${p.stopien}`, opisPremii(p.premie)], [
+    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), porownanie(p)], [
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
       przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce()),
-    ], p.legendarny ? "legendarny" : "");
+    ], "j-" + p.jakosc);
   }));
+  element("rozbierz-zwykle").disabled = wWalce() || !postac.plecak.some((p) => ["zwykly", "solidny"].includes(p.jakosc));
   element("plecak-pusty").hidden = postac.plecak.length > 0;
 }
 
+let wybraneMiejsce = "glowa";
+
 function rysujRzemioslo() {
+  element("miejsca-przepisow").replaceChildren(...Object.entries(MIEJSCA).map(([id, nazwa]) => {
+    const b = przycisk(nazwa, () => { wybraneMiejsce = id; rysuj(); });
+    b.setAttribute("aria-pressed", id === wybraneMiejsce);
+    b.dataset.klucz = "miejsce-" + id;
+    return b;
+  }));
+
   element("materialy").textContent = Object.entries(MATERIALY)
     .map(([id, m]) => `${m.ikona} ${m.nazwa}: ${postac.materialy[id] || 0}`).join("   ");
-  element("przepisy").replaceChildren(...Object.entries(SPRZET[postac.klasa]).map(([typ, wzor]) => {
+  element("przepisy").replaceChildren(...Object.entries(SPRZET[postac.klasa])
+    .filter(([, wzor]) => wzor.miejsce === wybraneMiejsce).map(([typ, wzor]) => {
     const blokada = blokadaRzemiosla(typ);
-    const { premie } = stworzPrzedmiot(typ, stopienRzemiosla(), premia("arcydzielo"));
+    const wzrost = 1 + (stopienRzemiosla() - 1) * ZASADY.przyrostPremii;
+    const { mnoznik, nazwa: jakosc, dodatki, efekty } = JAKOSCI[jakoscRzemiosla()];
+    const premie = Object.fromEntries(Object.entries(wzor.premie)
+      .map(([id, ile]) => [id, ile < 0 ? Math.round(ile * wzrost) : Math.max(1, Math.round(ile * wzrost * mnoznik))]));
     return kartaPrzedmiotu(wzor.ikona, wzor.nazwa, [
-      `${MIEJSCA[wzor.miejsce]}, jakość ${stopienRzemiosla()}`, opisPremii(premie),
+      `${MIEJSCA[wzor.miejsce]}, ${jakosc.toLowerCase()}, ranga ${stopienRzemiosla()}`,
+      `${opisPremii(premie)} i losowe premie: ${dodatki}${efekty ? `, efekty: ${efekty}` : ""}`,
       "Koszt: " + opisMaterialow(kosztWytworzenia(typ)), blokada,
     ], [przyciskSprzetu("Wytwórz", "Wytwórz: " + wzor.nazwa, "wytworz-" + typ, () => wytworz(typ), Boolean(blokada))],
     blokada ? "" : "zalozony");

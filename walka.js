@@ -189,6 +189,10 @@ async function odepchnij(numery, ile) {
   await Promise.all(numery.map((i) => {
     const wrog = wyprawa.wrogowie[i];
     const nowy = Math.min(klasa().dystans, wrog.dystans + ile);
+    if (PRZECIWNICY[wrog.id].ciezki) {
+      zapisz(`${wrog.nazwa} jest za ciężki, żeby go odepchnąć.`);
+      return null;
+    }
     if (nowy === wrog.dystans) return null;
     wrog.dystans = nowy;
     zapisz(`${wrog.nazwa} zostaje odepchnięty${wrog.zamach ? " i traci zamach" : ""}.`);
@@ -238,7 +242,7 @@ async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
     w.odporny = Math.max(0, (w.odporny || 0) - 1);
     return true;
   });
-  const daleko = gotowi.filter((i) => wyprawa.wrogowie[i].dystans > 0);
+  const daleko = gotowi.filter((i) => wyprawa.wrogowie[i].dystans > 0 && !PRZECIWNICY[wyprawa.wrogowie[i].id].zDystansu);
   const blisko = gotowi.filter((i) => !daleko.includes(i));
   if (daleko.length) {
     zapisz(daleko.map((i) => wyprawa.wrogowie[i].nazwa).join(", ") + (daleko.length > 1 ? " podchodzą bliżej." : " podchodzi bliżej."));
@@ -275,7 +279,7 @@ async function atakWroga(i, obrona, nietykalny) {
   // Boss co kilka tur szykuje potężny cios i traci na to turę: to czas na Obronę.
   if (wzor.boss && !wrog.zamach && ++wrog.tura % (wzor.coIleZamach || ZASADY.coIleZamach) === 0) {
     wrog.zamach = true;
-    zapisz(`${wrog.nazwa} bierze wielki zamach! Użyj Obrony${klasa().cios.odepchniecie ? " albo go odepchnij" : ""}.`, "rana");
+    zapisz(`${wrog.nazwa} bierze wielki zamach! Użyj Obrony${klasa().cios.odepchniecie && !wzor.ciezki ? " albo go odepchnij" : ""}.`, "rana");
     rysujZycie();
     return dymek(pole, "Zamach!", "bol");
   }
@@ -290,7 +294,8 @@ async function atakWroga(i, obrona, nietykalny) {
   const obrazenia = Math.max(1, Math.round(
     losuj(...wrog.atak) * (potezny ? ZASADY.mnoznikZamachu : 1) * (1 - pancerz())
     * (wrog.trucizna ? 1 - premia("oslabienie") : 1) * (obrona ? 1 - ZASADY.redukcjaObrony : 1)));
-  await atakWrecz(pole, bohater, () => {
+  const cios = wrog.dystans > 0 ? (trafienie) => atakZDystansu(pole, bohater, "mrok", trafienie) : (trafienie) => atakWrecz(pole, bohater, trafienie);
+  await cios(() => {
     if (potezny && obrona) wyprawa.licznik.bloki++;
     if (unik) {
       zapisz(`Unikasz ciosu! (${wrog.nazwa})`);
@@ -354,6 +359,10 @@ function nagrodaZaZabojstwo(wrog) {
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
   dodajMaterialy(Object.fromEntries(Object.entries(PRZECIWNICY[wrog.id].lupy)
     .map(([id, zakres]) => [id, losuj(...zakres)]).filter(([, ile]) => ile > 0)));
+  const { boss } = PRZECIWNICY[wrog.id];
+  if (boss || Math.random() < ZASADY.szansaZnaleziska + premia("zdobycz") * 0.3) {
+    znajdzPrzedmiot(stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc(boss ? "solidny" : "zwykly")));
+  }
   if (premia("leczenieProc")) ulecz(Math.round(maksZycie() * premia("leczenieProc")));
   dodajDoswiadczenie(wrog.doswiadczenie);
 }
@@ -393,9 +402,5 @@ function zostawUkrytaKomnate() {
 
 // Legendarny przedmiot trafia do plecaka nawet wtedy, gdy plecak jest pełny.
 function dajLegende() {
-  const typy = Object.keys(SPRZET[postac.klasa]);
-  const przedmiot = stworzPrzedmiot(typy[losuj(0, typy.length - 1)], wyprawa.ranga + 1, ZASADY.premiaLegendarnego);
-  przedmiot.legendarny = true;
-  postac.plecak.push(przedmiot);
-  zapisz(`Legendarny przedmiot: ${wzorPrzedmiotu(przedmiot).nazwa}! ${opisPremii(przedmiot.premie)}. Szukaj w plecaku.`, "nagroda");
+  znajdzPrzedmiot(stworzPrzedmiot(losowyTyp(), wyprawa.ranga + 1, "legendarny"), true);
 }

@@ -4,7 +4,7 @@ const kluczZapisu = (idKlasy) => "zapomniana-krypta-" + idKlasy;
 
 function zapiszStan(postac, wyprawa) {
   try {
-    localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: 5, postac, wyprawa }));
+    localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: 6, postac, wyprawa }));
     return true;
   } catch {
     return false; // np. przeglądarka blokuje zapisywanie danych
@@ -54,6 +54,17 @@ function przeniesZWersji4(stan) {
   stan.wersja = 5;
 }
 
+// W wersji 5 sprzęt nie miał jakości, tylko znacznik legendarnego.
+function przeniesZWersji5(stan) {
+  const { ekwipunek, plecak } = stan.postac;
+  for (const p of [...Object.values(ekwipunek), ...plecak]) {
+    p.jakosc = p.legendarny ? "legendarny" : "rzadki";
+    p.efekty = {};
+    delete p.legendarny;
+  }
+  stan.wersja = 6;
+}
+
 function odczytajStan(idKlasy) {
   try {
     const stan = JSON.parse(localStorage.getItem(kluczZapisu(idKlasy)));
@@ -61,7 +72,8 @@ function odczytajStan(idKlasy) {
     if (stan?.wersja === 2) przeniesZWersji2(stan);
     if (stan?.wersja === 3) przeniesZWersji3(stan);
     if (stan?.wersja === 4) przeniesZWersji4(stan);
-    return stan?.wersja === 5 && stan.postac?.klasa === idKlasy && stan.wyprawa?.etap ? stan : null;
+    if (stan?.wersja === 5) przeniesZWersji5(stan);
+    return stan?.wersja === 6 && stan.postac?.klasa === idKlasy && stan.wyprawa?.etap ? stan : null;
   } catch {
     return null;
   }
