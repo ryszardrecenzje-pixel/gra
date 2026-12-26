@@ -53,7 +53,7 @@ function rysujMape() {
   element("opowiesc").hidden = !opowiesc();
   element("mapa").hidden = !naMapie;
   element("pole").hidden = naMapie || wyprawa.etap === "miasto";
-  narysujTlo(element("tlo"), wyprawa.arena ? "arena" : wyprawa.loch, wyprawa.arena ? ARENA.podloga : loch().podloga);
+  narysujTlo(element("tlo"), ...(wyprawa.arena ? ["arena", ARENA.podloga] : wyprawa.otchlan ? ["otchlan", OTCHLAN.podloga] : [wyprawa.loch, loch().podloga]));
   element("plotka").hidden = !naMapie;
   if (!naMapie) return;
   narysujMape(element("teren"));

@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "15";
+const WERSJA = "16";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -95,6 +95,7 @@ function opisMiejsca() {
   if (wyprawa.etap === "obóz") return "Mapa: wybierz loch";
   if (wyprawa.etap === "miasto") return "Miasto";
   if (wyprawa.arena) return `Arena, fala ${wyprawa.arena.fala}. Rekord: ${postac.rekordAreny}`;
+  if (wyprawa.otchlan) return `Otchłań, piętro ${wyprawa.pokoj + 1}. Rekord: ${postac.rekordOtchlani}${opisUtrudnien()}`;
   return `${loch().nazwa}, stopień ${wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`);
 }
 
@@ -138,6 +139,7 @@ async function wejdzDoLochu() {
 async function nastepnyPokoj(droga = losujDrogi()[0]) {
   if (wyprawa.pokoj >= 0) await druzynaIdzie(105);
   wyprawa.pokoj++;
+  if (wyprawa.otchlan) wyprawa.ranga = rangaOtchlani(wyprawa.pokoj + 1);
   wyprawa.wynik = "";
   if (droga.typ === "skarb") {
     wyprawa.etap = "skarb";
@@ -145,6 +147,7 @@ async function nastepnyPokoj(droga = losujDrogi()[0]) {
   } else if (droga.typ === "wydarzenie") {
     Object.assign(wyprawa, { etap: "wydarzenie", wydarzenie: droga.id, byleWydarzenia: [...(wyprawa.byleWydarzenia || []), droga.id] });
     dodajWyczyn("wydarzenia");
+    zglos("wydarzenie");
     zapisz(WYDARZENIA[droga.id].nazwa + ". " + WYDARZENIA[droga.id].opis);
   } else {
     rozpocznijWalke(droga.wrogowie, droga.typ === "elita");
@@ -225,13 +228,14 @@ const SCENY = {
     const cechy = (PRZECIWNICY[w.id].zDystansu ? " Strzela z daleka." : "") + (PRZECIWNICY[w.id].ciezki && klasa().dystans ? " Nie da się go odepchnąć." : "");
     const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}.`;
     return [`${wyprawa.wrogowie.length > 1 ? "Cel: " : ""}${w.nazwa}, ${w.zycie} / ${w.maksZycie} życia`,
-      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + (w.poFazie && PRZECIWNICY[w.id].faza === "szal" ? " 🔥 W szale." : "") + cechy + stany];
+      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + (w.poFazie && PRZECIWNICY[w.id].faza === "szal" ? " 🔥 W szale." : "") + opisSlabosci(w.id) + cechy + stany];
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "wydarzenie": () => [WYDARZENIA[wyprawa.wydarzenie].nazwa, WYDARZENIA[wyprawa.wydarzenie].opis],
   "przejście": () => ["Komnata za tobą", [wyprawa.wynik, opisRozwidlenia()].filter(Boolean).join(" ")],
   "tajemne": () => ["Ukryta komnata!", "Czeka tu ktoś groźniejszy od poprzedniego bossa. Pokonany zostawia legendarny sprzęt. Loch masz już zaliczony."],
   "zwycięstwo": () => [wyprawa.tajna ? "🏆 Ukryty boss pokonany!" : "🏆 Loch ukończony!", wyprawa.tajna ? "Legendarny przedmiot czeka w plecaku." : `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
+  "utrudnienie": () => ["Strażnik pokonany!", "Otchłań żąda zapłaty. Wybierz utrudnienie, które zostanie do końca wyprawy. Każde poprawia też znaleziska."],
   "miasto": () => ["Miasto", "Tu wydasz złoto. Sprzęt z plecaka sprzedasz niżej, w zakładce Ekwipunek."],
   "arena": () => [`Fala ${wyprawa.arena.fala - 1} pokonana!`, `W puli masz ${wyprawa.arena.zloto} złota. Możesz odejść z całością albo walczyć dalej. Po porażce dostaniesz tylko połowę.`],
   "porażka": () => ["Porażka", wyprawa.arena ? `Z puli zostaje ci ${wyprawa.arena.zloto} złota.` : "Zachowujesz poziom, sprzęt i materiały."],
@@ -242,7 +246,7 @@ function akcje() {
   const nowa = ["Zmień postać", () => pokazEkran(false)];
   switch (wyprawa.etap) {
     case "walka": return [
-      [`${klasa().dystans ? "🔥 Ognisty pocisk" : "⚔️ Atak"} · ${ZASADY.energiaAtaku}⚡`, () => uderz(zwyklyAtak()), wyprawa.energia < ZASADY.energiaAtaku],
+      [`${klasa().dystans ? "🔥 Ognisty pocisk" : "⚔️ Atak"} · ${ZASADY.energiaAtaku}⚡${znakSkutecznosci(zwyklyAtak())}`, () => uderz(zwyklyAtak()), wyprawa.energia < ZASADY.energiaAtaku],
       przyciskCiosu(ciosSpecjalny()),
       ["🛡️ Obrona i odpoczynek", bronSie],
       [`🧪 Mikstura (${wyprawa.mikstury})`, wypijMiksture, wyprawa.mikstury === 0 || postac.zycie === maksZycie()],
@@ -254,10 +258,12 @@ function akcje() {
       ...(wyprawa.drogi || [losujDrogi()[0]]).map((d) => [opisDrogi(d), () => nastepnyPokoj(d)]), ["🗺️ Wróć na mapę", wrocNaMape]];
     case "wydarzenie": return WYDARZENIA[wyprawa.wydarzenie].wybory()
       .map(([tekst, skutek, wylaczony]) => [tekst, () => wybierzWydarzenie(skutek), wylaczony]);
-    case "obóz": return [["Wejdź do lochu", wejdzDoLochu], ["🏘️ Miasto", wejdzDoMiasta], [`🏟️ Arena (rekord: ${postac.rekordAreny})`, wejdzNaArene], nowa];
+    case "obóz": return [["Wejdź do lochu", wejdzDoLochu], ["🏘️ Miasto", wejdzDoMiasta], [`🏟️ Arena (rekord: ${postac.rekordAreny})`, wejdzNaArene],
+      ...(otchlanOtwarta() ? [[`🌀 Otchłań (rekord: ${postac.rekordOtchlani})`, wejdzDoOtchlani]] : []), nowa];
+    case "utrudnienie": return wyprawa.doWyboru.map((id) => [`${UTRUDNIENIA[id].ikona} ${UTRUDNIENIA[id].nazwa}: ${UTRUDNIENIA[id].opis}`, () => wybierzUtrudnienie(id)]);
     case "miasto": return [mapa, [`🏟️ Arena (rekord: ${postac.rekordAreny})`, wejdzNaArene]];
     case "arena": return [[`⚔️ Fala ${wyprawa.arena.fala}: ${wyprawa.arena.wrogowie.map((id) => PRZECIWNICY[id].nazwa).join(", ")}`, rozpocznijFale], ["🪙 Odejdź z nagrodą", odejdzZAreny]];
-    default: return [["Wejdź ponownie", wyprawa.arena ? wejdzNaArene : wejdzDoLochu], mapa, ["🏘️ Miasto", wejdzDoMiasta], nowa];
+    default: return [["Wejdź ponownie", wyprawa.arena ? wejdzNaArene : wyprawa.otchlan ? wejdzDoOtchlani : wejdzDoLochu], mapa, ["🏘️ Miasto", wejdzDoMiasta], nowa];
   }
 }
 

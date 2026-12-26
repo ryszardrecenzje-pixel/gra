@@ -12,6 +12,8 @@ const PORADY = [
     tekst: "Kończy ci się energia ⚡. Obrona ją odnawia i jednocześnie osłabia ciosy wrogów." },
   { id: "zycie", kiedy: () => wWalceTeraz() && postac.zycie < maksZycie() * 0.45 && wyprawa.mikstury > 0,
     tekst: "Masz mało życia. Wypij miksturę, zanim będzie za późno. Zapas odnawia się przy każdej wyprawie." },
+  { id: "slabosc", kiedy: () => wWalceTeraz() && [zwyklyAtak(), ciosSpecjalny()].some((c) => skutecznosc(c, wyprawa.wrogowie[wyprawa.cel]) !== 1),
+    tekst: "Znak ▲ przy ciosie oznacza słabość wroga (obrażenia +30%), a ▼ odporność (−25%). Żywioł zwykłego ataku zależy od broni." },
   { id: "grupa", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.length > 1,
     tekst: "Przeciwko grupie wybierz cel: kliknij wroga na polu albo jego nazwę. Najlepiej najpierw dobić najsłabszego." },
   { id: "dystans", kiedy: () => wWalceTeraz() && klasa().dystans > 0,

@@ -17,6 +17,8 @@ const OSIAGNIECIA = {
   stroj: { ikona: "✨", tytul: "Elegant", opis: "Załóż 8 przedmiotów epickich lub legendarnych.", nagroda: 200, cel: 8,
     stan: () => Object.values(postac.ekwipunek).filter((p) => ["epicki", "legendarny"].includes(p?.jakosc)).length },
   zestaw: { ikona: "◈", tytul: "Kolekcjoner", opis: "Załóż 6 części jednego zestawu.", nagroda: 150, cel: 6, stan: () => Math.max(0, ...Object.values(czesciZestawu())) },
+  zlecenia: { ikona: "📜", tytul: "Człowiek od wszystkiego", opis: "Wykonaj 10 zleceń.", nagroda: 150, cel: 10, stan: () => postac.wyczyny.zlecenia || 0 },
+  otchlan: { ikona: "🌀", tytul: "Zdobywca Otchłani", opis: "Pokonaj 15. piętro Otchłani.", nagroda: 300, cel: 15, stan: () => postac.rekordOtchlani },
   przyjaciel: { ikona: "🐾", tytul: "Przyjaciel zwierząt i duchów", opis: "Rozwiń towarzysza do 10. poziomu.", nagroda: 150, cel: 10, stan: najlepszyTowarzysz },
 };
 

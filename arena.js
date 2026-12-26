@@ -31,6 +31,7 @@ async function rozpocznijFale() {
 }
 
 function koniecFali() {
+  zglos("fala");
   const { arena } = wyprawa;
   arena.zloto += arena.fala * ARENA.zlotoZaFale;
   if (arena.fala > postac.rekordAreny) {

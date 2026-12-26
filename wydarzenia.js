@@ -4,6 +4,7 @@
 
 // Do wyboru jest zwykła komnata i coś innego. Przed bossem droga jest tylko jedna.
 function losujDrogi() {
+  if (wyprawa.otchlan) return drogiOtchlani(wyprawa.pokoj + 2);
   const { pokoje } = loch(), nastepny = wyprawa.pokoj + 1;
   const zwykla = pokoje[nastepny] === "skarb" ? { typ: "skarb" } : { typ: "walka", wrogowie: [pokoje[nastepny]].flat() };
   if (nastepny >= pokoje.length - 1) return [zwykla];
@@ -15,7 +16,7 @@ function losujDrogi() {
 
 function losujWydarzenie() {
   const byly = wyprawa.byleWydarzenia || [];
-  return losowy(Object.keys(WYDARZENIA).filter((id) => !byly.includes(id)));
+  return losowy(Object.keys(WYDARZENIA).filter((id) => !byly.slice(-7).includes(id)));
 }
 
 function opisDrogi({ typ, wrogowie = [] }) {
@@ -29,7 +30,8 @@ function opisDrogi({ typ, wrogowie = [] }) {
 const opisRozwidlenia = () => (wyprawa.drogi?.length > 1 ? {
   elita: "Droga się rozwidla. Elita jest dużo silniejsza, ale na pewno zostawi dobry sprzęt.",
   wydarzenie: "Droga się rozwidla. W nieznanym korytarzu może czekać pomoc albo kłopoty.",
-}[wyprawa.drogi[1].typ] : "Przed tobą ostatnia komnata. Rozdaj punkty i zmień sprzęt.");
+  skarb: "Droga się rozwidla. Za jednymi drzwiami stoi skrzynia.",
+}[wyprawa.drogi[1].typ] : wyprawa.otchlan ? "Na tym piętrze czeka strażnik schodów. Rozdaj punkty i zmień sprzęt." : "Przed tobą ostatnia komnata. Rozdaj punkty i zmień sprzęt.");
 
 // ---------- Wydarzenia ----------
 

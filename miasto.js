@@ -23,6 +23,7 @@ const cenaKupna = (p) => Math.round(cenaSprzedazy(p) * CENY.narzutKupca * (1 - r
 
 function wejdzDoMiasta() {
   if (!postac.sklep) postac.sklep = Array.from({ length: 4 }, () => stworzPrzedmiot(losowyTyp(), stopienRzemiosla(), losujJakosc("solidny")));
+  uzupelnijZlecenia();
   wyprawa = { etap: "miasto", loch: wyprawa.loch };
   return pokazKomnate();
 }
@@ -137,6 +138,7 @@ function rysujMiasto() {
   element("miasto").hidden = !wMiescie;
   if (!wMiescie) return;
   postawBudynki();
+  rysujZlecenia();
   const zakup = (tekst, klucz, cena, dzialanie, blokada) =>
     przyciskSprzetu(cena ? `${tekst} · ${cena} 🪙` : tekst, tekst, klucz, dzialanie, zajete || postac.zloto < cena || Boolean(blokada));
 

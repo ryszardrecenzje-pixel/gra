@@ -7,15 +7,17 @@ const polaWrogow = () => element("wrogowie").children;
 function stworzWrogow(lista, wIlu = lista.length) {
   const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
+  const { zycie: twardosc = 1, atak: sila = 1 } = wyprawa.otchlan || {};
+  const nauka = wyprawa.arena ? ARENA.doswiadczenie : wyprawa.otchlan ? OTCHLAN.doswiadczenie : 1;
   return lista.map((id, i) => {
     const wzor = PRZECIWNICY[id];
     const powtorzenia = lista.filter((x) => x === id).length;
     const numer = powtorzenia > 1 ? " " + lista.slice(0, i + 1).filter((x) => x === id).length : "";
-    const zycie = Math.round(wzor.zycie * ranga * grupa.zycie);
+    const zycie = Math.round(wzor.zycie * ranga * grupa.zycie * twardosc);
     return {
       id, nazwa: wzor.nazwa + numer, zycie, maksZycie: zycie,
-      atak: wzor.atak.map((a) => Math.max(1, Math.round(a * ranga * grupa.atak))),
-      doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * ranga * grupa.zycie * (wyprawa.arena ? ARENA.doswiadczenie : 1))),
+      atak: wzor.atak.map((a) => Math.max(1, Math.round(a * ranga * grupa.atak * sila))),
+      doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * ranga * grupa.zycie * nauka)),
       dystans: klasa().dystans, tura: 0, zamach: false,
     };
   });
@@ -109,7 +111,7 @@ const poznaneCiosy = () => UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
 
 function przyciskCiosu(cios) {
   const tury = wyprawa.odnowienia[cios.id] || 0;
-  return [`${cios.ikona} ${cios.nazwa} · ${tury ? `za ${tury}` : `${cios.energia}⚡`}`,
+  return [`${cios.ikona} ${cios.nazwa} · ${tury ? `za ${tury}` : `${cios.energia}⚡`}${znakSkutecznosci(cios)}`,
     () => uderz(cios), tury > 0 || wyprawa.energia < cios.energia];
 }
 
@@ -132,7 +134,7 @@ async function uderz(cios) {
     trafieni = cios.rozprysk ? [cel, ...zywi().filter((i) => i !== cel)] : [cel];
     const traf = (i) => zadajObrazenia(i, cios, i === cel ? 1 : cios.rozprysk);
     if (klasa().dystans) {
-      const pocisk = ["klasowy", "zamrozenie"].includes(cios.id) ? "lod" : cios.trucizna ? "mrok" : "ogien";
+      const pocisk = ({ lod: "lod", ogien: "ogien" })[zywiolCiosu(cios)] || "mrok";
       await Promise.all(trafieni.map((i) => atakZDystansu(bohater, polaWrogow()[i], pocisk, () => traf(i), stylCiosu(cios))));
     } else {
       await atakWrecz(bohater, polaWrogow()[cel], () => trafieni.forEach(traf), stylCiosu(cios));
@@ -165,13 +167,14 @@ function zadajObrazenia(i, cios, czesc) {
   }
   const krytyk = Math.random() < szansaKrytyka();
   const dobicie = cios.egzekucja && wrog.zycie < wrog.maksZycie * ZASADY.progEgzekucji ? 2 : 1;
+  const skutek = skutecznosc(cios, wrog);
   const obrazenia = Math.max(1, Math.round(
     (silaAtaku() + losuj(0, ZASADY.rozrzutObrazen))
-    * cios.mnoznik * czesc * dobicie * mocKlasy() * (1 + premia("obrazenia"))
+    * cios.mnoznik * czesc * dobicie * skutek * mocKlasy() * (1 + premia("obrazenia"))
     * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
   zabierzZycie(i, obrazenia, krytyk);
   if (krytyk) wstrzas(3);
-  zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.`);
+  zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.${skutek > 1 ? " To jego słabość!" : skutek < 1 ? " Jest na to odporny." : ""}`);
 
   if (premia("wampiryzm")) ulecz(Math.round(obrazenia * premia("wampiryzm")));
   const jad = Math.round(obrazenia * (premia("zatrucie") + (cios.trucizna || 0)) * (1 + premia("mocTrucizny")));
@@ -400,7 +403,11 @@ async function pochowajPokonanych() {
 
 function nagrodaZaZabojstwo(wrog) {
   postac.zabojstwa++;
-  if (wrog.elita) dodajWyczyn("elity");
+  zglos("wrog", wrog.id);
+  if (wrog.elita) {
+    dodajWyczyn("elity");
+    zglos("elita");
+  }
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
   dodajMaterialy(Object.fromEntries(Object.entries(PRZECIWNICY[wrog.id].lupy)
     .map(([id, zakres]) => [id, losuj(...zakres)]).filter(([, ile]) => ile > 0)));
@@ -416,6 +423,7 @@ function nagrodaZaZabojstwo(wrog) {
 function koniecWalki() {
   doswiadczenieTowarzysza();
   if (wyprawa.arena) return koniecFali();
+  if (wyprawa.otchlan) return koniecPietra();
   if (wyprawa.tajna) {
     postac.tajne[wyprawa.loch] = (postac.tajne[wyprawa.loch] || 0) + 1;
     dajLegende();
@@ -427,6 +435,8 @@ function koniecWalki() {
     return;
   }
   postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
+  zglos("loch", wyprawa.loch);
+  if (WARUNKI.bezMikstur()) zglos("bezMikstur", wyprawa.loch);
   if (wyprawa.loch === "twierdza" && WARUNKI.bezMikstur()) dodajWyczyn("smokBezMikstur");
   const odkryty = WARUNKI[loch().tajny.warunek]();
   if (odkryty) zapisz("Ściana odsuwa się ze zgrzytem. Za nią jest ukryta komnata!", "nagroda");
