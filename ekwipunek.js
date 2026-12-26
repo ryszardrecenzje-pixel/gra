@@ -48,7 +48,9 @@ function losujJakosc(najmniej = "zwykly") {
 }
 
 function losowyLup(najmniej) {
-  const p = stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc(najmniej));
+  // Na arenie łupy nie są lepsze niż to, na co pozwalają ukończone lochy.
+  const ranga = wyprawa.arena ? Math.min(wyprawa.ranga, stopienRzemiosla()) : wyprawa.ranga;
+  const p = stworzPrzedmiot(losowyTyp(), ranga, losujJakosc(najmniej));
   if (!["zwykly", "solidny"].includes(p.jakosc)) p.zestaw = wyprawa.arena ? losowy(Object.keys(ZESTAWY)) : wyprawa.loch;
   return p;
 }

@@ -15,7 +15,7 @@ function stworzWrogow(lista, wIlu = lista.length) {
     return {
       id, nazwa: wzor.nazwa + numer, zycie, maksZycie: zycie,
       atak: wzor.atak.map((a) => Math.max(1, Math.round(a * ranga * grupa.atak))),
-      doswiadczenie: Math.round(wzor.doswiadczenie * ranga * grupa.zycie),
+      doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * ranga * grupa.zycie * (wyprawa.arena ? ARENA.doswiadczenie : 1))),
       dystans: klasa().dystans, tura: 0, zamach: false,
     };
   });

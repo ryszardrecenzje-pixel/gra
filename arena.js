@@ -1,8 +1,10 @@
 // Arena: fale coraz silniejszych wrogów. Złoto z puli dostajesz w całości, gdy odejdziesz na czas.
 
-const ARENA = { coIleBoss: 5, zlotoZaFale: 6, leczenie: 0.2, podloga: "#9a8358" };
+const ARENA = { coIleBoss: 5, zlotoZaFale: 6, leczenie: 0.2, wzrost: 1.04, doswiadczenie: 0.3, podloga: "#9a8358" };
 
-const rangaFali = (fala) => Math.ceil(fala / 2);
+// wzrost: z każdą falą wrogowie rosną coraz szybciej, więc arena zawsze kiedyś się kończy.
+// doswiadczenie: na arenie jest go mniej, żeby nie zastępowała lochów.
+const rangaFali = (fala) => Math.ceil(fala / 2 * ARENA.wzrost ** fala);
 // Po dobrym wyniku nie trzeba zaczynać od najsłabszych fal.
 const pierwszaFala = () => Math.max(1, Math.floor(postac.rekordAreny / 2));
 
