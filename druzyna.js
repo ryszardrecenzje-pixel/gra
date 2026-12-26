@@ -3,7 +3,7 @@
 
 const DRUZYNA = {
   maks: 2,
-  silaWeDwoje: 0.75,        // gdy idzie dwóch, każdy walczy trochę słabiej
+  silaWeDwoje: 0.65,        // gdy idzie dwóch, każdy walczy trochę słabiej
   drugieMiejsce: "swiatynia", // po ukończeniu tego lochu można zabrać drugiego towarzysza
   wzrostSily: 0.08,
   maksPoziom: 10,
@@ -181,7 +181,7 @@ function rysujDruzyne() {
   const mam = Object.keys(TOWARZYSZE).filter((id) => postac.towarzysze[id]);
   ustawLicznik("druzyna", mam.reduce((suma, id) => suma + punktyTowarzysza(id), 0));
   element("druzyna-opis").textContent = !mam.length ? "Nikt jeszcze z tobą nie idzie. Towarzyszy najmiesz w mieście, w karczmie."
-    : miejscaWDruzynie() > 1 ? "Możesz zabrać dwóch towarzyszy. We dwóch każdy walczy z siłą 75%."
+    : miejscaWDruzynie() > 1 ? `Możesz zabrać dwóch towarzyszy. Gdy idą we dwójkę, każde walczy z siłą ${Math.round(DRUZYNA.silaWeDwoje * 100)}%.`
       : `Drugiego towarzysza zabierzesz po ukończeniu lochu: ${LOCHY[DRUZYNA.drugieMiejsce].nazwa}.`;
   element("druzyna").replaceChildren(...mam.map(kartaTowarzysza));
 }
