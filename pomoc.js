@@ -26,6 +26,8 @@ const PORADY = [
     tekst: "Walczycie na zmianę. Zwykły atak kosztuje mało energii ⚡, a cios specjalny jest mocniejszy, ale trzeba na niego poczekać." },
   { id: "rozwidlenie", kiedy: () => wyprawa.etap === "przejście" && wyprawa.drogi?.length > 1,
     tekst: "Wybierz drzwi. Walka daje doświadczenie, a nieznany korytarz pozwala odpocząć albo zaryzykować." },
+  { id: "reputacja", kiedy: () => wyprawa.etap === "wydarzenie" && WYDARZENIA[wyprawa.wydarzenie].wybory().some((w) => w[3]),
+    tekst: "Ten wybór zmieni twoją reputację. Zależą od niej ceny, zlecenia, towarzysze i zakończenie gry. Ludzie pamiętają, co im robisz." },
   { id: "punkty", kiedy: () => postac.punkty > 0,
     tekst: "Masz punkty statystyk. Rozdaj je w widoku Postać. Przy każdej statystyce widać, co da następny punkt." },
   { id: "umiejetnosci", kiedy: () => postac.punktyUmiejetnosci > 0,

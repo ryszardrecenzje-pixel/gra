@@ -27,6 +27,7 @@
   #postac-poziom { font-size: .9rem; color: var(--przygaszony); }
   #paski { font-size: .9rem; }
   #paski progress { margin-bottom: 6px; }
+  #reputacja { font-size: .85rem; color: var(--przygaszony); }
   #zloto { font-weight: 600; color: var(--zloty); }
   #wplywy { font-size: .85rem; color: #9df08a; }
   #zakladki { display: flex; flex-direction: column; gap: 4px; }
@@ -299,7 +300,7 @@
   <h1>RPG Rozwój</h1>
   <div id="karta-postaci">
     <canvas id="portret" aria-hidden="true"></canvas>
-    <div><h2 id="postac-nazwa"></h2><p id="postac-poziom"></p><p id="zloto"></p></div>
+    <div><h2 id="postac-nazwa"></h2><p id="postac-poziom"></p><p id="zloto"></p><p id="reputacja"></p></div>
   </div>
   <div id="paski">
     <div class="pasek"><span>Życie</span><span id="zycie-opis"></span></div>
@@ -396,6 +397,10 @@
         <h3>W walce</h3>
         <ul id="pochodne"></ul>
         <p id="zabojstwa" class="przygaszony"></p>
+        <h3>Reputacja</h3>
+        <progress id="reputacja-pasek" max="200" aria-label="Reputacja od −100 do 100"></progress>
+        <p id="reputacja-opis"></p>
+        <p class="przygaszony">Zmieniają ją wybory w nieznanych korytarzach. Niektóre decyzje wracają w późniejszych wyprawach.</p>
       </div>
     </div>
   </section>
@@ -517,6 +522,7 @@
 <script src="wydarzenia.js?v=21"></script>
 <script src="miasto.js?v=21"></script>
 <script src="arena.js?v=21"></script>
+<script src="reputacja.js?v=21"></script>
 <script src="tla.js?v=21"></script>
 <script src="krainy.js?v=21"></script>
 <script src="zywioly.js?v=21"></script>

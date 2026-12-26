@@ -16,7 +16,10 @@ function losujDrogi() {
 
 function losujWydarzenie() {
   const byly = wyprawa.byleWydarzenia || [];
-  return losowy(Object.keys(WYDARZENIA).filter((id) => !byly.slice(-7).includes(id)));
+  const mozliwe = Object.keys(WYDARZENIA).filter((id) => !byly.slice(-7).includes(id) && (WYDARZENIA[id].kiedy || (() => true))());
+  // Skutki dawnych decyzji mają pierwszeństwo w co drugim korytarzu.
+  const skutki = mozliwe.filter((id) => WYDARZENIA[id].kiedy);
+  return losowy(skutki.length && Math.random() < 0.5 ? skutki : mozliwe);
 }
 
 function opisDrogi({ typ, wrogowie = [] }) {
@@ -35,6 +38,7 @@ const opisRozwidlenia = () => (wyprawa.drogi?.length > 1 ? {
 
 // ---------- Wydarzenia ----------
 
+// Wybór to [tekst, skutek, czy zablokowany, zmiana reputacji]. Więcej wydarzeń jest w reputacja.js.
 // Skutki zmieniają postać i zwracają zdanie o tym, co się stało.
 const zyciePrzez = (czesc) => Math.max(1, Math.round(maksZycie() * czesc));
 // Wydarzenie nigdy nie zabija: zostaje co najmniej 1 życia.
@@ -50,7 +54,7 @@ const dodajWplyw = (rodzaj, ile) => { wyprawa.wplyw = { ...wyprawa.wplyw, [rodza
 
 const WYDARZENIA = {
   kapliczka: { nazwa: "Stara kapliczka", ikona: "🕯️", opis: "Świece palą się, choć nikogo tu nie ma.", wybory: () => [
-    ["Pomódl się (życie +30%)", () => { ulecz(zyciePrzez(0.3)); return "Czujesz spokój i ulgę."; }],
+    ["Pomódl się (życie +30%)", () => { ulecz(zyciePrzez(0.3)); return "Czujesz spokój i ulgę."; }, false, 2],
     ["Złóż ofiarę z krwi (życie −20%, obrażenia +15%)", () => { zran(0.2); dodajWplyw("obrazenia", 0.15); return "Do końca wyprawy zadajesz o 15% więcej obrażeń."; }, postac.zycie <= zyciePrzez(0.2)],
   ] },
   pulapka: { nazwa: "Korytarz pełen pułapek", ikona: "🪤", opis: "Pod płytkami coś tyka.", wybory: () => {
@@ -73,6 +77,13 @@ const WYDARZENIA = {
         wyprawa.mikstury++;
         return "Handlarz polubił cię i daje ci miksturę za darmo.";
       }],
+      [`Okradnij go (szansa ${procent(szansaZe("zrecznosc", 0.4))}, zależy od zręczności)`, () => {
+        if (Math.random() >= szansaZe("zrecznosc", 0.4)) return `Handlarz był szybszy. Tracisz ${zran(0.15)} życia.`;
+        wyprawa.mikstury++;
+        const z = cenaWLochu(15);
+        dodajZloto(z);
+        return `Zabierasz mu miksturę i ${z} złota.`;
+      }, false, -10],
     ];
   } },
   hazardzista: { nazwa: "Kościany hazardzista", ikona: "🎲", opis: "Szkielet stuka kośćmi o stół. „Zagramy?”", wybory: () => {
@@ -98,8 +109,8 @@ const WYDARZENIA = {
       }
       znajdzPrzedmiot(losowyLup("solidny"));
       return "Uwolniony więzień oddaje ci swój sprzęt.";
-    }],
-    ["Idź dalej", () => "Wołanie cichnie za twoimi plecami."],
+    }, false, 6],
+    ["Idź dalej", () => "Wołanie cichnie za twoimi plecami.", false, -4],
   ] },
   ksiega: { nazwa: "Zakurzona księga", ikona: "📖", opis: "Litery same układają się w słowa.", wybory: () => {
     const szansa = szansaZe("inteligencja", 0.45), ile = Math.round(25 * (1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia));
@@ -117,14 +128,15 @@ const WYDARZENIA = {
       dodajWplyw("obrazenia", -0.1);
       znajdzPrzedmiot(losowyLup("rzadki"));
       return "Klątwa minie po tej wyprawie: do tego czasu zadajesz o 10% mniej obrażeń.";
-    }],
-    ["Zostaw grobowiec w spokoju", () => { ulecz(zyciePrzez(0.1)); return "Duch zmarłego dziękuje i leczy część twoich ran."; }],
+    }, false, -6],
+    ["Zostaw grobowiec w spokoju", () => { ulecz(zyciePrzez(0.1)); return "Duch zmarłego dziękuje i leczy część twoich ran."; }, false, 4],
   ] },
 };
 
-async function wybierzWydarzenie(skutek) {
+async function wybierzWydarzenie(skutek, reputacja = 0) {
   const tekst = skutek();
   zapisz(tekst, "nagroda");
+  if (reputacja) zmienReputacje(reputacja);
   if (wyprawa.etap === "walka") return pokazKomnate(); // wydarzenie zamieniło się w zasadzkę
   przejdzDalej(tekst);
 }

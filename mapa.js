@@ -41,7 +41,7 @@ function opisLochu() {
 // Opowieść: przed pierwszym ukończeniem lochu i zaraz po nim.
 function opowiesc() {
   if (wyprawa.etap === "obóz" && !postac.ukonczone[wyprawa.loch]) return loch().wstep;
-  return wyprawa.etap === "zwycięstwo" && wyprawa.stopien === 1 ? loch().final : "";
+  return wyprawa.etap === "zwycięstwo" && (wyprawa.stopien === 1 || loch().zakonczenie) ? (loch().zakonczenie ? zakonczenie() : loch().final) : "";
 }
 
 function plotka() {

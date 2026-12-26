@@ -16,10 +16,11 @@ const TOWARZYSZE = {
 };
 const MAKS_POZIOM_TOWARZYSZA = 10;
 
-// Ceny rosną z postępem w grze, a charyzma je obniża.
-const cenaWMiescie = (podstawa) => Math.max(1, Math.round(podstawa * (1 + (stopienRzemiosla() - 1) * 0.5) * (1 - rabat())));
-const cenaSprzedazy = (p) => Math.round(CENY.sprzedaz[p.jakosc] * (1 + (p.stopien - 1) * 0.5));
-const cenaKupna = (p) => Math.round(cenaSprzedazy(p) * CENY.narzutKupca * (1 - rabat()));
+// Ceny rosną z postępem w grze, a charyzma i dobra reputacja je obniżają.
+const cenaWMiescie = (podstawa) => Math.max(1, Math.round(podstawa * (1 + (stopienRzemiosla() - 1) * 0.5) * (1 - rabat()) * mnoznikCen()));
+const wartosc = (p) => CENY.sprzedaz[p.jakosc] * (1 + (p.stopien - 1) * 0.5);
+const cenaSprzedazy = (p) => Math.round(wartosc(p) * mnoznikPasera());
+const cenaKupna = (p) => Math.round(wartosc(p) * CENY.narzutKupca * (1 - rabat()) * mnoznikCen());
 
 function wejdzDoMiasta() {
   if (!postac.sklep) postac.sklep = Array.from({ length: 4 }, () => stworzPrzedmiot(losowyTyp(), stopienRzemiosla(), losujJakosc("solidny")));
@@ -58,7 +59,7 @@ function sprzedaj(numer) {
 
 // ---------- Kowal ----------
 
-const kosztUlepszenia = (p) => ({ zloto: Math.round(CENY.ulepszenie * p.stopien * (1 - rabat())), ruda: 1 + p.stopien });
+const kosztUlepszenia = (p) => ({ zloto: Math.round(CENY.ulepszenie * p.stopien * (1 - rabat()) * mnoznikCen()), ruda: 1 + p.stopien });
 
 function blokadaUlepszenia(p) {
   const { zloto, ruda } = kosztUlepszenia(p);

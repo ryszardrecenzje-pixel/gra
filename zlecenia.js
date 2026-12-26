@@ -13,10 +13,13 @@ const RODZAJE_ZLECEN = {
   fala: { waga: 1.2, losuj: () => ({ ile: losuj(3, 6) }), opis: (z) => `Wygraj fale na arenie: ${z.ile}` },
   rzemioslo: { waga: 1.4, losuj: () => ({ ile: 2 }), opis: (z) => `Wytwórz sprzęt rzadki lub lepszy: ${z.ile}` },
   wydarzenie: { waga: 1, losuj: () => ({ ile: 3 }), opis: (z) => `Wejdź do nieznanych korytarzy: ${z.ile}` },
+  // Zależne od reputacji (kiedy).
+  dobro: { waga: 2.2, kiedy: () => postac.reputacja >= REPUTACJA.progZlecen, losuj: () => ({ ile: 2 }), opis: (z) => `Prośba wójta: zrób dobre uczynki, ${z.ile}×` },
+  zlo: { waga: 2.6, kiedy: () => postac.reputacja <= -REPUTACJA.progZlecen, losuj: () => ({ ile: 2 }), opis: (z) => `Brudna robota: zrób złe uczynki, ${z.ile}×` },
 };
 
 function noweZlecenie() {
-  const typ = losowy(Object.keys(RODZAJE_ZLECEN).filter((t) => !postac.zlecenia.some((z) => z.typ === t)));
+  const typ = losowy(Object.keys(RODZAJE_ZLECEN).filter((t) => (RODZAJE_ZLECEN[t].kiedy || (() => true))() && !postac.zlecenia.some((z) => z.typ === t)));
   const { waga, losuj: szczegoly } = RODZAJE_ZLECEN[typ];
   return { typ, postep: 0, ...szczegoly(), zloto: Math.round(35 * waga * (1 + (stopienRzemiosla() - 1) * 0.5)), krysztal: Math.round(2 * waga) };
 }

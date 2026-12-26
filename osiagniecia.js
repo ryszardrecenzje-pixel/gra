@@ -16,6 +16,8 @@ const OSIAGNIECIA = {
   smok: { ikona: "🐉", tytul: "Pogromca smoka", opis: "Ukończ Smoczą twierdzę bez użycia mikstury.", nagroda: 200, cel: 1, stan: () => postac.wyczyny.smokBezMikstur || 0 },
   elity: { ikona: "💀", tytul: "Łowca elit", opis: "Pokonaj 10 elitarnych wrogów.", nagroda: 100, cel: 10, stan: () => postac.wyczyny.elity || 0 },
   ciekawski: { ikona: "❓", tytul: "Ciekawski", opis: "Wejdź do 15 nieznanych korytarzy.", nagroda: 60, cel: 15, stan: () => postac.wyczyny.wydarzenia || 0 },
+  swiety: { ikona: "😇", tytul: "Dobre serce", opis: "Zdobądź 70 punktów dobrej reputacji.", nagroda: 200, cel: 70, stan: () => Math.max(0, postac.reputacja) },
+  lotr: { ikona: "😈", tytul: "Czarna owca", opis: "Zdobądź 70 punktów złej reputacji.", nagroda: 200, cel: 70, stan: () => Math.max(0, -postac.reputacja) },
   arena: { ikona: "🏟️", tytul: "Gladiator", opis: "Pokonaj 10. falę na arenie.", nagroda: 100, cel: 10, stan: () => postac.rekordAreny },
   mistrz: { ikona: "👑", tytul: "Mistrz areny", opis: "Pokonaj 20. falę na arenie.", nagroda: 300, cel: 20, stan: () => postac.rekordAreny },
   stroj: { ikona: "✨", tytul: "Elegant", opis: "Załóż 8 przedmiotów epickich lub lepszych.", nagroda: 200, cel: 8,

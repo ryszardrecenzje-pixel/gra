@@ -259,7 +259,7 @@ function akcje() {
     case "przejście": return [
       ...(wyprawa.drogi || [losujDrogi()[0]]).map((d) => [opisDrogi(d), () => nastepnyPokoj(d)]), ["🗺️ Wróć na mapę", wrocNaMape]];
     case "wydarzenie": return WYDARZENIA[wyprawa.wydarzenie].wybory()
-      .map(([tekst, skutek, wylaczony]) => [tekst, () => wybierzWydarzenie(skutek), wylaczony]);
+      .map(([tekst, skutek, wylaczony, reputacja]) => [tekst + (reputacja ? ` · reputacja ${zeZnakiem(reputacja)}` : ""), () => wybierzWydarzenie(skutek, reputacja), wylaczony]);
     case "obóz": return [["Wejdź do lochu", wejdzDoLochu], ["🏘️ Miasto", wejdzDoMiasta], [`🏟️ Arena (rekord: ${postac.rekordAreny})`, wejdzNaArene],
       ...(otchlanOtwarta() ? [[`🌀 Otchłań (rekord: ${postac.rekordOtchlani})`, wejdzDoOtchlani]] : []), nowa];
     case "utrudnienie": return wyprawa.doWyboru.map((id) => [`${UTRUDNIENIA[id].ikona} ${UTRUDNIENIA[id].nazwa}: ${UTRUDNIENIA[id].opis}`, () => wybierzUtrudnienie(id)]);
@@ -354,6 +354,7 @@ function rysuj() {
     return pole;
   }));
   document.body.classList.toggle("w-walce", wyprawa.etap === "walka");
+  rysujReputacje();
   rysujMape();
   rysujMiasto();
   rysujPorade();

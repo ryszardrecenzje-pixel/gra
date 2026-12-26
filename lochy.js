@@ -142,7 +142,7 @@ const LOCHY = {
   tron: {
     nazwa: "Tron Ciszy", opis: "Nawet twoje kroki nie wydają tu dźwięku.", kraina: "polnoc",
     wstep: "Król czeka na końcu długiej sali. Od tego, kim się stajesz, zależy, co mu powiesz.",
-    final: "Wypowiadasz imię Króla i cisza pęka. Na całej Północy ludzie odzyskują głosy.",
+    zakonczenie: true, // tekst zależy od reputacji: zakonczenie() w reputacja.js
     poziom: 40, ranga: 23, trudnosc: 2.3, x: 86, y: 72, podloga: "#3b3550",
     pokoje: [["echo", "echo", "echo"], ["bezimienny", "bezimienny"], "skarb", ["kat", "echo", "bezimienny"], "krolCiszy"],
     tajny: { boss: "cien", warunek: "wyrazisty", plotka: "Twój cień wyjdzie z lustra, gdy świat wyrobi sobie o tobie zdanie: dobre albo złe (reputacja co najmniej 30 lub −30)." },
