@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="11">
+<html lang="pl" data-wersja="12">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,12 +57,9 @@
     --bok: 96px;
     position: relative; height: 230px; margin-bottom: 12px; overflow: hidden;
     border: 2px solid #0d0a12; border-radius: 6px;
-    background:
-      linear-gradient(#000a, #0000 50%),
-      repeating-linear-gradient(90deg, #0003 0 2px, #0000 2px 48px),
-      repeating-linear-gradient(#0003 0 2px, #0000 2px 48px),
-      var(--podloga, #6b6478);
+    background: #17111d;
   }
+  #tlo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .na-polu { position: absolute; bottom: calc(var(--bok) * var(--rzad, .375)); width: calc(var(--bok) * var(--rozmiar, 1)); }
   .na-polu::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -5px; height: 12px; border-radius: 50%; background: #0006; }
   .na-polu canvas { position: relative; width: 100%; animation: oddech 1.1s steps(2) infinite; }
@@ -87,7 +84,7 @@
   .mrok { background: radial-gradient(#fff, #c78bff 40%, #4b1f8a 80%); box-shadow: 0 0 16px 6px #7a3fd0; }
   .lod { background: radial-gradient(#fff, #a5ecff 45%, #3f8fe0 80%); box-shadow: 0 0 18px 7px #6ccbff; }
   .efekt { position: absolute; z-index: 2; pointer-events: none; }
-  .ciecie { top: 40%; left: -10%; width: 120%; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px #cfe6ff; }
+  .ciecie { inset: 5% 0; border-radius: 50%; border: 0 solid #fff; border-right-width: 9px; filter: drop-shadow(0 0 6px #cfe6ff); }
   .wybuch { inset: 15%; border-radius: 50%; }
 
   /* Porady, ustawienia i plecak */
@@ -173,6 +170,12 @@
   #miejsca-przepisow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   #miejsca-przepisow button { flex: 1 1 90px; padding: 6px 8px; font-size: .92rem; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
   #miejsca-przepisow button[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
+  #opowiesc { max-width: 60ch; margin: 4px auto 12px; font-family: Georgia, serif; font-size: 1.05rem; color: #e8d9b0; }
+  #zestawy li { display: flex; flex-direction: column; margin-top: 8px; font-size: .95rem; }
+  #zestawy strong { color: var(--zloty); }
+  .aktywny { color: #9df08a; }
+  #osiagniecia { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  #osiagniecia .przedmiot { align-content: center; }
   #plotka { color: #c9b3f5; font-style: italic; }
   .przedmiot.puste { opacity: .7; border-style: dashed; }
   .przedmiot-ikona { font-size: 1.9rem; text-align: center; }
@@ -218,7 +221,7 @@
     #zakladki { gap: 4px; flex-wrap: wrap; }
 
     #zakladki button { flex: 1 1 auto; padding: 8px 4px; font-size: .9rem; }
-    #wybor, #drzewko, #miasto, .dwie-kolumny, #przepisy { grid-template-columns: 1fr; }
+    #osiagniecia, #wybor, #drzewko, #miasto, .dwie-kolumny, #przepisy { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .na-polu canvas, .zamach { animation: none !important; }
@@ -252,12 +255,14 @@
       <div id="miejsca"></div>
     </div>
     <div id="pole" aria-hidden="true">
+      <canvas id="tlo"></canvas>
       <div id="bohater" class="na-polu"><progress></progress><canvas></canvas></div>
       <div id="towarzysz" class="na-polu" hidden><canvas></canvas></div>
       <div id="wrogowie"></div>
     </div>
     <h2 id="scena-tytul"></h2>
     <p id="scena-opis" class="przygaszony"></p>
+    <p id="opowiesc" hidden></p>
     <p id="plotka"></p>
     <div id="porada" hidden>
       <span id="porada-tekst"></span>
@@ -299,6 +304,7 @@
       <button data-zakladka="ekwipunek">Ekwipunek</button>
       <button data-zakladka="umiejetnosci" id="zakladka-przycisk-umiejetnosci">Umiejętności</button>
       <button data-zakladka="rzemioslo">Rzemiosło</button>
+      <button data-zakladka="osiagniecia">Osiągnięcia</button>
       <button data-zakladka="pomoc">Pomoc</button>
     </div>
 
@@ -308,6 +314,7 @@
         <div>
           <h2>Założone</h2>
           <ul id="zalozone"></ul>
+          <ul id="zestawy"></ul>
         </div>
         <div>
           <h2 id="plecak-tytul"></h2>
@@ -342,6 +349,11 @@
       <ul id="przepisy"></ul>
     </div>
 
+    <div class="zakladka" id="zakladka-osiagniecia">
+      <h2 id="osiagniecia-tytul"></h2>
+      <ul id="osiagniecia"></ul>
+    </div>
+
     <div class="zakladka" id="zakladka-pomoc">
       <div class="dwie-kolumny">
         <div>
@@ -364,21 +376,23 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=11"></script>
-<script src="umiejetnosci.js?v=11"></script>
-<script src="zapis.js?v=11"></script>
-<script src="grafika.js?v=11"></script>
-<script src="animacje.js?v=11"></script>
-<script src="statystyki.js?v=11"></script>
-<script src="przedmioty.js?v=11"></script>
-<script src="ekwipunek.js?v=11"></script>
-<script src="lochy.js?v=11"></script>
-<script src="mapa.js?v=11"></script>
-<script src="wydarzenia.js?v=11"></script>
-<script src="miasto.js?v=11"></script>
-<script src="arena.js?v=11"></script>
-<script src="walka.js?v=11"></script>
-<script src="pomoc.js?v=11"></script>
-<script src="gra.js?v=11"></script>
+<script src="dane.js?v=12"></script>
+<script src="umiejetnosci.js?v=12"></script>
+<script src="zapis.js?v=12"></script>
+<script src="grafika.js?v=12"></script>
+<script src="animacje.js?v=12"></script>
+<script src="statystyki.js?v=12"></script>
+<script src="przedmioty.js?v=12"></script>
+<script src="ekwipunek.js?v=12"></script>
+<script src="lochy.js?v=12"></script>
+<script src="mapa.js?v=12"></script>
+<script src="wydarzenia.js?v=12"></script>
+<script src="miasto.js?v=12"></script>
+<script src="arena.js?v=12"></script>
+<script src="osiagniecia.js?v=12"></script>
+<script src="tla.js?v=12"></script>
+<script src="walka.js?v=12"></script>
+<script src="pomoc.js?v=12"></script>
+<script src="gra.js?v=12"></script>
 </body>
 </html>

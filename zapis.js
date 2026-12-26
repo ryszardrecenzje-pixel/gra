@@ -68,8 +68,8 @@ function przeniesZWersji5(stan) {
   stan.wersja = 6;
 }
 
-// Pola dodane razem z miastem i areną.
-const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0 });
+// Pola dodane razem z miastem, areną i osiągnięciami.
+const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null });
 
 // W wersji 6 nie było złota ani miasta. Starsze postacie dostają go trochę na początek.
 function przeniesZWersji6(stan) {
@@ -88,6 +88,7 @@ function stanZTekstu(tekst) {
     if (stan.wersja === 4) przeniesZWersji4(stan);
     if (stan.wersja === 5) przeniesZWersji5(stan);
     if (stan.wersja === 6) przeniesZWersji6(stan);
+    stan.postac = { ...NOWA_POSTAC_W_MIESCIE(), ...stan.postac };
     return stan.wersja === 7 && poprawnaPostac(stan.postac) && LOCHY[stan.wyprawa.loch] ? stan : null;
   } catch {
     return null;

@@ -145,3 +145,13 @@ const SPRZET = {
     ["totem", "amulet", "🗿", "Kamienny totem", "O1 S1 W1"],
   ),
 };
+
+// Zestawy: rzadki lub lepszy sprzęt z lochu należy do zestawu tego lochu.
+// Premie za kolejne progi sumują się. Rodzaje premii są opisane w umiejetnosci.js.
+const ZESTAWY = {
+  krypta: { nazwa: "Zestaw Króla", progi: { 2: { opis: "życie +5%", premie: { zycieProc: 0.05 } }, 4: { opis: "pancerz +5%", premie: { pancerz: 0.05 } }, 6: { opis: "życie +15%", premie: { zycieProc: 0.15 } } } },
+  jaskinia: { nazwa: "Zestaw Pająka", progi: { 2: { opis: "trucizna przy trafieniu +8%", premie: { zatrucie: 0.08 } }, 4: { opis: "unik +4%", premie: { unik: 0.04 } }, 6: { opis: "siła trucizny +60%", premie: { mocTrucizny: 0.6 } } } },
+  swiatynia: { nazwa: "Zestaw Głębin", progi: { 2: { opis: "życie +5%", premie: { zycieProc: 0.05 } }, 4: { opis: "leczenie po zabójstwie +4%", premie: { leczenieProc: 0.04 } }, 6: { opis: "wampiryzm +6%", premie: { wampiryzm: 0.06 } } } },
+  kuznia: { nazwa: "Zestaw Żaru", progi: { 2: { opis: "obrażenia +5%", premie: { obrazenia: 0.05 } }, 4: { opis: "oddawane obrażenia +20%", premie: { kolce: 0.2 } }, 6: { opis: "obrażenia +12%", premie: { obrazenia: 0.12 } } } },
+  twierdza: { nazwa: "Zestaw Smoka", progi: { 2: { opis: "krytyk +5%", premie: { krytyk: 0.05 } }, 4: { opis: "obrażenia +8%", premie: { obrazenia: 0.08 } }, 6: { opis: "krytyki o 50% mocniejsze", premie: { mnoznikKrytyka: 0.5 } } } },
+};

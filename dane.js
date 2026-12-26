@@ -66,6 +66,8 @@ const ZASADY = {
   redukcjaObrony: 0.7,         // Obrona zmniejsza obrażenia w tej turze o 70%
   coIleZamach: 3,              // boss co trzecią turę szykuje potężny cios
   mnoznikZamachu: 3,           // tyle razy mocniejszy jest potężny cios
+  silaSzalu: 1.25,             // tyle razy mocniej bije boss w szale (faza w lochy.js)
+  regeneracjaBossa: 0.2,
   wrogWGrupie: [               // siła jednego wroga, gdy jest ich 1, 2 lub 3
     { zycie: 1, atak: 1 },
     { zycie: 0.75, atak: 0.75 },

@@ -37,6 +37,12 @@ function opisLochu() {
   return `${opis} Sugerowany poziom postaci: ${poziom}.${ostrzezenie}`;
 }
 
+// Opowieść: przed pierwszym ukończeniem lochu i zaraz po nim.
+function opowiesc() {
+  if (wyprawa.etap === "obóz" && !postac.ukonczone[wyprawa.loch]) return loch().wstep;
+  return wyprawa.etap === "zwycięstwo" && wyprawa.stopien === 1 ? loch().final : "";
+}
+
 function plotka() {
   const { tajny } = loch();
   return postac.tajne[wyprawa.loch]
@@ -46,9 +52,11 @@ function plotka() {
 
 function rysujMape() {
   const naMapie = wyprawa.etap === "obóz";
+  element("opowiesc").textContent = opowiesc();
+  element("opowiesc").hidden = !opowiesc();
   element("mapa").hidden = !naMapie;
   element("pole").hidden = naMapie || wyprawa.etap === "miasto";
-  element("pole").style.setProperty("--podloga", wyprawa.arena ? ARENA.podloga : loch().podloga);
+  narysujTlo(element("tlo"), wyprawa.arena ? "arena" : wyprawa.loch, wyprawa.arena ? ARENA.podloga : loch().podloga);
   element("plotka").hidden = !naMapie;
   if (!naMapie) return;
   element("plotka").textContent = plotka();

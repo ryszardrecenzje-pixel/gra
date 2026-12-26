@@ -47,7 +47,27 @@ function losujJakosc(najmniej = "zwykly") {
   return mozliwe[Math.max(0, wagi.findIndex((w) => (los -= w) < 0))];
 }
 
-const losowyLup = (najmniej) => stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc(najmniej));
+function losowyLup(najmniej) {
+  const p = stworzPrzedmiot(losowyTyp(), wyprawa.ranga, losujJakosc(najmniej));
+  if (!["zwykly", "solidny"].includes(p.jakosc)) p.zestaw = wyprawa.arena ? losowy(Object.keys(ZESTAWY)) : wyprawa.loch;
+  return p;
+}
+
+// Progi zestawów, które są teraz aktywne.
+const aktywneProgi = () => Object.entries(czesciZestawu()).flatMap(([id, ile]) =>
+  Object.entries(ZESTAWY[id].progi).filter(([prog]) => ile >= prog).map(([, p]) => p));
+const premiaZestawow = (rodzaj) => aktywneProgi().reduce((suma, p) => suma + (p.premie[rodzaj] || 0), 0);
+const opisZestawu = (p) => (p.zestaw ? `◈ ${ZESTAWY[p.zestaw].nazwa}` : "");
+
+function rysujZestawy() {
+  element("zestawy").replaceChildren(...Object.entries(czesciZestawu()).map(([id, ile]) => {
+    const wiersz = napis("li", "");
+    wiersz.append(napis("strong", `◈ ${ZESTAWY[id].nazwa}: ${ile} cz.`), ...Object.entries(ZESTAWY[id].progi)
+      .map(([prog, { opis }]) => napis("span", `${ile >= prog ? "✔" : "○"} ${prog} części: ${opis}`, ile >= prog ? "aktywny" : "przygaszony")));
+    return wiersz;
+  }));
+}
+
 
 // Dodaje przedmiot do plecaka, a gdy brakuje miejsca, rozbiera go na materiały.
 function znajdzPrzedmiot(przedmiot, zawszeZachowaj = false) {
@@ -89,6 +109,7 @@ function dodajMaterialy(lista) {
 // Zmiana sprzętu nie leczy: po zdjęciu życie najwyżej spada do nowego maksimum.
 function poZmianieSprzetu() {
   postac.zycie = Math.min(postac.zycie, maksZycie());
+  sprawdzOsiagniecia();
   rysuj();
   zapiszPostep();
 }
@@ -226,15 +247,16 @@ function rysujEkwipunek() {
     const p = postac.ekwipunek[miejsce];
     if (!p) return kartaPrzedmiotu("➖", nazwaMiejsca, ["Puste miejsce"], [], "puste");
     const { nazwa, ikona } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${nazwaMiejsca}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p)], [
+    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${nazwaMiejsca}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p)], [
       przyciskSprzetu("Zdejmij", "Zdejmij: " + nazwa, "zdejmij-" + miejsce, () => zdejmij(miejsce), wWalce() || plecakPelny()),
     ], "zalozony j-" + p.jakosc);
   }));
 
+  rysujZestawy();
   element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
   element("plecak").replaceChildren(...ulozonyPlecak().map(([p, i]) => {
     const { nazwa, ikona, miejsce } = wzorPrzedmiotu(p);
-    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), porownanie(p)], [
+    return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p), porownanie(p)], [
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
       przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce() || p.blokada),
       przyciskSprzetu(p.blokada ? "🔒" : "🔓", (p.blokada ? "Odblokuj: " : "Zablokuj przed rozebraniem: ") + nazwa, "blokada-" + i, () => przelaczBlokade(i), false),

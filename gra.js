@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "11";
+const WERSJA = "12";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -37,7 +37,6 @@ function wczytajPostac(stan) {
 function rozpocznij(powitanie) {
   element("dziennik").replaceChildren();
   zapisz(powitanie);
-  narysuj(element("bohater").querySelector("canvas"), postac.klasa);
   pokazEkran(true);
   return wykonaj(pokazKomnate, -1);
 }
@@ -144,6 +143,7 @@ async function nastepnyPokoj(droga = losujDrogi()[0]) {
     zapisz("Znajdujesz zakurzoną skrzynię.");
   } else if (droga.typ === "wydarzenie") {
     Object.assign(wyprawa, { etap: "wydarzenie", wydarzenie: droga.id, byleWydarzenia: [...(wyprawa.byleWydarzenia || []), droga.id] });
+    dodajWyczyn("wydarzenia");
     zapisz(WYDARZENIA[droga.id].nazwa + ". " + WYDARZENIA[droga.id].opis);
   } else {
     rozpocznijWalke(droga.wrogowie, droga.typ === "elita");
@@ -223,7 +223,7 @@ const SCENY = {
     const cechy = (PRZECIWNICY[w.id].zDystansu ? " Strzela z daleka." : "") + (PRZECIWNICY[w.id].ciezki && klasa().dystans ? " Nie da się go odepchnąć." : "");
     const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}.`;
     return [`${wyprawa.wrogowie.length > 1 ? "Cel: " : ""}${w.nazwa}, ${w.zycie} / ${w.maksZycie} życia`,
-      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + cechy + stany];
+      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + (w.poFazie && PRZECIWNICY[w.id].faza === "szal" ? " 🔥 W szale." : "") + cechy + stany];
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "wydarzenie": () => [WYDARZENIA[wyprawa.wydarzenie].nazwa, WYDARZENIA[wyprawa.wydarzenie].opis],
@@ -268,6 +268,7 @@ async function wykonaj(dzialanie, numer) {
     await dzialanie();
   } finally {
     zajete = false;
+    sprawdzOsiagniecia();
     rysuj();
     zapiszPostep();
   }
@@ -313,7 +314,7 @@ function rysuj() {
   if (!wyprawa.etap) return;
   const wybrany = document.activeElement?.dataset.klucz;
   rysujZycie();
-  element("postac-nazwa").textContent = `${klasa().nazwa}, poziom ${postac.poziom}`;
+  element("postac-nazwa").textContent = `${klasa().nazwa}, poziom ${postac.poziom}` + opisTytulu();
   ustawPasek(element("doswiadczenie"), postac.doswiadczenie, progPoziomu());
   element("doswiadczenie-opis").textContent = `${postac.doswiadczenie} / ${progPoziomu()}`;
   element("zloto").textContent = `🪙 Złoto: ${postac.zloto}` + opisWplywu();
@@ -341,7 +342,9 @@ function rysuj() {
   rysujMiasto();
   rysujPorade();
   rysujDrzewko();
+  narysujBohatera();
   rysujEkwipunek();
+  rysujOsiagniecia();
   rysujRzemioslo();
   if (wybrany) document.querySelector(`[data-klucz="${wybrany}"]`)?.focus({ preventScroll: true });
 

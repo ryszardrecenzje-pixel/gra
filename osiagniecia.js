@@ -1,0 +1,52 @@
+// Osiągnięcia: jednorazowa nagroda w złocie i tytuł, który można nosić przy nazwie postaci.
+
+const czesciZestawu = () => Object.values(postac.ekwipunek).reduce((ile, p) => (p?.zestaw ? { ...ile, [p.zestaw]: (ile[p.zestaw] || 0) + 1 } : ile), {});
+const najlepszyTowarzysz = () => Math.max(0, ...Object.values(postac.towarzysze).map((t) => t.poziom));
+
+const OSIAGNIECIA = {
+  poczatek: { ikona: "🩸", tytul: "Nowicjusz", opis: "Pokonaj pierwszego wroga.", nagroda: 10, cel: 1, stan: () => postac.zabojstwa },
+  setka: { ikona: "⚔️", tytul: "Weteran", opis: "Pokonaj 100 wrogów.", nagroda: 60, cel: 100, stan: () => postac.zabojstwa },
+  tysiac: { ikona: "🗡️", tytul: "Postrach lochów", opis: "Pokonaj 500 wrogów.", nagroda: 250, cel: 500, stan: () => postac.zabojstwa },
+  lochy: { ikona: "🗺️", tytul: "Odkrywca", opis: "Ukończ każdy loch.", nagroda: 200, cel: 5, stan: () => Object.keys(postac.ukonczone).length },
+  sekrety: { ikona: "🔮", tytul: "Łowca tajemnic", opis: "Pokonaj wszystkich ukrytych bossów.", nagroda: 300, cel: 5, stan: () => Object.keys(postac.tajne).length },
+  smok: { ikona: "🐉", tytul: "Pogromca smoka", opis: "Ukończ Smoczą twierdzę bez użycia mikstury.", nagroda: 200, cel: 1, stan: () => postac.wyczyny.smokBezMikstur || 0 },
+  elity: { ikona: "💀", tytul: "Łowca elit", opis: "Pokonaj 10 elitarnych wrogów.", nagroda: 100, cel: 10, stan: () => postac.wyczyny.elity || 0 },
+  ciekawski: { ikona: "❓", tytul: "Ciekawski", opis: "Wejdź do 15 nieznanych korytarzy.", nagroda: 60, cel: 15, stan: () => postac.wyczyny.wydarzenia || 0 },
+  arena: { ikona: "🏟️", tytul: "Gladiator", opis: "Pokonaj 10. falę na arenie.", nagroda: 100, cel: 10, stan: () => postac.rekordAreny },
+  mistrz: { ikona: "👑", tytul: "Mistrz areny", opis: "Pokonaj 20. falę na arenie.", nagroda: 300, cel: 20, stan: () => postac.rekordAreny },
+  stroj: { ikona: "✨", tytul: "Elegant", opis: "Załóż 8 przedmiotów epickich lub legendarnych.", nagroda: 200, cel: 8,
+    stan: () => Object.values(postac.ekwipunek).filter((p) => ["epicki", "legendarny"].includes(p?.jakosc)).length },
+  zestaw: { ikona: "◈", tytul: "Kolekcjoner", opis: "Załóż 6 części jednego zestawu.", nagroda: 150, cel: 6, stan: () => Math.max(0, ...Object.values(czesciZestawu())) },
+  przyjaciel: { ikona: "🐾", tytul: "Przyjaciel zwierząt i duchów", opis: "Rozwiń towarzysza do 10. poziomu.", nagroda: 150, cel: 10, stan: najlepszyTowarzysz },
+};
+
+const dodajWyczyn = (id) => { postac.wyczyny[id] = (postac.wyczyny[id] || 0) + 1; };
+
+function sprawdzOsiagniecia() {
+  for (const [id, { ikona, tytul, nagroda, cel, stan }] of Object.entries(OSIAGNIECIA)) {
+    if (postac.osiagniecia[id] || stan() < cel) continue;
+    postac.osiagniecia[id] = true;
+    zapisz(`Osiągnięcie: ${ikona} ${tytul}!`, "nagroda");
+    dodajZloto(nagroda);
+  }
+}
+
+const opisTytulu = () => (postac.tytul ? ` · ${OSIAGNIECIA[postac.tytul].tytul}` : "");
+
+function wybierzTytul(id) {
+  if (zajete) return;
+  postac.tytul = postac.tytul === id ? null : id;
+  rysuj();
+  zapiszPostep();
+}
+
+function rysujOsiagniecia() {
+  const zdobyte = Object.keys(postac.osiagniecia).length, wszystkie = Object.keys(OSIAGNIECIA).length;
+  element("osiagniecia-tytul").textContent = `Osiągnięcia (${zdobyte} / ${wszystkie})`;
+  element("osiagniecia").replaceChildren(...Object.entries(OSIAGNIECIA).map(([id, o]) => {
+    const mam = postac.osiagniecia[id];
+    return kartaPrzedmiotu(o.ikona, o.tytul, [o.opis, mam ? "Zdobyte" : `Postęp: ${Math.min(o.stan(), o.cel)} / ${o.cel}. Nagroda: ${o.nagroda} 🪙`],
+      mam ? [przyciskSprzetu(postac.tytul === id ? "Zdejmij tytuł" : "Noś tytuł", "Tytuł: " + o.tytul, "tytul-" + id, () => wybierzTytul(id), zajete)] : [],
+      mam ? "j-legendarny" : "puste");
+  }));
+}

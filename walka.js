@@ -4,8 +4,8 @@
 const zywi = () => wyprawa.wrogowie.map((w, i) => i).filter((i) => wyprawa.wrogowie[i].zycie > 0);
 const polaWrogow = () => element("wrogowie").children;
 
-function stworzWrogow(lista) {
-  const grupa = ZASADY.wrogWGrupie[lista.length - 1];
+function stworzWrogow(lista, wIlu = lista.length) {
+  const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
   return lista.map((id, i) => {
     const wzor = PRZECIWNICY[id];
@@ -271,6 +271,30 @@ async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
   }
   if (!zywi().length) return koniecWalki();
   poprawCel();
+  await sprawdzFazy();
+}
+
+// Boss, który stracił połowę życia, raz zmienia sposób walki.
+async function sprawdzFazy() {
+  for (const i of zywi()) {
+    const w = wyprawa.wrogowie[i], { faza } = PRZECIWNICY[w.id];
+    if (!faza || w.poFazie || w.zycie > w.maksZycie / 2) continue;
+    w.poFazie = true;
+    if (faza === "szal") {
+      w.atak = w.atak.map((a) => Math.round(a * ZASADY.silaSzalu));
+      zapisz(`${w.nazwa} wpada w szał! Jego ciosy są mocniejsze.`, "rana");
+    } else if (faza === "regeneracja") {
+      w.zycie += Math.round(w.maksZycie * ZASADY.regeneracjaBossa);
+      zapisz(`${w.nazwa} odzyskuje część życia!`, "rana");
+    } else {
+      if (wyprawa.wrogowie.length + faza.length > 3) continue;
+      wyprawa.wrogowie.push(...stworzWrogow(faza, 3));
+      zapisz(`${w.nazwa} wzywa pomoc!`, "rana");
+      postawWrogow();
+    }
+    rysujZycie();
+    await dymek(polaWrogow()[i], { szal: "Szał!", regeneracja: "Regeneracja!" }[faza] || "Do mnie!", "krytyk");
+  }
 }
 
 async function dzialanieTrucizny() {
@@ -370,6 +394,7 @@ async function pochowajPokonanych() {
 
 function nagrodaZaZabojstwo(wrog) {
   postac.zabojstwa++;
+  if (wrog.elita) dodajWyczyn("elity");
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
   dodajMaterialy(Object.fromEntries(Object.entries(PRZECIWNICY[wrog.id].lupy)
     .map(([id, zakres]) => [id, losuj(...zakres)]).filter(([, ile]) => ile > 0)));
@@ -396,6 +421,7 @@ function koniecWalki() {
     return;
   }
   postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
+  if (wyprawa.loch === "twierdza" && WARUNKI.bezMikstur()) dodajWyczyn("smokBezMikstur");
   const odkryty = WARUNKI[loch().tajny.warunek]();
   if (odkryty) zapisz("Ściana odsuwa się ze zgrzytem. Za nią jest ukryta komnata!", "nagroda");
   wyprawa.etap = odkryty ? "tajemne" : "zwycięstwo";
@@ -419,5 +445,5 @@ function zostawUkrytaKomnate() {
 
 // Legendarny przedmiot trafia do plecaka nawet wtedy, gdy plecak jest pełny.
 function dajLegende() {
-  znajdzPrzedmiot(stworzPrzedmiot(losowyTyp(), wyprawa.ranga + 1, "legendarny"), true);
+  znajdzPrzedmiot({ ...stworzPrzedmiot(losowyTyp(), wyprawa.ranga + 1, "legendarny"), zestaw: wyprawa.loch }, true);
 }

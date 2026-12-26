@@ -21,6 +21,10 @@ async function atakWrecz(kto, cel, trafienie) {
   const kierunek = Math.sign(cel.offsetLeft - kto.offsetLeft);
   const wDol = cel.offsetTop + cel.offsetHeight - kto.offsetTop - kto.offsetHeight;
   const droga = `translate(${cel.offsetLeft - kto.offsetLeft - kierunek * kto.offsetWidth * 0.6}px, ${wDol}px)`;
+  // Postać odchyla się do zamachu i pochyla przy ciosie.
+  animuj(kto.querySelector("canvas"), [
+    { rotate: "0deg" }, { rotate: `${-kierunek * 14}deg`, offset: 0.25 }, { rotate: `${kierunek * 20}deg`, offset: 0.5 }, { rotate: "0deg" },
+  ], 560);
   await animuj(kto, [
     { transform: "none" },
     { transform: `translate(${-kierunek * 10}px, 0)`, offset: 0.35 },

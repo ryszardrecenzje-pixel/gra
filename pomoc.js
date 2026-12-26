@@ -4,6 +4,8 @@
 
 // Pokazujemy pierwszą pasującą poradę, której gracz jeszcze nie potwierdził.
 const PORADY = [
+  { id: "faza", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.some((w) => w.zycie > 0 && w.poFazie),
+    tekst: "Boss stracił połowę życia i walczy teraz inaczej: wpada w szał, leczy się albo wzywa pomoc. Zostaw sobie energię na tę chwilę." },
   { id: "zamach", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.some((w) => w.zycie > 0 && w.zamach),
     tekst: "Wróg z ❗ bierze zamach. Jego następny cios będzie 3 razy mocniejszy. Użyj teraz Obrony!" },
   { id: "energia", kiedy: () => wWalceTeraz() && wyprawa.energia < ZASADY.energiaAtaku * 2,

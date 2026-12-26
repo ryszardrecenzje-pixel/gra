@@ -145,7 +145,7 @@ function rysujMiasto() {
       [zakup("Kup", "kup-miksture", cenaMikstury, () => zaplac(cenaMikstury, () => postac.zapas++), postac.zapas >= MAKS_ZAPAS)]),
     ...(postac.sklep || []).map((p, i) => {
       const { ikona, miejsce } = wzorPrzedmiotu(p);
-      return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), porownanie(p), plecakPelny() ? "Plecak jest pełny" : ""],
+      return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), opisZestawu(p), porownanie(p), plecakPelny() ? "Plecak jest pełny" : ""],
         [zakup("Kup", "kup-" + i, cenaKupna(p), () => kup(i), plecakPelny())], "j-" + p.jakosc);
     }));
 
