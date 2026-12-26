@@ -56,14 +56,14 @@ const MATERIALY_IKONY = {
 
 // Ustawia kształt na środku, a mały powiększa dwa razy.
 function wysrodkuj(obraz) {
-  const { data } = obraz.getContext("2d").getImageData(0, 0, 24, 24), xs = [], ys = [];
-  for (let i = 0; i < 576; i++) if (data[i * 4 + 3]) { xs.push(i % 24); ys.push(Math.floor(i / 24)); }
+  const n = 24 * SKALA, { data } = obraz.getContext("2d").getImageData(0, 0, n, n), xs = [], ys = [];
+  for (let i = 0; i < n * n; i++) if (data[i * 4 + 3]) { xs.push(i % n); ys.push(Math.floor(i / n)); }
   const x = Math.min(...xs), y = Math.min(...ys), s = Math.max(...xs) - x + 1, w = Math.max(...ys) - y + 1;
-  const razy = Math.max(s, w) <= 14 ? 24 / Math.max(12, s, w) : 1;
+  const razy = Math.max(s, w) <= n * 0.6 ? n / Math.max(n / 2, s, w) : 1;
   const wynik = document.createElement("canvas"), p = wynik.getContext("2d");
-  wynik.width = wynik.height = 24;
+  wynik.width = wynik.height = n;
   p.imageSmoothingEnabled = false;
-  p.drawImage(obraz, x, y, s, w, Math.round(12 - s * razy / 2), Math.round(12 - w * razy / 2), Math.round(s * razy), Math.round(w * razy));
+  p.drawImage(obraz, x, y, s, w, Math.round(n / 2 - s * razy / 2), Math.round(n / 2 - w * razy / 2), Math.round(s * razy), Math.round(w * razy));
   return wynik;
 }
 
@@ -76,7 +76,7 @@ function ikona(klucz, rysuj) {
     obrazkiIkon.set(klucz, wysrodkuj(gotowyObraz(o)));
   }
   const plotno = document.createElement("canvas");
-  plotno.width = plotno.height = 24;
+  plotno.width = plotno.height = 24 * SKALA;
   plotno.className = "ikona";
   plotno.getContext("2d").drawImage(obrazkiIkon.get(klucz), 0, 0);
   return plotno;

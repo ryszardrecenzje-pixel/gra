@@ -92,9 +92,33 @@ const publicznosc = (p) => {
 function narysujTlo(plotno, motyw, podloga) {
   if (plotno.dataset.motyw === motyw) return;
   plotno.dataset.motyw = motyw;
-  plotno.width = TLO.szerokosc;
-  plotno.height = TLO.wysokosc;
-  const p = plotno.getContext("2d"), { sciana, fuga, ozdoby } = MOTYWY[motyw];
+  const male = document.createElement("canvas");
+  male.width = TLO.szerokosc;
+  male.height = TLO.wysokosc;
+  narysujMotyw(male.getContext("2d"), motyw, podloga);
+  dopracujTlo(plotno, wygladz(wygladz(male)));
+}
+
+// Cieniowanie, faktura i głębia na wygładzonym tle.
+function dopracujTlo(plotno, obraz) {
+  const s = plotno.width = obraz.width, w = plotno.height = obraz.height, p = plotno.getContext("2d"), mur = w * TLO.sciana / TLO.wysokosc;
+  p.drawImage(obraz, 0, 0);
+  const cien = (y, ile, od, doKoloru) => { const g = p.createLinearGradient(0, y, 0, y + ile); g.addColorStop(0, od); g.addColorStop(1, doKoloru); p.fillStyle = g; p.fillRect(0, y, s, ile); };
+  cien(0, mur * 0.6, "#0a061470", "#0a061400");
+  cien(mur * 0.7, mur * 0.3, "#0a061400", "#0a061450");
+  cien(mur, (w - mur) * 0.35, "#0a061466", "#0a061400");
+  cien(mur + (w - mur) * 0.4, (w - mur) * 0.6, "#fff3d000", "#fff3d01c");
+  // Perspektywa posadzki: im bliżej, tym większe płyty.
+  p.fillStyle = "#0a06141f";
+  for (let i = 1; i < 6; i++) p.fillRect(0, Math.round(mur + (w - mur) * (i / 6) ** 1.7), s, 1);
+  p.strokeStyle = "#0a06141a";
+  for (let x = -14; x <= 14; x++) { p.beginPath(); p.moveTo(s / 2 + x * 26, mur); p.lineTo(s / 2 + x * 58, w); p.stroke(); }
+  // Drobna faktura kamienia.
+  for (let i = 0; i < 4200; i++) { p.fillStyle = i % 2 ? "#0000000f" : "#ffffff0d"; p.fillRect(Math.floor(ziarno(i) * s), Math.floor(ziarno(i + 7000) * w), 2, 1); }
+}
+
+function narysujMotyw(p, motyw, podloga) {
+  const { sciana, fuga, ozdoby } = MOTYWY[motyw];
   prostokat(p, sciana, 0, 0, TLO.szerokosc, TLO.sciana);
   for (let y = 0; y < TLO.sciana; y += 4) {
     prostokat(p, fuga, 0, y + 3, TLO.szerokosc, 1);

@@ -92,8 +92,10 @@
     background: #17111d;
   }
   #tlo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #nastroj, #swiatlo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #swiatlo { z-index: 7; }
   .na-polu { position: absolute; bottom: calc(var(--bok) * var(--rzad, .375)); width: calc(var(--bok) * var(--rozmiar, 1)); }
-  .na-polu::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -5px; height: 12px; border-radius: 50%; background: #0006; }
+  .na-polu::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -5px; height: 12px; border-radius: 50%; background: radial-gradient(#000a, #0005 55%, transparent 72%); }
   .na-polu { aspect-ratio: 1; }
   .na-polu canvas { position: absolute; left: -25%; bottom: 0; width: 150%; }
   #efekty { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
@@ -258,7 +260,7 @@
   #bieglosci progress::-moz-progress-bar { background: #6fc26a; }
 
   #punkty-umiejetnosci { color: var(--zloty); font-weight: 600; }
-  #drzewko { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 24px 16px; }
+  #drzewko { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 24px 12px; }
   .galaz h3 { padding: 8px; background: var(--tlo); border-radius: 8px; margin-bottom: 12px !important; }
   #drogi button { flex: 1 1 130px; min-height: 44px; }
   #drogi .wolne::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--zloty); }
@@ -402,6 +404,8 @@
     </div>
     <div id="pole" aria-hidden="true">
       <canvas id="tlo"></canvas>
+      <canvas id="nastroj"></canvas>
+      <div id="swiatlo"></div>
       <div id="bohater" class="na-polu"><progress></progress><canvas></canvas></div>
       <div id="towarzysz" class="na-polu" hidden><canvas></canvas></div>
       <div id="towarzysz-2" class="na-polu" hidden><canvas></canvas></div>
@@ -658,6 +662,7 @@
 <script src="druzyna.js?v=24"></script>
 <script src="oboz.js?v=24"></script>
 <script src="tla.js?v=24"></script>
+<script src="nastroj.js?v=24"></script>
 <script src="krainy.js?v=24"></script>
 <script src="zywioly.js?v=24"></script>
 <script src="rozwoj.js?v=24"></script>

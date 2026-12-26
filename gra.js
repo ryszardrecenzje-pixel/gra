@@ -525,6 +525,7 @@ przygotujDzwiek();
 przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();
+uruchomNastroj();
 przygotujWarsztat();
 element("rozdaj-automatycznie").onclick = rozdajAutomatycznie;
 element("auto-walka").onclick = przelaczAuto;

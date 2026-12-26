@@ -258,7 +258,7 @@ const LOCHY = {
     nazwa: "Cmentarz komet", opis: "Każda kometa kiedyś gdzieś dolatuje. To jest to miejsce.", kraina: "gwiazdy",
     wstep: "Ogon Świata owinął się wokół ostatniej drogi do Korony. Śpi od początku czasu i nie lubi pobudek.",
     final: "Smok rozwija ogon i odsłania schody z lodu. Na samej górze ktoś zapala i gasi światło, jakby się wahał.",
-    poziom: 140, ranga: 68, trudnosc: 100, x: 66, y: 28, podloga: "#4a6a86",
+    poziom: 140, ranga: 68, trudnosc: 78, x: 66, y: 28, podloga: "#4a6a86",
     pokoje: [["odlamek", "odlamek", "odlamek"], ["zalobnik", "odlamek", "odlamek"], "skarb", ["kometnik", "zalobnik"], "ogonSwiata"],
     tajny: { boss: "gwiazdojad", warunek: "samotnik", plotka: "Gwiazdojad poluje na samotników. Zostaw towarzyszy w mieście." },
   },

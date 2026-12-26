@@ -408,7 +408,7 @@ const ruchome = new Set();
 function klatka({ nazwa, odwrocony, wyglad, klucz, stan, nr }) {
   const k = `${klucz}|${stan}|${nr}`;
   if (!klatki.has(k)) {
-    if (klatki.size > 1500) klatki.clear();
+    if (klatki.size > 500) klatki.clear();
     const [buduj, cechy] = WYGLADY[nazwa], poza = POZY[stan][nr], o = nowyObraz();
     if (poza.o) Object.assign(o, { obrot: poza.o, dx: -poza.o / 90 * 17, dy: poza.o < -60 ? -4 : 0 });
     buduj(o, { ...cechy, ...wyglad }, poza);
@@ -426,7 +426,7 @@ function pokazKlatke(plotno) {
 function narysuj(plotno, nazwa, odwrocony = false, wyglad = {}) {
   const klucz = nazwa + odwrocony + JSON.stringify(wyglad);
   if (plotno.postac?.klucz === klucz) return;
-  plotno.width = plotno.height = 48;
+  plotno.width = plotno.height = 48 * SKALA;
   plotno.postac = { nazwa, odwrocony, wyglad, klucz, stan: plotno.postac?.stan || "stoi", nr: 0, nastepna: 0 };
   ruchome.add(plotno);
   pokazKlatke(plotno);

@@ -67,7 +67,11 @@ function rysujMape() {
   rysujKoszmar();
   rysujRozmiar();
   element("pole").hidden = naMapie || wyprawa.etap === "miasto";
-  narysujTlo(element("tlo"), ...(wyprawa.arena ? ["arena", ARENA.podloga] : wyprawa.otchlan || wyprawa.tytan ? ["otchlan", OTCHLAN.podloga] : [wyprawa.loch, loch().podloga]));
+  const motyw = wyprawa.arena ? ["arena", ARENA.podloga] : wyprawa.otchlan || wyprawa.tytan ? ["otchlan", OTCHLAN.podloga] : [wyprawa.loch, loch().podloga];
+  if (!element("pole").hidden) {
+    narysujTlo(element("tlo"), ...motyw);
+    ustawNastroj(motyw[0]);
+  }
   element("plotka").hidden = !naMapie;
   if (!naMapie) return;
   const kraina = krainaLochu(wyprawa.loch);

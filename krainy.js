@@ -40,14 +40,26 @@ const otwarteLochy = () => Object.keys(LOCHY).filter((id) => krainaOtwarta(krain
 function narysujMape(plotno, kraina = "poludnie") {
   if (plotno.dataset.gotowe === kraina) return;
   plotno.dataset.gotowe = kraina;
-  plotno.width = MAPA.szerokosc;
-  plotno.height = MAPA.wysokosc;
-  const p = plotno.getContext("2d"), { szerokosc: s, wysokosc: w } = MAPA;
+  plotno.width = MAPA.szerokosc * SKALA;
+  plotno.height = MAPA.wysokosc * SKALA;
+  const p = plotno.getContext("2d");
+  p.scale(SKALA, SKALA);
+  p.imageSmoothingEnabled = false;
+  narysujKraine(p, kraina);
+  // Światło z góry i ciemniejsze brzegi.
+  const swiatlo = p.createRadialGradient(MAPA.szerokosc / 2, MAPA.wysokosc * 0.4, 30, MAPA.szerokosc / 2, MAPA.wysokosc * 0.4, MAPA.szerokosc * 0.62);
+  swiatlo.addColorStop(0, "#fff6d018"); swiatlo.addColorStop(0.55, "#00000000"); swiatlo.addColorStop(1, "#0a061488");
+  p.fillStyle = swiatlo;
+  p.fillRect(0, 0, MAPA.szerokosc, MAPA.wysokosc);
+}
+
+function narysujKraine(p, kraina) {
+  const { szerokosc: s, wysokosc: w } = MAPA;
   const X = (x) => x / 100 * s, Y = (y) => y / 100 * w;
   prostokat(p, { polnoc: "#d4e2ec", zaswiaty: "#2a2148", gwiazdy: "#141a3c" }[kraina] || "#5d8a4a", 0, 0, s, w);
   // Okolica każdego lochu ma swoją barwę, a brzegi plam są postrzępione.
-  const plama = (cx, cy, rx, ry, kolor) => { p.fillStyle = kolor; for (let y = 0; y < w; y++) for (let x = 0; x < s; x++) if (((x - X(cx)) / rx) ** 2 + ((y - Y(cy)) / ry) ** 2 < 0.8 + ziarno(x * 7 + y * 131) * 0.4) p.fillRect(x, y, 1, 1); };
-  const stawiaj = (nazwa, x, y) => { const o = ELEMENTY_MAPY[nazwa](); p.drawImage(o, Math.round(X(x) - o.width / 2), Math.round(Y(y) - o.height)); };
+  const plama = (cx, cy, rx, ry, kolor) => { p.fillStyle = kolor; const k = 1 / SKALA; for (let y = 0; y < w; y += k) for (let x = 0; x < s; x += k) if (((x - X(cx)) / rx) ** 2 + ((y - Y(cy)) / ry) ** 2 < 0.8 + ziarno(x * 7 + y * 131) * 0.4) p.fillRect(x, y, k, k); };
+  const stawiaj = (nazwa, x, y) => { const o = ELEMENTY_MAPY[nazwa](); const b = o.width / SKALA, lewo = Math.round(X(x) - b / 2), gora = Math.round(Y(y) - b); p.fillStyle = "#0000002e"; p.beginPath(); p.ellipse(lewo + b / 2 + 1, gora + b - 1, b * 0.4, b * 0.09, 0, 0, 7); p.fill(); p.drawImage(o, lewo, gora, b, b); };
   const szlak = (punkty, kolor) => { for (let k = 0; k < punkty.length - 1; k++) for (let i = 0; i < 26; i++) {
     const t = i / 26, [a, b] = [punkty[k], punkty[k + 1]];
     if (i % 3) prostokat(p, kolor, X(a[0] + (b[0] - a[0]) * t) + Math.sin(t * 6) * 3, Y(a[1] + (b[1] - a[1]) * t), 2, 2);
@@ -66,7 +78,7 @@ function narysujMape(plotno, kraina = "poludnie") {
     plama(12, 76, 46, 30, "#3a3f66"); plama(34, 30, 44, 26, "#5a2a24"); plama(66, 30, 42, 26, "#1f4468"); plama(88, 72, 46, 34, "#3a2f78");
     for (let i = 0; i < 320; i++) prostokat(p, ["#ffffff", "#a8c8ff88", "#ffe08a99", "#c9b3f566"][i % 4], Math.floor(ziarno(i) * s), Math.floor(ziarno(i + 500) * w), 1, 1);
     szlak([[14, 72], [33, 32], [50, 66], [66, 32], [86, 72]], "#ffe08a");
-    stawiaj("ksiezyc", 5, 60); stawiaj("huta", 25, 44); stawiaj("huta", 44, 40); stawiaj("kometa", 57, 30); stawiaj("kometa", 80, 42); stawiaj("palac", 95, 62);
+    stawiaj("ksiezyc", 11, 52); stawiaj("huta", 23, 50); stawiaj("huta", 43, 52); stawiaj("kometa", 56, 46); stawiaj("kometa", 78, 48); stawiaj("palac", 90, 58);
     stawiaj("ognisko", 47, 56); stawiaj("ognisko", 53, 58);
     return;
   }
