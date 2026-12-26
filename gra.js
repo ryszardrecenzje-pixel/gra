@@ -238,11 +238,11 @@ const SCENY = {
   "walka": () => {
     const w = wyprawa.wrogowie[wyprawa.cel];
     const stany = (w.ogluszenie ? " 💫 Ogłuszony." : "") + (w.trucizna ? ` ☠️ Trucizna: ${w.trucizna.ile} przez ${w.trucizna.tury} t.` : "")
-      + (w.kruchosc ? ` 🎯 Osłabiony: +${procent(w.kruchosc.ile)} obrażeń przez ${w.kruchosc.tury} t.` : "");
+      + (w.kruchosc ? w.kruchosc.ile > 0 ? ` 🎯 Osłabiony: +${procent(w.kruchosc.ile)} obrażeń przez ${w.kruchosc.tury} t.` : ` 🛡️ Osłona: −${procent(-w.kruchosc.ile)} obrażeń przez ${w.kruchosc.tury} t.` : "");
     const cechy = (PRZECIWNICY[w.id].zDystansu ? " Strzela z daleka." : "") + (PRZECIWNICY[w.id].ciezki && klasa().dystans ? " Nie da się go odepchnąć." : "");
     const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}.`;
     return [`${wyprawa.wrogowie.length > 1 ? "Cel: " : ""}${w.nazwa}, ${w.zycie} / ${w.maksZycie} życia`,
-      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + (w.poFazie && PRZECIWNICY[w.id].faza === "szal" ? " 🔥 W szale." : "") + opisSlabosci(w.id) + cechy + stany];
+      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + (w.poFazie && PRZECIWNICY[w.id].faza === "szal" ? " 🔥 W szale." : "") + opisSlabosci(w.id) + cechy + opisSztuczki(w.id) + stany];
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "wydarzenie": () => [WYDARZENIA[wyprawa.wydarzenie].nazwa, WYDARZENIA[wyprawa.wydarzenie].opis],

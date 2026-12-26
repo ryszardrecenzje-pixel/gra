@@ -4,6 +4,7 @@
 // boss: true oznacza, że wróg szykuje potężne ciosy.
 // slabosc i odpornosc: żywioły z zywioly.js.
 // zDystansu: strzela, zamiast podchodzić. ciezki: nie da się go odepchnąć.
+// sztuczka: własny ruch bossa z sztuczki.js.
 // faza: co boss robi raz, gdy straci połowę życia. "szal" (mocniejsze ciosy), "regeneracja" albo lista pomocników.
 // lupy: materiały po zabójstwie, od ilu do ilu sztuk.
 // Wygląd każdego wroga jest w postacie.js (WYGLADY).
@@ -11,59 +12,59 @@ const PRZECIWNICY = {
   szczur: { slabosc: ["ogien"], nazwa: "Wielki szczur", zycie: 18, atak: [3, 5], doswiadczenie: 10, lupy: { skora: [1, 2] } },
   goblin: { slabosc: ["lod"], nazwa: "Goblin", zycie: 30, atak: [4, 7], doswiadczenie: 20, lupy: { skora: [1, 1], ruda: [1, 2] } },
   szkielet: { slabosc: ["obuch", "swiatlo"], odpornosc: ["trucizna"], nazwa: "Szkielet", zycie: 50, atak: [6, 10], doswiadczenie: 30, lupy: { ruda: [1, 1], krysztal: [1, 2] } },
-  ork: { slabosc: ["trucizna"], odpornosc: ["obuch"], boss: true, faza: ["szczur"], nazwa: "Wódz orków", zycie: 105, atak: [9, 14], doswiadczenie: 60, rozmiar: 1.3, lupy: { ruda: [1, 2], krysztal: [1, 1], serce: [1, 1] } },
+  ork: { slabosc: ["trucizna"], odpornosc: ["obuch"], boss: true, sztuczka: "ryk", faza: ["szczur"], nazwa: "Wódz orków", zycie: 105, atak: [9, 14], doswiadczenie: 60, rozmiar: 1.3, lupy: { ruda: [1, 2], krysztal: [1, 1], serce: [1, 1] } },
 
   nietoperz: { slabosc: ["ostrze", "ogien"], odpornosc: ["mrok"], nazwa: "Nietoperz", zycie: 16, atak: [4, 6], doswiadczenie: 10, lupy: { skora: [1, 2] } },
   pajak: { slabosc: ["ogien", "obuch"], odpornosc: ["trucizna"], nazwa: "Pająk", zycie: 32, atak: [4, 7], doswiadczenie: 20, lupy: { skora: [2, 3] } },
   jadowity: { slabosc: ["ogien", "lod"], odpornosc: ["trucizna"], nazwa: "Jadowity pająk", zycie: 44, atak: [7, 11], doswiadczenie: 30, lupy: { skora: [1, 2], krysztal: [1, 1] } },
-  krolowa: { slabosc: ["ogien", "obuch"], odpornosc: ["trucizna"], boss: true, faza: ["pajak", "nietoperz"], nazwa: "Królowa pająków", zycie: 100, atak: [9, 15], doswiadczenie: 60, rozmiar: 1.45, lupy: { skora: [2, 3], krysztal: [1, 1], serce: [1, 1] } },
+  krolowa: { slabosc: ["ogien", "obuch"], odpornosc: ["trucizna"], boss: true, sztuczka: "siec", faza: ["pajak", "nietoperz"], nazwa: "Królowa pająków", zycie: 100, atak: [9, 15], doswiadczenie: 60, rozmiar: 1.45, lupy: { skora: [2, 3], krysztal: [1, 1], serce: [1, 1] } },
 
   topielec: { slabosc: ["ostrze", "ogien"], odpornosc: ["lod"], nazwa: "Topielec", zycie: 22, atak: [3, 5], doswiadczenie: 10, lupy: { skora: [1, 1], krysztal: [0, 1] } },
   duch: { slabosc: ["swiatlo"], odpornosc: ["trucizna"], zDystansu: true, nazwa: "Duch kapłana", zycie: 28, atak: [5, 8], doswiadczenie: 20, lupy: { krysztal: [1, 2] } },
   utopiony: { slabosc: ["obuch", "swiatlo"], odpornosc: ["lod"], nazwa: "Utopiony rycerz", zycie: 54, atak: [6, 9], doswiadczenie: 30, lupy: { ruda: [2, 3] } },
-  straznik: { slabosc: ["obuch", "mrok"], odpornosc: ["ogien"], ciezki: true, boss: true, faza: "regeneracja", nazwa: "Strażnik głębin", zycie: 120, atak: [8, 13], doswiadczenie: 60, rozmiar: 1.4, lupy: { ruda: [1, 2], krysztal: [2, 2], serce: [1, 1] } },
+  straznik: { slabosc: ["obuch", "mrok"], odpornosc: ["ogien"], ciezki: true, boss: true, sztuczka: "wodnaOslona", faza: "regeneracja", nazwa: "Strażnik głębin", zycie: 120, atak: [8, 13], doswiadczenie: 60, rozmiar: 1.4, lupy: { ruda: [1, 2], krysztal: [2, 2], serce: [1, 1] } },
 
   zarowy: { slabosc: ["lod", "ostrze"], odpornosc: ["ogien"], nazwa: "Żarowy szczur", zycie: 17, atak: [4, 6], doswiadczenie: 10, lupy: { skora: [1, 2] } },
   golem: { slabosc: ["obuch"], odpornosc: ["trucizna"], ciezki: true, nazwa: "Kamienny golem", zycie: 38, atak: [4, 6], doswiadczenie: 20, lupy: { ruda: [2, 3] } },
   kowal: { slabosc: ["lod", "trucizna"], odpornosc: ["ogien"], nazwa: "Ork kowal", zycie: 50, atak: [6, 10], doswiadczenie: 30, lupy: { ruda: [1, 2], krysztal: [1, 1] } },
-  wladca: { slabosc: ["lod", "obuch"], odpornosc: ["ogien"], ciezki: true, boss: true, faza: "szal", nazwa: "Władca żaru", zycie: 110, atak: [9, 14], doswiadczenie: 60, rozmiar: 1.4, lupy: { ruda: [2, 3], krysztal: [1, 1], serce: [1, 1] } },
+  wladca: { slabosc: ["lod", "obuch"], odpornosc: ["ogien"], ciezki: true, boss: true, sztuczka: "podpalenie", faza: "szal", nazwa: "Władca żaru", zycie: 110, atak: [9, 14], doswiadczenie: 60, rozmiar: 1.4, lupy: { ruda: [2, 3], krysztal: [1, 1], serce: [1, 1] } },
 
   piskle: { slabosc: ["lod", "ostrze"], odpornosc: ["ogien"], nazwa: "Smocze pisklę", zycie: 20, atak: [4, 6], doswiadczenie: 10, rozmiar: 0.8, lupy: { skora: [2, 3] } },
   upadly: { slabosc: ["swiatlo", "obuch"], odpornosc: ["mrok"], nazwa: "Upadły rycerz", zycie: 34, atak: [5, 7], doswiadczenie: 20, lupy: { ruda: [2, 3] } },
   czarnoksieznik: { slabosc: ["ostrze", "swiatlo"], odpornosc: ["mrok"], zDystansu: true, nazwa: "Czarnoksiężnik", zycie: 44, atak: [7, 11], doswiadczenie: 30, lupy: { krysztal: [2, 3] } },
-  smok: { slabosc: ["lod", "trucizna"], odpornosc: ["ogien"], boss: true, faza: "szal", nazwa: "Czerwony smok", zycie: 125, atak: [10, 15], doswiadczenie: 70, rozmiar: 1.5, lupy: { skora: [2, 3], krysztal: [2, 2], serce: [1, 2] } },
+  smok: { slabosc: ["lod", "trucizna"], odpornosc: ["ogien"], boss: true, sztuczka: "smoczyOgien", faza: "szal", nazwa: "Czerwony smok", zycie: 125, atak: [10, 15], doswiadczenie: 70, rozmiar: 1.5, lupy: { skora: [2, 3], krysztal: [2, 2], serce: [1, 2] } },
 
   // ---------- Północ ----------
   wilkLodowy: { slabosc: ["ogien", "ostrze"], odpornosc: ["lod"], nazwa: "Lodowy wilk", zycie: 20, atak: [4, 6], doswiadczenie: 10, lupy: { skora: [2, 3] } },
   skrzat: { slabosc: ["ogien", "obuch"], odpornosc: ["lod"], nazwa: "Śnieżny skrzat", zycie: 30, atak: [4, 7], doswiadczenie: 20, lupy: { skora: [1, 1], ruda: [1, 2] } },
   zamarzniety: { slabosc: ["obuch", "ogien"], odpornosc: ["lod"], nazwa: "Zamarznięty wojownik", zycie: 52, atak: [6, 10], doswiadczenie: 30, lupy: { ruda: [2, 3] } },
-  zamiec: { slabosc: ["ogien", "swiatlo"], odpornosc: ["lod"], zDystansu: true, boss: true, faza: ["wilkLodowy"], nazwa: "Matka zamieci", zycie: 112, atak: [9, 14], doswiadczenie: 65, rozmiar: 1.4, lupy: { krysztal: [2, 3], serce: [1, 1] } },
+  zamiec: { slabosc: ["ogien", "swiatlo"], odpornosc: ["lod"], zDystansu: true, boss: true, sztuczka: "mroz", faza: ["wilkLodowy"], nazwa: "Matka zamieci", zycie: 112, atak: [9, 14], doswiadczenie: 65, rozmiar: 1.4, lupy: { krysztal: [2, 3], serce: [1, 1] } },
 
   ciern: { slabosc: ["ogien", "ostrze"], odpornosc: ["trucizna"], nazwa: "Cierniowy pająk", zycie: 22, atak: [4, 6], doswiadczenie: 10, lupy: { skora: [2, 3] } },
   upior: { slabosc: ["swiatlo", "ogien"], odpornosc: ["mrok"], zDystansu: true, nazwa: "Leśny upiór", zycie: 30, atak: [5, 8], doswiadczenie: 20, lupy: { krysztal: [1, 2] } },
   drzewiec: { slabosc: ["ogien", "ostrze"], odpornosc: ["obuch"], ciezki: true, nazwa: "Martwy drzewiec", zycie: 56, atak: [6, 9], doswiadczenie: 30, lupy: { skora: [1, 2], ruda: [1, 2] } },
-  pradab: { slabosc: ["ogien", "ostrze"], odpornosc: ["obuch", "trucizna"], ciezki: true, boss: true, faza: "regeneracja", nazwa: "Pradąb", zycie: 122, atak: [9, 13], doswiadczenie: 65, rozmiar: 1.5, lupy: { skora: [2, 3], krysztal: [1, 2], serce: [1, 1] } },
+  pradab: { slabosc: ["ogien", "ostrze"], odpornosc: ["obuch", "trucizna"], ciezki: true, boss: true, sztuczka: "korzenie", faza: "regeneracja", nazwa: "Pradąb", zycie: 122, atak: [9, 13], doswiadczenie: 65, rozmiar: 1.5, lupy: { skora: [2, 3], krysztal: [1, 2], serce: [1, 1] } },
 
   ksiazka: { slabosc: ["ogien", "ostrze"], odpornosc: ["mrok"], nazwa: "Drapieżna księga", zycie: 20, atak: [4, 7], doswiadczenie: 10, lupy: { skora: [1, 2], krysztal: [0, 1] } },
   szeptacz: { slabosc: ["swiatlo", "ostrze"], odpornosc: ["mrok"], zDystansu: true, nazwa: "Szeptacz", zycie: 32, atak: [5, 8], doswiadczenie: 20, lupy: { krysztal: [1, 3] } },
   straznikWiedzy: { slabosc: ["obuch", "lod"], odpornosc: ["trucizna"], ciezki: true, nazwa: "Strażnik wiedzy", zycie: 54, atak: [7, 10], doswiadczenie: 30, lupy: { ruda: [2, 3], krysztal: [1, 1] } },
-  bibliotekarz: { slabosc: ["ostrze", "ogien"], odpornosc: ["mrok", "swiatlo"], zDystansu: true, boss: true, faza: ["ksiazka", "ksiazka"], nazwa: "Arcybibliotekarz", zycie: 116, atak: [10, 15], doswiadczenie: 65, rozmiar: 1.35, lupy: { krysztal: [3, 4], serce: [1, 1] } },
+  bibliotekarz: { slabosc: ["ostrze", "ogien"], odpornosc: ["mrok", "swiatlo"], zDystansu: true, boss: true, sztuczka: "kradziezGlosu", faza: ["ksiazka", "ksiazka"], nazwa: "Arcybibliotekarz", zycie: 116, atak: [10, 15], doswiadczenie: 65, rozmiar: 1.35, lupy: { krysztal: [3, 4], serce: [1, 1] } },
 
   echo: { slabosc: ["swiatlo"], odpornosc: ["mrok", "trucizna"], zDystansu: true, nazwa: "Echo", zycie: 22, atak: [4, 7], doswiadczenie: 10, lupy: { krysztal: [1, 2] } },
   bezimienny: { slabosc: ["obuch", "swiatlo"], odpornosc: ["mrok"], nazwa: "Bezimienny rycerz", zycie: 36, atak: [6, 9], doswiadczenie: 20, lupy: { ruda: [2, 3] } },
   kat: { slabosc: ["lod", "swiatlo"], odpornosc: ["ostrze"], nazwa: "Kat Ciszy", zycie: 54, atak: [7, 11], doswiadczenie: 30, lupy: { ruda: [2, 3], krysztal: [1, 1] } },
-  krolCiszy: { slabosc: ["swiatlo", "ogien"], odpornosc: ["mrok", "trucizna"], boss: true, faza: "szal", nazwa: "Król Ciszy", zycie: 130, atak: [10, 16], doswiadczenie: 80, rozmiar: 1.5, lupy: { krysztal: [2, 3], ruda: [2, 3], serce: [2, 2] } },
+  krolCiszy: { slabosc: ["swiatlo", "ogien"], odpornosc: ["mrok", "trucizna"], boss: true, sztuczka: "cisza", faza: "szal", nazwa: "Król Ciszy", zycie: 130, atak: [10, 16], doswiadczenie: 80, rozmiar: 1.5, lupy: { krysztal: [2, 3], ruda: [2, 3], serce: [2, 2] } },
 
   // Ukryci bossowie: czekają za głównym bossem, gdy spełnisz warunek lochu (tajny niżej).
-  krolKosci: { slabosc: ["obuch", "swiatlo"], odpornosc: ["trucizna", "mrok"], boss: true, faza: ["szkielet"], coIleZamach: 2, nazwa: "Król kości", zycie: 161, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [3, 4], serce: [2, 2] } },
-  tkaczka: { slabosc: ["ogien", "ostrze"], odpornosc: ["trucizna"], boss: true, faza: "szal", coIleZamach: 2, nazwa: "Tkaczka mroku", zycie: 168, atak: [12, 19], doswiadczenie: 100, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [2, 3], serce: [2, 2] } },
-  kaplan: { slabosc: ["swiatlo"], odpornosc: ["mrok", "trucizna"], zDystansu: true, boss: true, faza: "regeneracja", coIleZamach: 2, nazwa: "Kapłan otchłani", zycie: 173, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [4, 5], serce: [2, 2] } },
-  praKowal: { slabosc: ["lod", "trucizna"], odpornosc: ["ogien"], ciezki: true, boss: true, faza: "szal", coIleZamach: 2, nazwa: "Pradawny kowal", zycie: 185, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { ruda: [5, 6], krysztal: [2, 2], serce: [2, 2] } },
-  pierwszyMroz: { slabosc: ["ogien"], odpornosc: ["lod", "trucizna"], boss: true, faza: "regeneracja", coIleZamach: 2, nazwa: "Pierwszy mróz", zycie: 176, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.5, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [2, 2] } },
-  dzikaPani: { slabosc: ["ostrze", "mrok"], odpornosc: ["trucizna", "swiatlo"], boss: true, faza: ["ciern", "ciern"], coIleZamach: 2, nazwa: "Dzika pani", zycie: 172, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.4, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [2, 2] } },
-  wymazany: { slabosc: ["swiatlo"], odpornosc: ["mrok", "ostrze"], zDystansu: true, boss: true, faza: "szal", coIleZamach: 2, nazwa: "Wymazany", zycie: 176, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.5, lupy: { krysztal: [5, 6], serce: [2, 2] } },
-  cien: { slabosc: ["swiatlo"], odpornosc: ["mrok"], boss: true, faza: "szal", coIleZamach: 2, nazwa: "Twój cień", zycie: 190, atak: [13, 19], doswiadczenie: 130, rozmiar: 1.3, lupy: { ruda: [4, 5], krysztal: [4, 5], serce: [3, 3] } },
-  prasmok: { slabosc: ["swiatlo", "trucizna"], odpornosc: ["mrok", "lod"], boss: true, faza: ["piskle", "piskle"], coIleZamach: 2, nazwa: "Prastary smok", zycie: 192, atak: [13, 19], doswiadczenie: 120, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [3, 3] } },
+  krolKosci: { slabosc: ["obuch", "swiatlo"], odpornosc: ["trucizna", "mrok"], boss: true, sztuczka: "kosci", faza: ["szkielet"], coIleZamach: 2, nazwa: "Król kości", zycie: 161, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [3, 4], serce: [2, 2] } },
+  tkaczka: { slabosc: ["ogien", "ostrze"], odpornosc: ["trucizna"], boss: true, sztuczka: "siec", faza: "szal", coIleZamach: 2, nazwa: "Tkaczka mroku", zycie: 168, atak: [12, 19], doswiadczenie: 100, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [2, 3], serce: [2, 2] } },
+  kaplan: { slabosc: ["swiatlo"], odpornosc: ["mrok", "trucizna"], zDystansu: true, boss: true, sztuczka: "kradziezGlosu", faza: "regeneracja", coIleZamach: 2, nazwa: "Kapłan otchłani", zycie: 173, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [4, 5], serce: [2, 2] } },
+  praKowal: { slabosc: ["lod", "trucizna"], odpornosc: ["ogien"], ciezki: true, boss: true, sztuczka: "podpalenie", faza: "szal", coIleZamach: 2, nazwa: "Pradawny kowal", zycie: 185, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { ruda: [5, 6], krysztal: [2, 2], serce: [2, 2] } },
+  pierwszyMroz: { slabosc: ["ogien"], odpornosc: ["lod", "trucizna"], boss: true, sztuczka: "mroz", faza: "regeneracja", coIleZamach: 2, nazwa: "Pierwszy mróz", zycie: 176, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.5, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [2, 2] } },
+  dzikaPani: { slabosc: ["ostrze", "mrok"], odpornosc: ["trucizna", "swiatlo"], boss: true, sztuczka: "korzenie", faza: ["ciern", "ciern"], coIleZamach: 2, nazwa: "Dzika pani", zycie: 172, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.4, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [2, 2] } },
+  wymazany: { slabosc: ["swiatlo"], odpornosc: ["mrok", "ostrze"], zDystansu: true, boss: true, sztuczka: "cisza", faza: "szal", coIleZamach: 2, nazwa: "Wymazany", zycie: 176, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.5, lupy: { krysztal: [5, 6], serce: [2, 2] } },
+  cien: { slabosc: ["swiatlo"], odpornosc: ["mrok"], boss: true, sztuczka: "odbicie", faza: "szal", coIleZamach: 2, nazwa: "Twój cień", zycie: 190, atak: [13, 19], doswiadczenie: 130, rozmiar: 1.3, lupy: { ruda: [4, 5], krysztal: [4, 5], serce: [3, 3] } },
+  prasmok: { slabosc: ["swiatlo", "trucizna"], odpornosc: ["mrok", "lod"], boss: true, sztuczka: "smoczyOgien", faza: ["piskle", "piskle"], coIleZamach: 2, nazwa: "Prastary smok", zycie: 192, atak: [13, 19], doswiadczenie: 120, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [3, 3] } },
 };
 
 // poziom: sugerowany poziom postaci. ranga: siła wrogów i jakość łupów.

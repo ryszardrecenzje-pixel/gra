@@ -168,6 +168,7 @@ function wzmocnij({ id, nazwa, ikona, efekt, wzmocnienie: { premie, tury } }) {
 }
 
 function odliczWzmocnienia() {
+  bolesneKlatwy();
   wyprawa.wzmocnienia = (wyprawa.wzmocnienia || []).filter((w) => --w.tury > 0);
   wyprawa.energia = Math.min(wyprawa.energia, maksEnergia());
   for (const w of wyprawa.wrogowie) if (w.kruchosc && --w.kruchosc.tury <= 0) delete w.kruchosc;
@@ -418,7 +419,9 @@ async function atakWroga(i, obrona, nietykalny) {
   const wzor = PRZECIWNICY[wrog.id];
 
   // Boss co kilka tur szykuje potężny cios i traci na to turę: to czas na Obronę.
-  if (wzor.boss && !wrog.zamach && ++wrog.tura % (wzor.coIleZamach || ZASADY.coIleZamach) === 0) {
+  const zamachu = wzor.boss && !wrog.zamach && ++wrog.tura % (wzor.coIleZamach || ZASADY.coIleZamach) === 0;
+  if (!zamachu && !wrog.zamach && czasSztuczki(wzor, wrog.tura)) return wykonajSztuczke(i);
+  if (zamachu) {
     wrog.zamach = true;
     zapisz(`${wrog.nazwa} bierze wielki zamach! Użyj Obrony${klasa().cios.odepchniecie && !wzor.ciezki ? " albo go odepchnij" : ""}.`, "rana");
     rysujZycie();

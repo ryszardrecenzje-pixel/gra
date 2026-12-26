@@ -97,6 +97,7 @@ function ciosWPamieci(s, cios, cel) {
 
 function turaWPamieci(s, silaWrogow) {
   s.tury++;
+  for (const w of s.wzmocnienia) if (w.rana) s.zycie = Math.max(1, s.zycie - liczbyPostaci(s.wzmocnienia).maks * w.rana);
   for (const id in s.odnowienia) if (s.odnowienia[id]) s.odnowienia[id]--;
   if (s.wzmocnienia.length) s.wzmocnienia = s.wzmocnienia.filter((w) => --w.tury > 0);
   const l = liczbyPostaci(s.wzmocnienia);
@@ -122,6 +123,7 @@ function turaWPamieci(s, silaWrogow) {
     if (w.odporny) w.odporny--;
     if (w.dystans > 0 && !w.wzor.zDystansu) { w.dystans--; continue; }
     if (w.wzor.boss && !w.zamach && ++w.tura % (w.wzor.coIleZamach || ZASADY.coIleZamach) === 0) { w.zamach = true; continue; }
+    if (!w.zamach && czasSztuczki(w.wzor, w.tura)) { sztuczkaWPamieci(s, w); continue; }
     const sila = w.atak * silaWrogow * (w.zamach ? ZASADY.mnoznikZamachu : 1) * (w.turyJadu ? 1 - l.oslabienie : 1) * (1 - l.zastraszenie * (w.zamach ? 0 : w.wzor.boss ? 0.5 : 1));
     w.zamach = false;
     const naSluge = s.sluga > 0 ? l.oslona : 0;
@@ -139,6 +141,16 @@ function turaWPamieci(s, silaWrogow) {
   }
   s.obrona = s.nietykalny = false;
   fazyWPamieci(s);
+}
+
+function sztuczkaWPamieci(s, w) {
+  const z = SZTUCZKI[w.wzor.sztuczka];
+  if (z.rozproszenie) { s.tarcza = 0; s.wzmocnienia = s.wzmocnienia.filter((x) => x.zla); }
+  if (z.klatwa) s.wzmocnienia = [...s.wzmocnienia.filter((x) => x.id !== "sztuczka-" + w.wzor.sztuczka), klatwaSztuczki(w.wzor.sztuczka, z)];
+  if (z.oslona) { w.kruchosc = z.oslona.ile; w.turyKruchosci = z.oslona.tury + 1; }
+  if (z.energia) s.energia *= 1 - z.energia;
+  if (z.leczenie) w.zycie = Math.min(w.maks, w.zycie + w.maks * z.leczenie);
+  if (z.cisza) s.odnowienia[s.najmocniejszy] = Math.max(s.odnowienia[s.najmocniejszy] || 0, z.cisza);
 }
 
 function fazyWPamieci(s) {
@@ -222,6 +234,7 @@ function najlepszyRuch() {
     for (const cel of cios.mnoznik ? zywi() : [zywi()[0]]) ruchy.push({ cios, cel });
   }
   if (wyprawa.mikstury > 0 && postac.zycie < maksZycie()) ruchy.push({ mikstura: true });
+  start.najmocniejszy = najmocniejszyCios(ciosy).id;
   let najlepszy = null, wynik = -Infinity;
   for (const ruch of ruchy) {
     const ile = TAKTYKA.silaWrogow.reduce((suma, sila) => suma + wynikRuchu(start, ruch, ciosy, sila), 0);
