@@ -139,7 +139,7 @@ function dodajDoswiadczenie(ile) {
 
 async function wejdzDoLochu() {
   const id = wyprawa.loch, stopien = stopienLochu(id);
-  wyprawa = { loch: id, pokoj: -1, stopien, ranga: LOCHY[id].ranga + stopien - 1, ...zapasyNaWyprawe(),
+  wyprawa = { loch: id, pokoj: -1, stopien, ranga: rangaLochu(id, stopien), ...zapasyNaWyprawe(),
     licznik: { mikstury: 0, bloki: 0, skrzynie: 0, zycieNaKoniec: 0 } };
   postac.zycie = maksZycie();
   element("dziennik").replaceChildren();
@@ -370,6 +370,7 @@ function rysuj() {
   }));
   document.body.classList.toggle("w-walce", wyprawa.etap === "walka");
   rysujReputacje();
+  rysujOboz();
   rysujDruzyne();
   rysujWyzwanie();
   rysujMape();
@@ -474,6 +475,7 @@ function rysujWybor() {
 przygotujInterfejs();
 przygotujAutoWyprawe();
 przygotujWyzwanie();
+przygotujOboz();
 przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();

@@ -43,7 +43,7 @@ function przelaczMenu(otwarte) {
 
 function rysujPasek() {
   element("postac-nazwa").textContent = nazwaSpecjalizacji();
-  element("postac-poziom").textContent = `Poziom ${postac.poziom}` + opisTytulu();
+  element("postac-poziom").textContent = `Poziom ${postac.poziom}` + (postac.obieg ? `, gra +${postac.obieg}` : "") + opisTytulu();
   ustawPasek(element("doswiadczenie"), postac.doswiadczenie, progPoziomu());
   element("doswiadczenie-opis").textContent = `${postac.doswiadczenie} / ${progPoziomu()}`;
   element("zloto").textContent = `🪙 ${postac.zloto}`;
@@ -63,6 +63,7 @@ const ODKRYWANE = {
   ekwipunek: () => postac.plecak.length > 0 || Object.values(postac.ekwipunek).some(Boolean),
   rzemioslo: () => Object.values(postac.materialy).some((ile) => ile > 0),
   osiagniecia: () => Object.keys(postac.osiagniecia).length > 0,
+  oboz: () => Object.keys(postac.ukonczone).length > 0 || postac.obieg > 0,
   rozwoj: () => postac.poziom >= 5,
   wyzwanie: () => postac.poziom >= 5,
   druzyna: () => Object.keys(postac.towarzysze).length > 0,

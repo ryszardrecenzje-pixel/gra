@@ -2,7 +2,7 @@
 
 const OTCHLAN = { coIleBoss: 5, start: 9, wzrost: 1.06, doswiadczenie: 0.4, podloga: "#3a2f56" };
 const rangaOtchlani = (pietro) => Math.round(OTCHLAN.start * OTCHLAN.wzrost ** pietro);
-const otchlanOtwarta = () => Boolean(postac.ukonczone.twierdza);
+const otchlanOtwarta = () => przeszedl("twierdza");
 
 // wplyw: premie i kary postaci (rodzaje z umiejetnosci.js). zycie i atak: mnożniki wrogów.
 // Każde utrudnienie daje też lepsze znaleziska.

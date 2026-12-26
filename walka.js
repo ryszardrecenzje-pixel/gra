@@ -7,7 +7,7 @@ const polaWrogow = () => element("wrogowie").children;
 function stworzWrogow(lista, wIlu = lista.length) {
   const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
-  const { trudnosc = 1 } = wyprawa.arena || wyprawa.otchlan ? {} : loch();
+  const trudnosc = wyprawa.arena || wyprawa.otchlan ? 1 : trudnoscLochu(wyprawa.loch);
   const { zycie: twardosc = trudnosc, atak: sila = trudnosc } = wyprawa.otchlan || wyprawa.wyzwanie || {};
   // Na arenie i w Otchłani doświadczenie i złoto nie rosną bez końca razem z siłą wrogów.
   const bezKonca = wyprawa.arena || wyprawa.otchlan;
@@ -533,12 +533,12 @@ function nagrodaZaZabojstwo(wrog) {
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");
   const { boss } = PRZECIWNICY[wrog.id];
   dodajMaterialy(materialyZWroga(wrog, boss));
-  dodajZloto(Math.max(1, Math.round(wrog.doswiadczenie * losuj(25, 40) / 100)));
+  dodajZloto(Math.max(1, Math.round(wrog.doswiadczenie * losuj(25, 40) / 100 * zlotoZObozu())));
   if (boss || wrog.elita || Math.random() < ZASADY.szansaZnaleziska + premia("zdobycz") * 0.3) {
     znajdzPrzedmiot(losowyLup(wrog.elita ? "rzadki" : boss ? "solidny" : "zwykly"));
   }
   if (premia("leczenieProc")) ulecz(Math.round(maksZycie() * premia("leczenieProc")));
-  dodajDoswiadczenie(wrog.doswiadczenie);
+  dodajDoswiadczenie(Math.round(wrog.doswiadczenie * naukaZObozu()));
 }
 
 function koniecWalki() {
@@ -558,6 +558,7 @@ function koniecWalki() {
   }
   postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
   zglos("loch", wyprawa.loch);
+  plonyObozu();
   if (WARUNKI.bezMikstur()) zglos("bezMikstur", wyprawa.loch);
   if (wyprawa.loch === "twierdza" && !nekromantaOdblokowany()) {
     zmienUstawienia({ nekromanta: true });

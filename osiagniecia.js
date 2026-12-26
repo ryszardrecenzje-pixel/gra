@@ -13,6 +13,8 @@ const OSIAGNIECIA = {
   sekrety: { ikona: "🔮", tytul: "Łowca tajemnic", opis: "Pokonaj wszystkich ukrytych bossów Południa.", nagroda: 300, cel: 5, stan: () => ileW(postac.tajne, "poludnie") },
   polnoc: { ikona: "❄️", tytul: "Głos Północy", opis: "Ukończ każdy loch Północy.", nagroda: 500, cel: 4, stan: () => ileW(postac.ukonczone, "polnoc") },
   sekretyPolnocy: { ikona: "👁️", tytul: "Znający imiona", opis: "Pokonaj wszystkich ukrytych bossów Północy.", nagroda: 800, cel: 4, stan: () => ileW(postac.tajne, "polnoc") },
+  odNowa: { ikona: "🔁", tytul: "Wieczny wędrowiec", opis: "Zacznij Nową grę plus.", nagroda: 1000, cel: 1, stan: () => postac.obieg },
+  gospodarz: { ikona: "⛺", tytul: "Gospodarz", opis: "Zdobądź razem 20 poziomów budynków w obozie.", nagroda: 400, cel: 20, stan: () => Object.values(postac.oboz).reduce((a, b) => a + b, 0) },
   smok: { ikona: "🐉", tytul: "Pogromca smoka", opis: "Ukończ Smoczą twierdzę bez użycia mikstury.", nagroda: 200, cel: 1, stan: () => postac.wyczyny.smokBezMikstur || 0 },
   elity: { ikona: "💀", tytul: "Łowca elit", opis: "Pokonaj 10 elitarnych wrogów.", nagroda: 100, cel: 10, stan: () => postac.wyczyny.elity || 0 },
   ciekawski: { ikona: "❓", tytul: "Ciekawski", opis: "Wejdź do 15 nieznanych korytarzy.", nagroda: 60, cel: 15, stan: () => postac.wyczyny.wydarzenia || 0 },

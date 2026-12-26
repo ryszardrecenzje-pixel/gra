@@ -36,8 +36,8 @@ function zdobadzWprawe(ile) {
 }
 
 // Im trudniejszy loch masz za sobą, tym wyższą rangę sprzętu umiesz wytworzyć.
-const stopienRzemiosla = () => Math.max(1, ...Object.entries(postac.ukonczone)
-  .map(([id, ile]) => LOCHY[id].ranga + ile));
+const stopienRzemiosla = () => Math.max(1 + postac.obieg * OBIEG.ranga, ...Object.entries(postac.ukonczone)
+  .map(([id, ile]) => rangaLochu(id, ile + 1)));
 
 // ---------- Wymagania i koszty ----------
 
@@ -68,7 +68,7 @@ function wymaganiaJakosci(typ, jakosc, koszt) {
   return [
     wymagaPoziomu(Math.max(w.poziom, SPRZET[postac.klasa][typ].poziom)),
     ...(w.postac ? [[postac.poziom >= w.postac, `Postać: poziom ${w.postac}`]] : []),
-    ...(w.loch ? [[Boolean(postac.ukonczone[w.loch]), `Ukończony loch: ${LOCHY[w.loch].nazwa}`]] : []),
+    ...(w.loch ? [[przeszedl(w.loch), `Ukończony loch: ${LOCHY[w.loch].nazwa}`]] : []),
     wymagaMaterialow(koszt),
   ];
 }
@@ -346,7 +346,7 @@ function rysujRzemioslo() {
   element("runy-w-torbie").hidden = !ulepszanie;
   if (sprzet) {
     rzadPrzyciskow("jakosci-przepisow", KOLEJNOSC_JAKOSCI.map((j) => {
-      const w = WYMAGANIA_JAKOSCI[j], otwarta = poziomRzemiosla() >= w.poziom && postac.poziom >= (w.postac || 0) && (!w.loch || postac.ukonczone[w.loch]);
+      const w = WYMAGANIA_JAKOSCI[j], otwarta = poziomRzemiosla() >= w.poziom && postac.poziom >= (w.postac || 0) && (!w.loch || przeszedl(w.loch));
       return [j, (otwarta ? "" : "🔒 ") + JAKOSCI[j].nazwa];
     }), "jakosc", "jakosc-");
     [...element("jakosci-przepisow").children].forEach((b, i) => b.classList.add("j-" + KOLEJNOSC_JAKOSCI[i]));

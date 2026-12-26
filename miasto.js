@@ -85,7 +85,7 @@ function ulepsz(miejsce) {
 function zapasyNaWyprawe() {
   sprawdzDruzyne();
   const eliksiry = postac.eliksiry.map((id) => ELIKSIRY[id].premie);
-  const zapasy = { mikstury: ZASADY.miksturyNaWyprawe + postac.zapas, wplyw: postac.posilek ? { zycieProc: PREMIA_POSILKU } : {} };
+  const zapasy = { mikstury: ZASADY.miksturyNaWyprawe + postac.zapas + miksturyZObozu(), wplyw: postac.posilek ? { zycieProc: PREMIA_POSILKU } : {} };
   for (const premie of eliksiry) for (const [id, ile] of Object.entries(premie)) zapasy.wplyw[id] = (zapasy.wplyw[id] || 0) + ile;
   zapasy.wypite = postac.eliksiry;
   Object.assign(postac, { eliksiry: [], zapas: 0, posilek: false, sklep: null });

@@ -2,7 +2,7 @@
 // Przedmiot w grze to { typ, stopien, jakosc, premie, efekty }, a po ulepszeniu także zestaw, runy i hart, a jego opis jest w SPRZET.
 
 const wzorPrzedmiotu = (przedmiot) => SPRZET[postac.klasa][przedmiot.typ];
-const plecakPelny = () => postac.plecak.length >= ZASADY.miejscaWPlecaku;
+const plecakPelny = () => postac.plecak.length >= miejscaWPlecaku();
 // Bohatera dnia (wyzwanie.js) też nie wolno zmieniać, żeby był taki sam dla wszystkich.
 const wWalce = () => zajete || wyprawa.etap === "walka" || Boolean(odlozonaGra);
 
@@ -274,7 +274,7 @@ function rysujEkwipunek() {
   }));
 
   rysujZestawy();
-  element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
+  element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${miejscaWPlecaku()})`;
   element("plecak").replaceChildren(...ulozonyPlecak().map(([p, i]) => {
     const { nazwa, miejsce } = wzorPrzedmiotu(p);
     return kartaPrzedmiotu(ikonaPrzedmiotu(p), tytulPrzedmiotu(p), [znakZamiany(p), `${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(premieRazem(p)), opisEfektow(p), opisGniazd(p), opisZestawu(p), porownanie(p)], [

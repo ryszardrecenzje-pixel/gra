@@ -44,7 +44,7 @@ const TOWARZYSZE = {
 const MAKS_ROZWOJU = 4;
 
 const nowyTowarzysz = () => ({ poziom: 1, walki: 0, rozwoj: {}, sprzet: {} });
-const miejscaWDruzynie = () => (postac.ukonczone[DRUZYNA.drugieMiejsce] ? DRUZYNA.maks : 1);
+const miejscaWDruzynie = () => (przeszedl(DRUZYNA.drugieMiejsce) ? DRUZYNA.maks : 1);
 const pasujeReputacja = ({ warunek }) => !warunek || (warunek > 0 ? postac.reputacja >= warunek : postac.reputacja <= warunek);
 const punktyTowarzysza = (id) => {
   const t = postac.towarzysze[id];
@@ -54,7 +54,7 @@ const mocSprzetu = (p) => DRUZYNA.silaSprzetu[p.jakosc] * Math.min(1, p.stopien 
 function silaTowarzysza(id) {
   const t = postac.towarzysze[id];
   const zeSprzetu = Object.values(t.sprzet).reduce((suma, p) => suma + mocSprzetu(p), 0);
-  return (1 + (t.poziom - 1) * DRUZYNA.wzrostSily) * (1 + zeSprzetu) * (postac.druzyna.length > 1 ? DRUZYNA.silaWeDwoje : 1);
+  return silaZKoszar() * (1 + (t.poziom - 1) * DRUZYNA.wzrostSily) * (1 + zeSprzetu) * (postac.druzyna.length > 1 ? DRUZYNA.silaWeDwoje : 1);
 }
 // Pole towarzysza (atak, leczenie…) razem z rozwojem.
 const cechaTowarzysza = (id, cecha) => Object.entries(TOWARZYSZE[id].rozwoj)

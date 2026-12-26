@@ -69,7 +69,7 @@ function przeniesZWersji5(stan) {
 }
 
 // Pola dodane razem z miastem, areną i osiągnięciami.
-const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, druzyna: [], towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0, reputacja: 0, decyzje: {},
+const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, druzyna: [], towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0, reputacja: 0, decyzje: {}, oboz: {}, obieg: 0, znamiona: [],
   specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {},
   warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [], szkielet: {} });
 
@@ -110,13 +110,14 @@ function stanZTekstu(tekst) {
 
 // Kod mógł zostać ucięty albo zmieniony ręcznie, więc sprawdzamy najważniejsze pola.
 function poprawnaPostac(postac) {
-  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, postac.warsztat.poziom, postac.warsztat.doswiadczenie, postac.reputacja, ...Object.values(postac.statystyki)];
+  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, postac.warsztat.poziom, postac.warsztat.doswiadczenie, postac.reputacja, postac.obieg, ...Object.values(postac.oboz), ...Object.values(postac.statystyki)];
   const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek), ...Object.values(postac.towarzysze).flatMap((t) => Object.values(t.sprzet))];
   return liczby.every(Number.isFinite)
     && Object.keys(KLASY[postac.klasa].statystyki).every((id) => id in postac.statystyki)
     && postac.specjalizacja.every((i) => SPECJALIZACJE[postac.klasa].drogi[i]) && Object.keys(postac.mistrzostwo).every((i) => SPECJALIZACJE[postac.klasa].drogi[i])
     && postac.druzyna.length <= DRUZYNA.maks && postac.druzyna.every((id) => postac.towarzysze[id])
     && Object.entries(postac.towarzysze).every(([id, t]) => TOWARZYSZE[id] && Number.isFinite(t.poziom) && Object.keys(t.rozwoj).every((u) => TOWARZYSZE[id].rozwoj[u]))
+    && Object.keys(postac.oboz).every((id) => BUDYNKI_OBOZU[id]) && postac.znamiona.every((id) => ZNAMIONA[id])
     && Object.keys(postac.talenty).every((id) => TALENTY[id])
     && [postac.talenty, postac.mistrzostwo, postac.bieglosci].every((x) => Object.values(x).every(Number.isFinite))
     && Object.keys(postac.szkielet).every((id) => CZESCI_SZKIELETU[id]) && Object.values(postac.szkielet).every(Number.isFinite)

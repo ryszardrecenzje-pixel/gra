@@ -342,6 +342,7 @@
     <button data-zakladka="rozwoj"><span aria-hidden="true">✨</span>Rozwój<span class="licznik" id="licznik-rozwoj" hidden></span></button>
     <button data-zakladka="rzemioslo"><span aria-hidden="true">🔨</span>Rzemiosło</button>
     <button data-zakladka="druzyna"><span aria-hidden="true">🐺</span>Drużyna<span class="licznik" id="licznik-druzyna" hidden></span></button>
+    <button data-zakladka="oboz"><span aria-hidden="true">⛺</span>Obóz<span class="licznik" id="licznik-oboz" hidden></span></button>
     <button data-zakladka="wyzwanie"><span aria-hidden="true">📅</span>Wyzwanie dnia</button>
     <button data-zakladka="osiagniecia"><span aria-hidden="true">🏆</span>Osiągnięcia</button>
     <button data-zakladka="pomoc"><span aria-hidden="true">⚙️</span>Pomoc i ustawienia</button>
@@ -524,6 +525,16 @@
       <div id="druzyna"></div>
     </section>
 
+    <section class="zakladka" id="zakladka-oboz" hidden>
+      <h2>Obóz</h2>
+      <p class="przygaszony">Budynki działają zawsze, a część z nich po każdym ukończonym lochu przynosi surowce.</p>
+      <ul id="budynki-obozu" class="siatka-kart"></ul>
+      <h2>Nowa gra plus</h2>
+      <p id="obieg-opis"></p>
+      <button id="nowy-obieg"></button>
+      <ul id="znamiona" class="siatka-kart"></ul>
+    </section>
+
     <section class="zakladka" id="zakladka-wyzwanie" hidden>
       <h2 id="wyzwanie-tytul"></h2>
       <p>Dzisiaj wszyscy prowadzą tego samego bohatera przez ten sam loch. Kto zdobędzie więcej punktów?</p>
@@ -586,6 +597,7 @@
 <script src="arena.js?v=22"></script>
 <script src="reputacja.js?v=22"></script>
 <script src="druzyna.js?v=22"></script>
+<script src="oboz.js?v=22"></script>
 <script src="tla.js?v=22"></script>
 <script src="krainy.js?v=22"></script>
 <script src="zywioly.js?v=22"></script>

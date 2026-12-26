@@ -2,7 +2,7 @@
 
 const ILE_ZLECEN = 3;
 
-const dostepneLochy = () => otwarteLochy().filter((id) => LOCHY[id].poziom <= postac.poziom + 1);
+const dostepneLochy = () => otwarteLochy().filter((id) => poziomLochu(id) <= postac.poziom + 1);
 
 // losuj: szczegóły zadania. waga: jak dużą część podstawowej nagrody daje.
 const RODZAJE_ZLECEN = {

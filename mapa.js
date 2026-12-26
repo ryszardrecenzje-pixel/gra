@@ -33,7 +33,7 @@ const WARUNKI = {
 };
 
 function opisLochu() {
-  const { opis, poziom } = loch();
+  const { opis } = loch(), poziom = poziomLochu(wyprawa.loch);
   const ostrzezenie = postac.poziom < poziom ? " Masz niższy, będzie trudno!" : "";
   return `${opis} Sugerowany poziom postaci: ${poziom}.${ostrzezenie}`;
 }
@@ -74,13 +74,13 @@ function rysujMape() {
     const b = przycisk("", () => wybierzLoch(id));
     const obraz = document.createElement("canvas");
     narysujWroga(obraz, boss(id));
-    b.className = "miejsce" + (postac.poziom < l.poziom ? " trudne" : "");
+    b.className = "miejsce" + (postac.poziom < poziomLochu(id) ? " trudne" : "");
     b.style.setProperty("--x", l.x + "%");
     b.style.setProperty("--y", l.y + "%");
     b.setAttribute("aria-pressed", id === wyprawa.loch);
     b.dataset.klucz = "loch-" + id;
     const podpis = napis("div", "", "podpis");
-    podpis.append(napis("strong", l.nazwa), napis("span", `Poziom: ${l.poziom}`),
+    podpis.append(napis("strong", l.nazwa), napis("span", `Poziom: ${poziomLochu(id)}`),
       napis("small", (postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony") + (postac.tajne[id] ? " ★" : "")));
     b.append(obraz, podpis);
     return b;
