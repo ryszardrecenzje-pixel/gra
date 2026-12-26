@@ -50,13 +50,15 @@ function poprawCel() {
 
 // ---------- Pole ----------
 
-// Im większy dystans, tym dalej w prawo stoi wróg. W trójce środkowy jest trochę z tyłu.
+// Grupa stoi po skosie: pierwszy najbliżej, następni dalej i wyżej, żeby się nie zasłaniali.
 function miejsceWroga(i) {
-  const srodkowy = wyprawa.wrogowie.length === 3 && i === 1 ? 10 : 0;
-  return (klasa().dystans ? 27 : 50) + wyprawa.wrogowie[i].dystans * 21 + srodkowy;
+  const { wrogowie } = wyprawa, odstep = [0, klasa().dystans ? 12 : 17, klasa().dystans ? 9 : 15][wrogowie.length - 1];
+  const szerokosc = (element("wrogowie").children[i]?.offsetWidth || 96) / (element("pole").offsetWidth || 900) * 100;
+  return Math.min(98 - szerokosc, (klasa().dystans ? 27 : 47) + wrogowie[i].dystans * 21 + i * odstep
+    + (i ? ((PRZECIWNICY[wrogowie[0].id].rozmiar || 1) - 1) * 16 : 0)); // za dużym bossem trzeba stanąć dalej
 }
 
-const RZEDY = [[0.375], [0.15, 0.95], [0.08, 0.62, 1.16]];
+const RZEDY = [[0.3], [0.08, 0.75], [0.05, 0.5, 0.95]];
 
 function postawWrogow() {
   const { wrogowie } = wyprawa;
@@ -120,6 +122,7 @@ async function uderz(cios) {
   if (cios.tarcza) {
     wyprawa.tarcza = Math.round(maksZycie() * cios.tarcza);
     zapisz(`Tarcza pochłonie ${wyprawa.tarcza} obrażeń.`);
+    pokazEfekt(bohater, "tarcza");
     await dymek(bohater, "🔷 " + wyprawa.tarcza, "leczenie");
   }
 
@@ -130,9 +133,9 @@ async function uderz(cios) {
     const traf = (i) => zadajObrazenia(i, cios, i === cel ? 1 : cios.rozprysk);
     if (klasa().dystans) {
       const pocisk = ["klasowy", "zamrozenie"].includes(cios.id) ? "lod" : cios.trucizna ? "mrok" : "ogien";
-      await Promise.all(trafieni.map((i) => atakZDystansu(bohater, polaWrogow()[i], pocisk, () => traf(i))));
+      await Promise.all(trafieni.map((i) => atakZDystansu(bohater, polaWrogow()[i], pocisk, () => traf(i), stylCiosu(cios))));
     } else {
-      await atakWrecz(bohater, polaWrogow()[cel], () => trafieni.forEach(traf));
+      await atakWrecz(bohater, polaWrogow()[cel], () => trafieni.forEach(traf), stylCiosu(cios));
     }
     await pochowajPokonanych();
   }
@@ -149,6 +152,7 @@ function ulecz(ile) {
   postac.zycie += naprawde;
   zapisz(`Odzyskujesz ${naprawde} życia.`);
   dymek(element("bohater"), "+" + naprawde, "leczenie");
+  pokazEfekt(element("bohater"), "leczenie");
   rysujZycie();
 }
 
@@ -166,6 +170,7 @@ function zadajObrazenia(i, cios, czesc) {
     * cios.mnoznik * czesc * dobicie * mocKlasy() * (1 + premia("obrazenia"))
     * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
   zabierzZycie(i, obrazenia, krytyk);
+  if (krytyk) wstrzas(3);
   zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.`);
 
   if (premia("wampiryzm")) ulecz(Math.round(obrazenia * premia("wampiryzm")));
@@ -304,6 +309,7 @@ async function dzialanieTrucizny() {
     const w = wyprawa.wrogowie[i];
     zapisz(`Trucizna: ${w.nazwa} traci ${w.trucizna.ile} życia.`);
     zabierzZycie(i, w.trucizna.ile);
+    pokazEfekt(polaWrogow()[i], "trucizna");
     if (--w.trucizna.tury === 0) delete w.trucizna;
   }
   await pochowajPokonanych();
@@ -331,7 +337,7 @@ async function atakWroga(i, obrona, nietykalny) {
   const obrazenia = Math.max(1, Math.round(
     losuj(...wrog.atak) * (potezny ? ZASADY.mnoznikZamachu : 1) * (1 - pancerz())
     * (wrog.trucizna ? 1 - premia("oslabienie") : 1) * (obrona ? 1 - ZASADY.redukcjaObrony : 1)));
-  const cios = wrog.dystans > 0 ? (trafienie) => atakZDystansu(pole, bohater, "mrok", trafienie) : (trafienie) => atakWrecz(pole, bohater, trafienie);
+  const cios = wrog.dystans > 0 ? (trafienie) => atakZDystansu(pole, bohater, "mrok", trafienie) : (trafienie) => atakWrecz(pole, bohater, trafienie, potezny ? "uderzenie" : "ciecie");
   await cios(() => {
     if (potezny && obrona) wyprawa.licznik.bloki++;
     if (unik) {

@@ -1,4 +1,4 @@
-// Rysowane tła lochów i wygląd bohatera zależny od sprzętu.
+// Rysowane tła lochów.
 
 const TLO = { szerokosc: 160, wysokosc: 40, sciana: 17 };
 
@@ -55,26 +55,3 @@ function narysujTlo(plotno, motyw, podloga) {
   ozdoby(p);
   prostokat(p, "#00000055", 0, TLO.sciana, TLO.szerokosc, 1);
 }
-
-// ---------- Bohater ----------
-
-const BARWY_JAKOSCI = {
-  solidny: ["#8fc48a", "#4f7d4b"], rzadki: ["#7db4f2", "#3c6fae"], epicki: ["#c49af5", "#7a4db8"], legendarny: ["#ffd76b", "#b9832a"],
-};
-// Które kolory obrazka to zbroja (jasny, ciemny), a które broń.
-const CZESCI_STROJU = {
-  wojownik: { zbroja: ["g", "G"], bron: ["w"] },
-  zabojca: { zbroja: ["N", "n"], bron: ["w"] },
-  mag: { zbroja: ["p", "P"], bron: ["c", "u"] },
-};
-
-function barwyBohatera() {
-  const barwy = {};
-  for (const [miejsce, znaki] of Object.entries(CZESCI_STROJU[postac.klasa])) {
-    const kolory = BARWY_JAKOSCI[postac.ekwipunek[miejsce]?.jakosc];
-    if (kolory) znaki.forEach((znak, i) => { barwy[znak] = kolory[i]; });
-  }
-  return barwy;
-}
-
-const narysujBohatera = () => narysuj(element("bohater").querySelector("canvas"), postac.klasa, false, barwyBohatera());

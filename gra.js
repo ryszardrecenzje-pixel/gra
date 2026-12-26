@@ -1,8 +1,8 @@
-// Zasady gry i rysowanie ekranu. Liczby są w dane.js i umiejetnosci.js, zapis w zapis.js, obrazki w grafika.js, ruch w animacje.js.
+// Zasady gry i rysowanie ekranu. Liczby są w dane.js i umiejetnosci.js, zapis w zapis.js, obrazki w postacie.js, ruch w animacje.js.
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "13";
+const WERSJA = "14";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -119,6 +119,7 @@ function dodajDoswiadczenie(ile) {
     postac.zycie = Math.min(maksZycie(), postac.zycie + Math.round(maksZycie() / 2));
     zapisz(`Awans na poziom ${postac.poziom}! Odzyskujesz część życia i masz punkty do rozdania.`, "nagroda");
     dymek(element("bohater"), "Awans!", "krytyk");
+    pokazEfekt(element("bohater"), "swiatlo");
   }
 }
 
@@ -162,7 +163,8 @@ function druzynaIdzie(dokad, skad) {
 // Ustawia pole walki według stanu wyprawy: przy wejściu do komnaty i po wczytaniu gry.
 async function pokazKomnate() {
   const bohater = element("bohater");
-  bohater.querySelector("canvas").removeAttribute("style");
+  narysujBohatera();
+  ustawRuch(bohater.querySelector("canvas"), "stoi");
   element("wrogowie").replaceChildren();
   postawTowarzysza();
   if (wyprawa.etap === "walka") postawWrogow();
@@ -198,7 +200,8 @@ async function otworzSkrzynie() {
   const przedmiot = losowyLup("rzadki");
   const { ikona } = wzorPrzedmiotu(przedmiot);
   wyprawa.licznik.skrzynie++;
-  await otrzymajCios(polaWrogow()[0]);
+  narysuj(polaWrogow()[0].querySelector("canvas"), "skrzyniaOtwarta");
+  pokazEfekt(polaWrogow()[0], "swiatlo");
   znajdzPrzedmiot(przedmiot);
   dodajDoswiadczenie(ZASADY.doswiadczenieZaSkarb);
   dodajZloto(losuj(8, 14) * wyprawa.ranga);

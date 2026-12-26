@@ -11,32 +11,31 @@ async function animuj(cel, klatki, czas, przebieg = "ease-in-out") {
 async function idz(kto, dokad, skad = parseFloat(kto.style.left)) {
   kto.style.left = dokad + "%";
   if (skad === dokad) return;
-  kto.classList.add("idzie");
+  const plotno = kto.querySelector("canvas");
+  ustawRuch(plotno, "idzie");
   await animuj(kto, [{ left: skad + "%" }, { left: dokad + "%" }], 250 + Math.abs(dokad - skad) * 9, "linear");
-  kto.classList.remove("idzie");
+  ustawRuch(plotno, "stoi");
 }
 
 // Doskok do celu, cios i powrót. Funkcja trafienie uruchamia się w chwili ciosu.
-async function atakWrecz(kto, cel, trafienie) {
+async function atakWrecz(kto, cel, trafienie, styl = "ciecie") {
   const kierunek = Math.sign(cel.offsetLeft - kto.offsetLeft);
   const wDol = cel.offsetTop + cel.offsetHeight - kto.offsetTop - kto.offsetHeight;
   const droga = `translate(${cel.offsetLeft - kto.offsetLeft - kierunek * kto.offsetWidth * 0.6}px, ${wDol}px)`;
-  // Postać odchyla się do zamachu i pochyla przy ciosie.
-  animuj(kto.querySelector("canvas"), [
-    { rotate: "0deg" }, { rotate: `${-kierunek * 14}deg`, offset: 0.25 }, { rotate: `${kierunek * 20}deg`, offset: 0.5 }, { rotate: "0deg" },
-  ], 560);
+  ustawRuch(kto.querySelector("canvas"), "cios");
   await animuj(kto, [
     { transform: "none" },
     { transform: `translate(${-kierunek * 10}px, 0)`, offset: 0.35 },
     { transform: droga },
   ], 260, "ease-in");
   trafienie();
-  efekt(cel, "ciecie", 220);
+  pokazEfekt(cel, styl);
   await animuj(kto, [{ transform: droga }, { transform: droga, offset: 0.3 }, { transform: "none" }], 320);
 }
 
-async function atakZDystansu(kto, cel, rodzaj, trafienie) {
-  await animuj(kto, [{ transform: "none" }, { transform: "translateY(-8px)" }, { transform: "none" }], 260);
+async function atakZDystansu(kto, cel, rodzaj, trafienie, styl = rodzaj) {
+  ustawRuch(kto.querySelector("canvas"), "czar");
+  await animuj(kto, [{ transform: "none" }, { transform: "none" }], 260);
   if (!bezAnimacji) {
     const pocisk = document.createElement("div");
     pocisk.className = "pocisk " + rodzaj;
@@ -49,23 +48,12 @@ async function atakZDystansu(kto, cel, rodzaj, trafienie) {
     pocisk.remove();
   }
   trafienie();
-  await efekt(cel, "wybuch " + rodzaj, 280);
-}
-
-async function efekt(cel, klasa, czas) {
-  if (bezAnimacji) return;
-  const znak = document.createElement("div");
-  znak.className = "efekt " + klasa;
-  cel.append(znak);
-  await animuj(znak, [
-    { opacity: 1, transform: "rotate(-35deg) scale(.3)" },
-    { opacity: 1, transform: "rotate(-35deg) scale(1.1)", offset: 0.6 },
-    { opacity: 0, transform: "rotate(-35deg) scale(1.2)" },
-  ], czas, "ease-out");
-  znak.remove();
+  pokazEfekt(cel, styl);
+  await animuj(cel, [{ opacity: 1 }, { opacity: 1 }], 200);
 }
 
 function otrzymajCios(cel) {
+  ustawRuch(cel.querySelector("canvas"), "bol");
   return animuj(cel.querySelector("canvas"), [
     { transform: "translateX(-5px)", filter: "brightness(3)" },
     { transform: "translateX(5px)", filter: "brightness(1)" },
@@ -94,7 +82,9 @@ async function dymek(cel, tekst, klasa) {
 
 async function padnij(kto, znika) {
   const rysunek = kto.querySelector("canvas");
-  const lezy = { transform: "rotate(-90deg)", opacity: znika ? 0 : 0.6 };
-  Object.assign(rysunek.style, lezy);
-  await animuj(rysunek, [{ transform: "none", opacity: 1 }, lezy], 500, "ease-in");
+  ustawRuch(rysunek, "pada");
+  await animuj(rysunek, [{ opacity: 1 }, { opacity: 1 }], 480);
+  if (!znika) return;
+  pokazEfekt(kto, "smierc");
+  rysunek.style.opacity = 0;
 }

@@ -10,9 +10,9 @@ const PREMIA_POSILKU = 0.15;
 
 // atak: część twojego ataku. leczenie: część twojego życia co turę. ogluszenie: szansa przy ciosie.
 const TOWARZYSZE = {
-  wilk: { nazwa: "Wilk", ikona: "🐺", cena: 80, atak: 0.25, opis: "Gryzie wroga co turę.", rysunek: "wilk" },
-  giermek: { nazwa: "Giermek", ikona: "🧑‍🌾", cena: 120, atak: 0.08, leczenie: 0.03, opis: "Opatruje twoje rany co turę i trochę walczy.", rysunek: "wojownik", barwy: { r: "#4f8f4a", R: "#2f5a2c", g: "#a8845a", G: "#6e5238", y: "#d8d0b8" } },
-  duszek: { nazwa: "Duszek", ikona: "👻", cena: 150, atak: 0.12, ogluszenie: 0.15, opis: "Atakuje słabiej, ale czasem ogłusza.", rysunek: "duch", barwy: { c: "#c9f5d8", w: "#ffffff" } },
+  wilk: { nazwa: "Wilk", ikona: "🐺", cena: 80, atak: 0.25, opis: "Gryzie wroga co turę." },
+  giermek: { nazwa: "Giermek", ikona: "🧑‍🌾", cena: 120, atak: 0.08, leczenie: 0.03, opis: "Opatruje twoje rany co turę i trochę walczy." },
+  duszek: { nazwa: "Duszek", ikona: "👻", cena: 150, atak: 0.12, ogluszenie: 0.15, opis: "Atakuje słabiej, ale czasem ogłusza." },
 };
 const MAKS_POZIOM_TOWARZYSZA = 10;
 
@@ -169,5 +169,5 @@ function rysujMiasto() {
 function postawTowarzysza() {
   const pole = element("towarzysz");
   pole.hidden = !towarzysz();
-  if (towarzysz()) narysuj(pole.querySelector("canvas"), towarzysz().rysunek, false, towarzysz().barwy);
+  if (towarzysz()) narysuj(pole.querySelector("canvas"), postac.towarzysz);
 }

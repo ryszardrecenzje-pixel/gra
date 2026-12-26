@@ -4,10 +4,7 @@ const loch = () => LOCHY[wyprawa.loch];
 const stopienLochu = (id) => (postac.ukonczone[id] || 0) + 1;
 const boss = (id) => LOCHY[id].pokoje[LOCHY[id].pokoje.length - 1];
 
-function narysujWroga(plotno, id) {
-  const { rysunek, barwy } = PRZECIWNICY[id];
-  narysuj(plotno, rysunek || id, true, barwy);
-}
+const narysujWroga = (plotno, id) => narysuj(plotno, id, true);
 
 function wybierzLoch(id) {
   if (zajete || wyprawa.etap !== "obóz") return;
