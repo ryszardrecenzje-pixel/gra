@@ -1,6 +1,6 @@
 // Otchłań: loch bez końca, otwarty po pokonaniu smoka. Co 5 pięter boss, a po nim utrudnienie do wyboru.
 
-const OTCHLAN = { coIleBoss: 5, start: 9, wzrost: 1.05, doswiadczenie: 0.5, podloga: "#3a2f56" };
+const OTCHLAN = { coIleBoss: 5, start: 9, wzrost: 1.06, doswiadczenie: 0.4, podloga: "#3a2f56" };
 const rangaOtchlani = (pietro) => Math.round(OTCHLAN.start * OTCHLAN.wzrost ** pietro);
 const otchlanOtwarta = () => Boolean(postac.ukonczone.twierdza);
 

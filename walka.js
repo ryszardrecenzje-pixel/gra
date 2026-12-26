@@ -8,6 +8,9 @@ function stworzWrogow(lista, wIlu = lista.length) {
   const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
   const { zycie: twardosc = 1, atak: sila = 1 } = wyprawa.otchlan || {};
+  // Na arenie i w Otchłani doświadczenie i złoto nie rosną bez końca razem z siłą wrogów.
+  const bezKonca = wyprawa.arena || wyprawa.otchlan;
+  const rangaNauki = 1 + ((bezKonca ? Math.min(wyprawa.ranga, stopienRzemiosla() + 2) : wyprawa.ranga) - 1) * ZASADY.wzmocnienieStopnia;
   const nauka = wyprawa.arena ? ARENA.doswiadczenie : wyprawa.otchlan ? OTCHLAN.doswiadczenie : 1;
   return lista.map((id, i) => {
     const wzor = PRZECIWNICY[id];
@@ -17,7 +20,7 @@ function stworzWrogow(lista, wIlu = lista.length) {
     return {
       id, nazwa: wzor.nazwa + numer, zycie, maksZycie: zycie,
       atak: wzor.atak.map((a) => Math.max(1, Math.round(a * ranga * grupa.atak * sila))),
-      doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * ranga * grupa.zycie * nauka)),
+      doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * rangaNauki * grupa.zycie * nauka)),
       dystans: klasa().dystans, tura: 0, zamach: false,
     };
   });
@@ -34,7 +37,7 @@ function wzmocnijElite(wrog) {
 }
 
 function rozpocznijWalke(lista, elita = false) {
-  Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, cel: 0, wrogowie: stworzWrogow(lista) });
+  Object.assign(wyprawa, { etap: "walka", odnowienia: {}, energia: maksEnergia(), tarcza: 0, sluga: 0, cel: 0, wrogowie: stworzWrogow(lista) });
   if (elita) wyprawa.wrogowie.forEach(wzmocnijElite);
   zapisz("Na drodze staje: " + wyprawa.wrogowie.map((w) => w.nazwa).join(", ") + ".");
 }
@@ -120,6 +123,8 @@ async function uderz(cios) {
   let trafieni = [];
   wyprawa.energia -= cios.energia;
   if (cios.odnowienie) wyprawa.odnowienia[cios.id] = cios.odnowienie;
+  if (cios.ofiara) zran(cios.ofiara);
+  if (cios.przywolanie) przywolajSluge(cios.przywolanie);
   if (cios.leczenie) ulecz(Math.round(maksZycie() * cios.leczenie));
   if (cios.tarcza) {
     wyprawa.tarcza = Math.round(maksZycie() * cios.tarcza);
@@ -242,6 +247,57 @@ async function bronSie() {
   await turaWrogow({ obrona: true });
 }
 
+// ---------- Szkielet nekromanty ----------
+
+// wyprawa.sluga to liczba tur, przez które szkielet jeszcze walczy.
+function przywolajSluge(tury) {
+  wyprawa.sluga = tury + premia("slugaTury");
+  zapisz("Z ziemi wstaje szkielet i staje przed tobą.");
+  postawSluge();
+  pokazEfekt(element("sluga"), "dusze");
+}
+
+function postawSluge() {
+  const pole = element("sluga"), widoczny = wyprawa.etap === "walka" && wyprawa.sluga > 0;
+  if (widoczny && pole.hidden) {
+    pole.hidden = false;
+    narysuj(pole.querySelector("canvas"), "sluga");
+    ustawRuch(pole.querySelector("canvas"), "stoi");
+  }
+  pole.hidden = !widoczny;
+}
+
+function skrocSluge() {
+  if (--wyprawa.sluga > 0) return;
+  zapisz("Szkielet rozsypuje się w proch.");
+  if (!element("sluga").hidden) pokazEfekt(element("sluga"), "smierc");
+  postawSluge();
+}
+
+async function turaSlugi() {
+  if (!(wyprawa.sluga > 0)) return;
+  poprawCel();
+  const { cel } = wyprawa;
+  const obrazenia = Math.max(1, Math.round(silaAtaku() * mocKlasy() * (1 + premia("obrazenia")) * (ZASADY.slugaAtak + premia("slugaAtak"))));
+  await atakWrecz(element("sluga"), polaWrogow()[cel], () => {
+    zabierzZycie(cel, obrazenia);
+    zapisz(`Szkielet zadaje ${obrazenia} obrażeń.`);
+  });
+  await pochowajPokonanych();
+  skrocSluge();
+}
+
+const slugaZaslania = () => wyprawa.sluga > 0 && Math.random() < ZASADY.slugaOslona + premia("slugaOslona");
+
+async function ciosWSluge(pole, wrog) {
+  await atakWrecz(pole, element("sluga"), () => {
+    zapisz(`Szkielet przyjmuje cios za ciebie. (${wrog.nazwa})`);
+    dymek(element("sluga"), "Osłona!", "");
+    ustawRuch(element("sluga").querySelector("canvas"), "bol");
+  });
+  skrocSluge();
+}
+
 // ---------- Tura wrogów ----------
 
 async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
@@ -249,6 +305,8 @@ async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
   odzyskajEnergie(przyrostEnergii());
 
   await turaTowarzysza();
+  if (!zywi().length) return koniecWalki();
+  await turaSlugi();
   if (!zywi().length) return koniecWalki();
   await dzialanieTrucizny();
   if (!zywi().length) return koniecWalki();
@@ -336,6 +394,7 @@ async function atakWroga(i, obrona, nietykalny) {
 
   const potezny = wrog.zamach;
   wrog.zamach = false;
+  if (slugaZaslania()) return ciosWSluge(pole, wrog);
   const unik = nietykalny || Math.random() < szansaUniku();
   const obrazenia = Math.max(1, Math.round(
     losuj(...wrog.atak) * (potezny ? ZASADY.mnoznikZamachu : 1) * (1 - pancerz())
@@ -437,6 +496,10 @@ function koniecWalki() {
   postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
   zglos("loch", wyprawa.loch);
   if (WARUNKI.bezMikstur()) zglos("bezMikstur", wyprawa.loch);
+  if (wyprawa.loch === "twierdza" && !nekromantaOdblokowany()) {
+    zmienUstawienia({ nekromanta: true });
+    zapisz("Nowa klasa odblokowana: Nekromanta! Znajdziesz go na ekranie wyboru postaci.", "nagroda");
+  }
   if (wyprawa.loch === "twierdza" && WARUNKI.bezMikstur()) dodajWyczyn("smokBezMikstur");
   const odkryty = WARUNKI[loch().tajny.warunek]();
   if (odkryty) zapisz("Ściana odsuwa się ze zgrzytem. Za nią jest ukryta komnata!", "nagroda");

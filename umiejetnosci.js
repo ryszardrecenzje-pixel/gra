@@ -9,11 +9,13 @@
 //   zastraszenie (wróg traci turę), zdobycz (lepsze znaleziska), leczenieProc (po zabójstwie),
 //   zMagii i zSily (część tej statystyki dodana do obrażeń), drugaSzansa (raz na wyprawę),
 //   mnoznikCiosu, uderzenia, odepchniecie, odnowienie (podstawowy cios klasy),
+//   slugaAtak, slugaTury, slugaOslona (szkielet nekromanty),
 //   rzemioslo (przepisy), tansze (koszt), arcydzielo (lepszy sprzęt).
 //
 // cios: nowy atak do użycia w walce. Pola: mnoznik (0 = bez ataku), uderzenia, rozprysk (pozostali wrogowie),
 //   odnowienie (tury), energia, ogluszenie (tury), trucizna, leczenie i tarcza (część maks. życia),
-//   efekt (wygląd, STYLE_EFEKTOW w efekty.js), nietykalnosc (unikasz wszystkiego w tej turze), egzekucja (podwójnie, gdy wróg ma mało życia).
+//   efekt (wygląd, STYLE_EFEKTOW w efekty.js), przywolanie (na ile tur wstaje szkielet),
+//   ofiara (część życia, którą kosztuje cios), nietykalnosc (unikasz wszystkiego w tej turze), egzekucja (podwójnie, gdy wróg ma mało życia).
 const RZEMIOSLO = (galaz, ikona, uczen, oszczedny, mistrz) => ({ galaz, opis: "Własny, lepszy sprzęt", lista: [
   { id: "rzemioslo", ikona, nazwa: uczen, opis: "Odblokowuje lepsze przepisy", maks: 3, premie: { rzemioslo: 1 } },
   { id: "oszczednosc", ikona: "⚖️", nazwa: oszczedny, opis: "Wytwarzanie tańsze o 20%", maks: 2, wymaga: 1, premie: { tansze: 0.2 } },
@@ -101,5 +103,32 @@ const UMIEJETNOSCI = {
       { id: "kanal", ikona: "🔋", nazwa: "Kanał mocy", opis: "+30 energii i +10% obrażeń", maks: 1, wymaga: 1, premie: { energia: 30, obrazenia: 0.1 } },
     ] },
     RZEMIOSLO("Zaklinanie", "📜", "Zaklinacz", "Oszczędny zaklinacz", "Arcyzaklinacz"),
+  ],
+  nekromanta: [
+    { galaz: "Kości", opis: "Silniejszy szkielet", lista: [
+      { id: "kosci", ikona: "🦴", nazwa: "Twarde kości", opis: "Szkielet zadaje o 10% twojego ataku więcej", maks: 3, premie: { slugaAtak: 0.1 } },
+      { id: "sluzba", ikona: "⏳", nazwa: "Wieczna służba", opis: "Szkielet walczy turę dłużej", maks: 2, wymaga: 1, premie: { slugaTury: 1 } },
+      { id: "eksplozja", ikona: "💥", nazwa: "Wybuch kości", opis: "Odłamki ranią wszystkich wrogów", maks: 1, wymaga: 1, cios: { efekt: "gwiazdy", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odnowienie: 5, energia: 24 } },
+      { id: "straz", ikona: "🛡️", nazwa: "Kościana straż", opis: "Szkielet zasłania cię o 25% częściej", maks: 1, wymaga: 1, premie: { slugaOslona: 0.25 } },
+    ] },
+    { galaz: "Dusze", opis: "Leczenie i strach", lista: [
+      { id: "zniwo", ikona: "👻", nazwa: "Żniwo dusz", opis: "+5% życia po zabójstwie", maks: 3, premie: { leczenieProc: 0.05 } },
+      { id: "glod", ikona: "🧛", nazwa: "Głód", opis: "6% zadanych obrażeń cię leczy", maks: 2, wymaga: 1, premie: { wampiryzm: 0.06 } },
+      { id: "krzyk", ikona: "😱", nazwa: "Krzyk potępionych", opis: "Rani i ogłusza wszystkich na turę", maks: 1, wymaga: 1, cios: { efekt: "mrok", mnoznik: 0.5, uderzenia: 1, rozprysk: 1, ogluszenie: 1, odnowienie: 6, energia: 25 } },
+      { id: "filakterium", ikona: "🏺", nazwa: "Filakterium", opis: "Raz na wyprawę przeżywasz śmiertelny cios", maks: 1, wymaga: 1, premie: { drugaSzansa: 1 } },
+    ] },
+    { galaz: "Zaraza", opis: "Trucizna i osłabienie", lista: [
+      { id: "zgnilizna", ikona: "🦠", nazwa: "Zgnilizna", opis: "Trafienia trują: +8% obrażeń przez 3 tury", maks: 3, premie: { zatrucie: 0.08 } },
+      { id: "niemoc", ikona: "🥀", nazwa: "Niemoc", opis: "Zatruci wrogowie biją o 10% słabiej", maks: 2, wymaga: 1, premie: { oslabienie: 0.1 } },
+      { id: "mor", ikona: "☁️", nazwa: "Morowa mgła", opis: "Mocno zatruwa wszystkich wrogów", maks: 1, wymaga: 1, cios: { efekt: "trucizna", mnoznik: 0.7, uderzenia: 1, rozprysk: 1, trucizna: 0.7, odnowienie: 5, energia: 22 } },
+      { id: "epidemia", ikona: "☣️", nazwa: "Epidemia", opis: "Trucizna silniejsza o połowę", maks: 1, wymaga: 1, premie: { mocTrucizny: 0.5 } },
+    ] },
+    { galaz: "Krew", opis: "Siła za cenę życia", lista: [
+      { id: "czarnaKrew", ikona: "🩸", nazwa: "Czarna krew", opis: "+8% obrażeń", maks: 3, premie: { obrazenia: 0.08 } },
+      { id: "zylaki", ikona: "🎯", nazwa: "Wyczucie tętna", opis: "+5% szansy na krytyk", maks: 2, wymaga: 1, premie: { krytyk: 0.05 } },
+      { id: "krwawaOfiara", ikona: "🗡️", nazwa: "Krwawa ofiara", opis: "Potężny cios za 8% twojego życia", maks: 1, wymaga: 1, cios: { efekt: "egzekucja", mnoznik: 2.3, uderzenia: 1, ofiara: 0.08, odnowienie: 4, energia: 18 } },
+      { id: "paktKrwi", ikona: "🔋", nazwa: "Pakt krwi", opis: "+30 energii i +10% obrażeń", maks: 1, wymaga: 1, premie: { energia: 30, obrazenia: 0.1 } },
+    ] },
+    RZEMIOSLO("Kościotwórstwo", "🦴", "Kościarz", "Oszczędny kościarz", "Mistrz kości"),
   ],
 };

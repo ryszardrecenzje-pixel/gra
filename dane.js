@@ -4,26 +4,33 @@
 // dystans: ile kroków dzieli postać od wroga na początku walki (0 = walka wręcz).
 // moc: mnożnik obrażeń na 1. poziomie, przyrost z każdym następnym i dodatkowy przyrost po przełomie.
 // cechy: wrodzone premie klasy (rodzaje opisane w umiejetnosci.js).
+// atak: nazwa zwykłego ataku. ukryta: klasa do odblokowania przez pokonanie smoka.
 // cios: podstawowy cios specjalny (pola opisane w umiejetnosci.js).
 const KLASY = {
   wojownik: {
     nazwa: "Wojownik", opis: "Dużo życia, a Mocny cios rani też pozostałych wrogów.",
     statystyki: { sila: 5, zrecznosc: 3, celnosc: 4, obrona: 5, wytrzymalosc: 7, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 1 }, dystans: 0, moc: { start: 1, naPoziom: 0, przelom: 0, poPrzelomie: 0 }, cechy: {},
+    obrazeniaZ: { sila: 1 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 0.96, naPoziom: 0, przelom: 0, poPrzelomie: 0 }, cechy: {},
     cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   zabojca: {
     nazwa: "Zabójca", opis: "Mało życia, ale częste krytyki i uniki.",
     statystyki: { sila: 5, zrecznosc: 9, celnosc: 6, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, dystans: 0, moc: { start: 1, naPoziom: 0, przelom: 0, poPrzelomie: 0 },
+    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 1, naPoziom: 0, przelom: 0, poPrzelomie: 0 },
     cechy: { krytyk: 0.12, unik: 0.05 },
     cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   mag: {
     nazwa: "Mag", opis: "Trudny początek: słabe czary i mało życia. Po 15. poziomie jego moc rośnie najszybciej.",
     statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 1, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 5 },
-    obrazeniaZ: { inteligencja: 1 }, dystans: 2, moc: { start: 0.58, naPoziom: 0, przelom: 14, poPrzelomie: 0.1 }, cechy: {},
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "🔮 Magiczny pocisk", moc: { start: 0.58, naPoziom: 0, przelom: 14, poPrzelomie: 0.1 }, cechy: {},
     cios: { nazwa: "Lodowa fala", ikona: "❄️", mnoznik: 1.2, uderzenia: 1, rozprysk: 1, odepchniecie: 1, odnowienie: 5, energia: 18 },
+  },
+  nekromanta: {
+    nazwa: "Nekromanta", opis: "Przywołuje szkielet, który walczy i zasłania go przed ciosami.", ukryta: true,
+    statystyki: { sila: 1, zrecznosc: 3, celnosc: 5, obrona: 2, wytrzymalosc: 5, kondycja: 5, charyzma: 4, inteligencja: 5 },
+    obrazeniaZ: { inteligencja: 1 }, dystans: 2, atak: "💀 Pocisk dusz", moc: { start: 0.7, naPoziom: 0, przelom: 14, poPrzelomie: 0.03 }, cechy: {},
+    cios: { nazwa: "Przywołanie", ikona: "☠️", mnoznik: 0.8, uderzenia: 1, rozprysk: 0, odepchniecie: 0, przywolanie: 4, odnowienie: 5, energia: 18 },
   },
 };
 
@@ -66,6 +73,8 @@ const ZASADY = {
   redukcjaObrony: 0.7,         // Obrona zmniejsza obrażenia w tej turze o 70%
   coIleZamach: 3,              // boss co trzecią turę szykuje potężny cios
   mnoznikZamachu: 3,           // tyle razy mocniejszy jest potężny cios
+  slugaAtak: 0.4,              // szkielet nekromanty zadaje taką część jego ataku
+  slugaOslona: 0.25,           // szansa, że szkielet przyjmie cios za nekromantę
   premiaSlabosci: 1.3,         // tyle razy mocniej rani żywioł, na który wróg jest słaby
   karaOdpornosci: 0.75,
   silaSzalu: 1.25,             // tyle razy mocniej bije boss w szale (faza w lochy.js)

@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "16";
+const WERSJA = "17";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -37,6 +37,7 @@ function wczytajPostac(stan) {
 function rozpocznij(powitanie) {
   element("dziennik").replaceChildren();
   zapisz(powitanie);
+  element("sluga").hidden = true;
   pokazEkran(true);
   return wykonaj(pokazKomnate, -1);
 }
@@ -170,6 +171,7 @@ async function pokazKomnate() {
   ustawRuch(bohater.querySelector("canvas"), "stoi");
   element("wrogowie").replaceChildren();
   postawTowarzysza();
+  postawSluge();
   if (wyprawa.etap === "walka") postawWrogow();
   if (wyprawa.etap === "skarb") postawSkrzynie();
   if (wyprawa.etap === "wydarzenie") postawZnak(WYDARZENIA[wyprawa.wydarzenie].ikona);
@@ -246,7 +248,7 @@ function akcje() {
   const nowa = ["Zmień postać", () => pokazEkran(false)];
   switch (wyprawa.etap) {
     case "walka": return [
-      [`${klasa().dystans ? "🔥 Ognisty pocisk" : "⚔️ Atak"} · ${ZASADY.energiaAtaku}⚡${znakSkutecznosci(zwyklyAtak())}`, () => uderz(zwyklyAtak()), wyprawa.energia < ZASADY.energiaAtaku],
+      [`${klasa().atak} · ${ZASADY.energiaAtaku}⚡${znakSkutecznosci(zwyklyAtak())}`, () => uderz(zwyklyAtak()), wyprawa.energia < ZASADY.energiaAtaku],
       przyciskCiosu(ciosSpecjalny()),
       ["🛡️ Obrona i odpoczynek", bronSie],
       [`🧪 Mikstura (${wyprawa.mikstury})`, wypijMiksture, wyprawa.mikstury === 0 || postac.zycie === maksZycie()],
@@ -421,16 +423,19 @@ function pokazEkran(gra) {
   rysujWybor();
 }
 
+// Nekromantę odblokowuje pokonanie smoka dowolną postacią.
+const nekromantaOdblokowany = () => Boolean(ustawienia.nekromanta) || Object.keys(KLASY).some((id) => odczytajStan(id)?.postac.ukonczone.twierdza);
+
 function rysujWybor() {
-  element("wybor").replaceChildren(...Object.entries(KLASY).map(([id, { nazwa, opis }]) => {
-    const stan = odczytajStan(id);
+  element("wybor").replaceChildren(...Object.entries(KLASY).map(([id, { nazwa, opis, ukryta }]) => {
+    const stan = odczytajStan(id), zamknieta = ukryta && !stan && !nekromantaOdblokowany();
     const karta = document.createElement("div");
-    const wybierz = przycisk("", () => (stan ? wczytajPostac(stan) : nowaPostac(id)));
+    const wybierz = przycisk("", () => (stan ? wczytajPostac(stan) : nowaPostac(id)), zamknieta);
     const obraz = document.createElement("canvas");
     narysuj(obraz, id);
     wybierz.className = "wybierz";
     wybierz.append(obraz, napis("strong", nazwa), napis("span", opis),
-      napis("small", stan ? `Kontynuuj: poziom ${stan.postac.poziom}` : "Nowa gra"));
+      napis("small", zamknieta ? "🔒 Pokonaj czerwonego smoka" : stan ? `Kontynuuj: poziom ${stan.postac.poziom}` : "Nowa gra"));
     karta.append(wybierz);
     if (stan) {
       const usun = przycisk("Usuń zapis", () => {
@@ -452,6 +457,7 @@ function rysujWybor() {
 document.querySelectorAll("#zakladki button").forEach((b) => { b.onclick = () => pokazZakladke(b.dataset.zakladka); });
 przygotujPlecak();
 przygotujPomoc();
+uruchomRuch();
 element("od-nowa").onclick = kliknijOdNowa;
 pokazZakladke("ekwipunek");
 pokazEkran(false);

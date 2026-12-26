@@ -101,6 +101,7 @@ const ZBROJE = {
   szata: (o, c, b, d, s, m) => { punkt(o, c, b, m, 2, 17); wielokat(o, [[c - s, b - 1], [c + s, b - 1], [c + 1, b + 5]], m); },
   plaszczGwiazd: (o, c, b, d, s, m) => { wielokat(o, [[c - s - 1, b - 1], [c + s + 1, b - 1], [c + s, b + 5], [c - s, b + 5]], m); for (const [x, y] of [[-4, 9], [3, 8], [-2, 13], [4, 14], [-5, 16], [0, 2]]) punkt(o, c + x, b + y, "#fff6c9"); },
   runiczna: (o, c, b, d, s, m, z) => { ZBROJE.pancerz(o, c, b, d, s, m); punkt(o, c - 3, b + 3, z, 2, 1); punkt(o, c + 2, b + 3, z, 2, 1); punkt(o, c, b + 5, z, 1, 2); },
+  calun: (o, c, b, d, s, m) => ZBROJE.szata(o, c, b, d, s, m),
   kosciana: (o, c, b, d, s, m) => { for (let i = 0; i < 3; i++) kreska(o, c - s + 1, b + 2 + i * 2.5, c + s - 1, b + 2 + i * 2.5, 0.8, m); for (const k of [-1, 1]) elipsa(o, c + k * (s + 0.5), b, 2.8, 2.4, KOSC); },
 };
 
@@ -332,7 +333,8 @@ function ustawRuch(plotno, stan) {
   pokazKlatke(plotno);
 }
 
-setInterval(() => {
+// Uruchamiane na końcu gra.js, gdy wszystkie skrypty są już wczytane.
+const uruchomRuch = () => setInterval(() => {
   if (bezAnimacji || document.hidden) return;
   const teraz = performance.now();
   for (const plotno of ruchome) {

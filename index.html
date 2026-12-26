@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="16">
+<html lang="pl" data-wersja="17">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -108,6 +108,8 @@
   #materialy span { display: flex; align-items: center; gap: 6px; }
   #materialy .ikona { width: 24px; }
 
+  #sluga { --rozmiar: .85; --rzad: .72; left: 16%; z-index: 4; }
+
   /* Miasto */
   .budynek { position: relative; height: 200px; margin-bottom: 12px; overflow: hidden; border: 2px solid #0d0a12; border-radius: 6px; background: linear-gradient(#5f86b8, #a9c4d8 70%, #6f9a52 70%, #557d40); }
   .budynek canvas { position: absolute; bottom: 14px; left: calc(50% - 130px); width: 192px; }
@@ -138,9 +140,11 @@
   .miejsce[aria-pressed="true"] strong { color: var(--zloty); }
 
   /* Wybór klasy */
-  #wybor { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
-  .wybierz { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 12px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
-  .wybierz:hover { border-color: var(--zloty); }
+  #wybor > div { display: flex; flex-direction: column; }
+  #wybor { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .wybierz { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 12px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  .wybierz:disabled canvas { filter: brightness(0) opacity(.6); }
+  .wybierz:hover:enabled { border-color: var(--zloty); }
   .wybierz canvas { width: 144px; }
   .wybierz strong { font-size: 1.15rem; color: var(--zloty); }
   .wybierz span { font-weight: 400; }
@@ -254,6 +258,7 @@
       <canvas id="tlo"></canvas>
       <div id="bohater" class="na-polu"><progress></progress><canvas></canvas></div>
       <div id="towarzysz" class="na-polu" hidden><canvas></canvas></div>
+      <div id="sluga" class="na-polu" hidden><canvas></canvas></div>
       <div id="wrogowie"></div>
       <canvas id="efekty"></canvas>
     </div>
@@ -374,31 +379,31 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=16"></script>
-<script src="umiejetnosci.js?v=16"></script>
-<script src="zapis.js?v=16"></script>
-<script src="rysik.js?v=16"></script>
-<script src="bron.js?v=16"></script>
-<script src="postacie.js?v=16"></script>
-<script src="ikony.js?v=16"></script>
-<script src="efekty.js?v=16"></script>
-<script src="animacje.js?v=16"></script>
-<script src="statystyki.js?v=16"></script>
-<script src="przedmioty.js?v=16"></script>
-<script src="ekwipunek.js?v=16"></script>
-<script src="lochy.js?v=16"></script>
-<script src="mapa.js?v=16"></script>
-<script src="wydarzenia.js?v=16"></script>
-<script src="miasto.js?v=16"></script>
-<script src="arena.js?v=16"></script>
-<script src="tla.js?v=16"></script>
-<script src="krainy.js?v=16"></script>
-<script src="zywioly.js?v=16"></script>
-<script src="zlecenia.js?v=16"></script>
-<script src="otchlan.js?v=16"></script>
-<script src="osiagniecia.js?v=16"></script>
-<script src="walka.js?v=16"></script>
-<script src="pomoc.js?v=16"></script>
-<script src="gra.js?v=16"></script>
+<script src="dane.js?v=17"></script>
+<script src="umiejetnosci.js?v=17"></script>
+<script src="zapis.js?v=17"></script>
+<script src="rysik.js?v=17"></script>
+<script src="bron.js?v=17"></script>
+<script src="postacie.js?v=17"></script>
+<script src="ikony.js?v=17"></script>
+<script src="efekty.js?v=17"></script>
+<script src="animacje.js?v=17"></script>
+<script src="statystyki.js?v=17"></script>
+<script src="przedmioty.js?v=17"></script>
+<script src="ekwipunek.js?v=17"></script>
+<script src="lochy.js?v=17"></script>
+<script src="mapa.js?v=17"></script>
+<script src="wydarzenia.js?v=17"></script>
+<script src="miasto.js?v=17"></script>
+<script src="arena.js?v=17"></script>
+<script src="tla.js?v=17"></script>
+<script src="krainy.js?v=17"></script>
+<script src="zywioly.js?v=17"></script>
+<script src="zlecenia.js?v=17"></script>
+<script src="otchlan.js?v=17"></script>
+<script src="osiagniecia.js?v=17"></script>
+<script src="walka.js?v=17"></script>
+<script src="pomoc.js?v=17"></script>
+<script src="gra.js?v=17"></script>
 </body>
 </html>
