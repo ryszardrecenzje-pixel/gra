@@ -324,7 +324,7 @@ async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
   for (const id of Object.keys(wyprawa.odnowienia)) wyprawa.odnowienia[id] = Math.max(0, wyprawa.odnowienia[id] - 1);
   odzyskajEnergie(przyrostEnergii());
 
-  await turaTowarzysza();
+  await turaTowarzyszy();
   if (!zywi().length) return koniecWalki();
   await turaSlugi();
   if (!zywi().length) return koniecWalki();

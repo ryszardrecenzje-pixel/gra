@@ -1,4 +1,4 @@
-// Miasto: kupiec, kowal i karczma. Tu wydaje się złoto.
+// Miasto: kupiec, kowal i karczma. Towarzysze są w druzyna.js. Tu wydaje się złoto.
 
 const CENY = {
   sprzedaz: { zwykly: 5, solidny: 8, rzadki: 15, epicki: 35, legendarny: 80, mityczny: 200 },
@@ -7,14 +7,6 @@ const CENY = {
 };
 const MAKS_ZAPAS = 3;       // dodatkowe mikstury na następną wyprawę
 const PREMIA_POSILKU = 0.15;
-
-// atak: część twojego ataku. leczenie: część twojego życia co turę. ogluszenie: szansa przy ciosie.
-const TOWARZYSZE = {
-  wilk: { nazwa: "Wilk", cena: 80, atak: 0.25, opis: "Gryzie wroga co turę." },
-  giermek: { nazwa: "Giermek", cena: 120, atak: 0.08, leczenie: 0.03, opis: "Opatruje twoje rany co turę i trochę walczy." },
-  duszek: { nazwa: "Duszek", cena: 150, atak: 0.12, ogluszenie: 0.15, opis: "Atakuje słabiej, ale czasem ogłusza." },
-};
-const MAKS_POZIOM_TOWARZYSZA = 10;
 
 // Ceny rosną z postępem w grze, a charyzma i dobra reputacja je obniżają.
 const cenaWMiescie = (podstawa) => Math.max(1, Math.round(podstawa * (1 + (stopienRzemiosla() - 1) * 0.5) * (1 - rabat()) * mnoznikCen()));
@@ -87,47 +79,11 @@ function ulepsz(miejsce) {
   });
 }
 
-// ---------- Karczma i towarzysze ----------
-
-const towarzysz = () => postac.towarzysz && TOWARZYSZE[postac.towarzysz];
-const silaTowarzysza = (id) => 1 + ((postac.towarzysze[id]?.poziom || 1) - 1) * 0.08;
-
-function wybierzTowarzysza(id) {
-  const zmien = () => {
-    postac.towarzysze[id] ||= { poziom: 1, walki: 0 };
-    postac.towarzysz = id;
-    zapisz(`${TOWARZYSZE[id].nazwa} idzie z tobą.`, "nagroda");
-  };
-  zaplac(postac.towarzysze[id] ? 0 : TOWARZYSZE[id].cena, zmien);
-}
-
-// Towarzysz rośnie w siłę po wygranych walkach.
-function doswiadczenieTowarzysza() {
-  if (!towarzysz()) return;
-  const t = postac.towarzysze[postac.towarzysz];
-  if (t.poziom >= MAKS_POZIOM_TOWARZYSZA || ++t.walki < t.poziom * 3) return;
-  t.walki = 0;
-  t.poziom++;
-  zapisz(`${towarzysz().nazwa} awansuje na poziom ${t.poziom}!`, "nagroda");
-}
-
-async function turaTowarzysza() {
-  if (!towarzysz()) return;
-  const { nazwa, atak, leczenie, ogluszenie } = towarzysz(), sila = silaTowarzysza(postac.towarzysz);
-  if (leczenie) ulecz(Math.round(maksZycie() * leczenie * sila));
-  poprawCel();
-  const { cel } = wyprawa;
-  const obrazenia = Math.max(1, Math.round(silaAtaku() * mocKlasy() * (1 + premia("obrazenia")) * atak * sila));
-  await atakWrecz(element("towarzysz"), polaWrogow()[cel], () => {
-    zabierzZycie(cel, obrazenia);
-    zapisz(`${nazwa} zadaje ${obrazenia} obrażeń.`);
-    if (ogluszenie && wyprawa.wrogowie[cel].zycie > 0 && Math.random() < ogluszenie) oglusz(cel, 1);
-  });
-  await pochowajPokonanych();
-}
+// ---------- Karczma ----------
 
 // Rzeczy kupione w mieście działają przez jedną wyprawę.
 function zapasyNaWyprawe() {
+  sprawdzDruzyne();
   const eliksiry = postac.eliksiry.map((id) => ELIKSIRY[id].premie);
   const zapasy = { mikstury: ZASADY.miksturyNaWyprawe + postac.zapas, wplyw: postac.posilek ? { zycieProc: PREMIA_POSILKU } : {} };
   for (const premie of eliksiry) for (const [id, ile] of Object.entries(premie)) zapasy.wplyw[id] = (zapasy.wplyw[id] || 0) + ile;
@@ -167,17 +123,6 @@ function rysujMiasto() {
   element("karczma").replaceChildren(
     kartaPrzedmiotu(ikonaMaterialu("posilek"), "Ciepły posiłek", [postac.posilek ? "Zjedzony. Działa w następnej wyprawie." : `Życie +${procent(PREMIA_POSILKU)} przez całą następną wyprawę.`],
       [zakup("Zjedz", "posilek", cenaPosilku, () => zaplac(cenaPosilku, () => { postac.posilek = true; }), postac.posilek)]),
-    ...Object.entries(TOWARZYSZE).map(([id, t]) => {
-      const mam = postac.towarzysze[id], idzie = postac.towarzysz === id;
-      const obraz = document.createElement("canvas");
-      narysuj(obraz, id);
-      return kartaPrzedmiotu(obraz, t.nazwa + (mam ? `, poziom ${mam.poziom}` : ""), [t.opis, mam ? "" : "Rośnie w siłę po wygranych walkach. Tylko jeden towarzysz naraz."],
-        [zakup(idzie ? "Idzie z tobą" : mam ? "Zabierz" : "Najmij", "towarzysz-" + id, mam ? 0 : t.cena, () => wybierzTowarzysza(id), idzie)], idzie ? "j-legendarny" : "");
-    }));
+    ...kartyWKarczmie());
 }
 
-function postawTowarzysza() {
-  const pole = element("towarzysz");
-  pole.hidden = !towarzysz();
-  if (towarzysz()) narysuj(pole.querySelector("canvas"), postac.towarzysz);
-}

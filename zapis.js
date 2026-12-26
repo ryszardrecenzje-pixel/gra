@@ -69,7 +69,7 @@ function przeniesZWersji5(stan) {
 }
 
 // Pola dodane razem z miastem, areną i osiągnięciami.
-const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0, reputacja: 0, decyzje: {},
+const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, druzyna: [], towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0, reputacja: 0, decyzje: {},
   specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {},
   warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [], szkielet: {} });
 
@@ -77,6 +77,13 @@ const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, to
 function przeniesZWersji6(stan) {
   Object.assign(stan.postac, NOWA_POSTAC_W_MIESCIE(), { zloto: ZASADY.zlotoNaStart * stan.postac.poziom });
   stan.wersja = 7;
+}
+
+// Dawniej towarzysz był jeden (pole towarzysz) i nie miał drzewka ani sprzętu.
+function przeniesTowarzysza(postac) {
+  if (postac.towarzysz) postac.druzyna = [postac.towarzysz];
+  delete postac.towarzysz;
+  for (const id of Object.keys(postac.towarzysze)) postac.towarzysze[id] = { ...nowyTowarzysz(), ...postac.towarzysze[id] };
 }
 
 // Zwraca poprawny, unowocześniony stan albo null.
@@ -94,6 +101,7 @@ function stanZTekstu(tekst) {
     // Starsze postacie dostają poziom rzemiosła według ukończonych lochów.
     stan.postac.warsztat ||= { poziom: Math.min(8, Math.max(1, ...Object.entries(stan.postac.ukonczone).map(([id, ile]) => LOCHY[id].ranga + ile))), doswiadczenie: 0 };
     stan.postac = { ...NOWA_POSTAC_W_MIESCIE(), ...stan.postac };
+    przeniesTowarzysza(stan.postac);
     return stan.wersja === 7 && poprawnaPostac(stan.postac) && LOCHY[stan.wyprawa.loch] ? stan : null;
   } catch {
     return null;
@@ -103,10 +111,12 @@ function stanZTekstu(tekst) {
 // Kod mógł zostać ucięty albo zmieniony ręcznie, więc sprawdzamy najważniejsze pola.
 function poprawnaPostac(postac) {
   const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, postac.warsztat.poziom, postac.warsztat.doswiadczenie, postac.reputacja, ...Object.values(postac.statystyki)];
-  const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek)];
+  const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek), ...Object.values(postac.towarzysze).flatMap((t) => Object.values(t.sprzet))];
   return liczby.every(Number.isFinite)
     && Object.keys(KLASY[postac.klasa].statystyki).every((id) => id in postac.statystyki)
     && postac.specjalizacja.every((i) => SPECJALIZACJE[postac.klasa].drogi[i]) && Object.keys(postac.mistrzostwo).every((i) => SPECJALIZACJE[postac.klasa].drogi[i])
+    && postac.druzyna.length <= DRUZYNA.maks && postac.druzyna.every((id) => postac.towarzysze[id])
+    && Object.entries(postac.towarzysze).every(([id, t]) => TOWARZYSZE[id] && Number.isFinite(t.poziom) && Object.keys(t.rozwoj).every((u) => TOWARZYSZE[id].rozwoj[u]))
     && Object.keys(postac.talenty).every((id) => TALENTY[id])
     && [postac.talenty, postac.mistrzostwo, postac.bieglosci].every((x) => Object.values(x).every(Number.isFinite))
     && Object.keys(postac.szkielet).every((id) => CZESCI_SZKIELETU[id]) && Object.values(postac.szkielet).every(Number.isFinite)

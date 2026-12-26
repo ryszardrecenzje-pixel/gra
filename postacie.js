@@ -242,6 +242,8 @@ const WYGLADY = {
   mag: [czlowiek, { szer: 4.6, szata: true, wlosy: "#e8e2f0", broda: "#f1ecdf", tunika: "#6b49b8", obszycie: "#e5b454", bron: "kostur" }],
   nekromanta: [czlowiek, { szer: 4.4, szata: true, skora: "#c9c3d6", oczy: "#5dff8f", wlosy: "#d8d4e4", tunika: "#26343a", obszycie: "#3fae6b", plaszcz: "#1b2329", magia: "#5dff8f", bron: "laskaMroku" }],
   giermek: [czlowiek, { szer: 4, glowaR: 5.8, wzrost: -4, wlosy: "#c98a3c", tunika: "#4f8f4a", bron: "krotkiMiecz", druga: "puklerz" }],
+  paladynka: [czlowiek, { szer: 4.6, wlosy: "#e5b454", skora: "#f0c8a0", tunika: "#e8eef8", obszycie: ZLOTO, zbroja: "uswiecona", metal: "#d8e4f4", bron: "miecz", druga: "pawez" }],
+  lotrzyca: [czlowiek, { szer: 4.2, wlosy: "#8d2230", tunika: "#2f3a33", spodnie: "#1f2622", chusta: "#4f8a34", bron: "sztylety", druga: "sztylety" }],
   sluga: [czlowiek, { kosci: true, szer: 4.6, oczy: "#5dff8f", bron: "miecz" }],
 
   szczur: [czworonog, { kolor: "#8a8494", brzuch: "#b5afbd", ogon: "#e09a9a", oczy: "#ff3d30" }],

@@ -157,11 +157,11 @@ async function nastepnyPokoj(droga = losujDrogi()[0]) {
   await pokazKomnate();
 }
 
-// Bohater idzie na podane miejsce, a towarzysz za nim. Przy wejściu do komnaty skad = -25.
+// Bohater idzie na podane miejsce, a towarzysze za nim. Przy wejściu do komnaty skad = -25.
 function druzynaIdzie(dokad, skad) {
   const wejscie = skad !== undefined;
   return Promise.all([idz(element("bohater"), dokad, skad),
-    ...(towarzysz() ? [idz(element("towarzysz"), wejscie ? 12 : dokad, wejscie ? skad - 12 : undefined)] : [])]);
+    ...postac.druzyna.map((id, i) => idz(poleTowarzysza(id), wejscie ? MIEJSCE_TOWARZYSZA[i] : dokad, wejscie ? skad - 12 - i * 9 : undefined))]);
 }
 
 // Ustawia pole walki według stanu wyprawy: przy wejściu do komnaty i po wczytaniu gry.
@@ -170,7 +170,7 @@ async function pokazKomnate() {
   narysujBohatera();
   ustawRuch(bohater.querySelector("canvas"), "stoi");
   element("wrogowie").replaceChildren();
-  postawTowarzysza();
+  postawTowarzyszy();
   postawSluge();
   if (wyprawa.etap === "walka") postawWrogow();
   if (wyprawa.etap === "skarb") postawSkrzynie();
@@ -179,7 +179,7 @@ async function pokazKomnate() {
   if (["skarb", "wydarzenie"].includes(wyprawa.etap)) return druzynaIdzie(34, -25);
   if (wyprawa.etap !== "walka") {
     bohater.style.left = "38%";
-    element("towarzysz").style.left = "12%";
+    POLA_TOWARZYSZY.forEach((pole, i) => { element(pole).style.left = MIEJSCE_TOWARZYSZA[i] + "%"; });
     return;
   }
   await Promise.all([druzynaIdzie(klasa().dystans ? 5 : 26, -25),
@@ -355,6 +355,7 @@ function rysuj() {
   }));
   document.body.classList.toggle("w-walce", wyprawa.etap === "walka");
   rysujReputacje();
+  rysujDruzyne();
   rysujMape();
   rysujMiasto();
   rysujPorade();

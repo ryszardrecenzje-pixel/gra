@@ -140,6 +140,14 @@
   #materialy span { display: flex; align-items: center; gap: 6px; }
   #materialy .ikona { width: 24px; }
 
+  #towarzysz-2 { --rozmiar: .7; --rzad: .8; z-index: 3; }
+  .karta-towarzysza { padding: 14px; margin-bottom: 14px; background: var(--tlo); border: 2px solid var(--ramka); border-radius: 10px; }
+  .karta-towarzysza.idzie { border-color: var(--zloty); }
+  .karta-towarzysza h3, .karta-towarzysza p { margin: 0; }
+  .karta-towarzysza h4 { margin: 12px 0 8px; }
+  .towarzysz-naglowek { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .towarzysz-naglowek > div { flex: 1 1 200px; }
+  .towarzysz-naglowek canvas { width: 96px; }
   #sluga { --rozmiar: .85; --rzad: .72; left: 16%; z-index: 4; }
 
   #sluga progress::-webkit-progress-value { background: #8fe0c8; }
@@ -316,6 +324,7 @@
     <button data-zakladka="umiejetnosci"><span aria-hidden="true">🌳</span>Umiejętności<span class="licznik" id="licznik-umiejetnosci" hidden></span></button>
     <button data-zakladka="rozwoj"><span aria-hidden="true">✨</span>Rozwój<span class="licznik" id="licznik-rozwoj" hidden></span></button>
     <button data-zakladka="rzemioslo"><span aria-hidden="true">🔨</span>Rzemiosło</button>
+    <button data-zakladka="druzyna"><span aria-hidden="true">🐺</span>Drużyna<span class="licznik" id="licznik-druzyna" hidden></span></button>
     <button data-zakladka="osiagniecia"><span aria-hidden="true">🏆</span>Osiągnięcia</button>
     <button data-zakladka="pomoc"><span aria-hidden="true">⚙️</span>Pomoc i ustawienia</button>
   </nav>
@@ -349,6 +358,7 @@
       <canvas id="tlo"></canvas>
       <div id="bohater" class="na-polu"><progress></progress><canvas></canvas></div>
       <div id="towarzysz" class="na-polu" hidden><canvas></canvas></div>
+      <div id="towarzysz-2" class="na-polu" hidden><canvas></canvas></div>
       <div id="sluga" class="na-polu" hidden><progress></progress><canvas></canvas></div>
       <div id="wrogowie"></div>
       <canvas id="efekty"></canvas>
@@ -478,6 +488,12 @@
       <ul id="przepisy"></ul>
     </section>
 
+    <section class="zakladka" id="zakladka-druzyna" hidden>
+      <h2>Drużyna</h2>
+      <p id="druzyna-opis" class="przygaszony"></p>
+      <div id="druzyna"></div>
+    </section>
+
     <section class="zakladka" id="zakladka-osiagniecia" hidden>
       <h2 id="osiagniecia-tytul"></h2>
       <ul id="osiagniecia"></ul>
@@ -523,6 +539,7 @@
 <script src="miasto.js?v=21"></script>
 <script src="arena.js?v=21"></script>
 <script src="reputacja.js?v=21"></script>
+<script src="druzyna.js?v=21"></script>
 <script src="tla.js?v=21"></script>
 <script src="krainy.js?v=21"></script>
 <script src="zywioly.js?v=21"></script>
