@@ -175,8 +175,9 @@ function zadajObrazenia(i, cios, czesc) {
   const skutek = skutecznosc(cios, wrog);
   const obrazenia = Math.max(1, Math.round(
     (silaAtaku() + losuj(0, ZASADY.rozrzutObrazen))
-    * cios.mnoznik * czesc * dobicie * skutek * mocKlasy() * (1 + premia("obrazenia"))
+    * cios.mnoznik * czesc * dobicie * skutek * premiaBieglosci(zywiolCiosu(cios)) * mocKlasy() * (1 + premia("obrazenia"))
     * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
+  cwicz(zywiolCiosu(cios));
   zabierzZycie(i, obrazenia, krytyk);
   if (krytyk) wstrzas(3);
   zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.${skutek > 1 ? " To jego słabość!" : skutek < 1 ? " Jest na to odporny." : ""}`);
@@ -242,6 +243,7 @@ const odzyskajEnergie = (ile) => { wyprawa.energia = Math.min(maksEnergia(), wyp
 
 async function bronSie() {
   zapisz("Przyjmujesz postawę obronną.");
+  cwicz("garda");
   dymek(element("bohater"), "🛡️", "");
   odzyskajEnergie(ZASADY.energiaObrony);
   await turaWrogow({ obrona: true });
@@ -404,6 +406,7 @@ async function atakWroga(i, obrona, nietykalny) {
     if (potezny && obrona) wyprawa.licznik.bloki++;
     if (unik) {
       zapisz(`Unikasz ciosu! (${wrog.nazwa})`);
+      cwicz("zwinnosc");
       uskok(bohater);
       dymek(bohater, "Unik!", "");
     } else {
@@ -419,6 +422,7 @@ async function atakWroga(i, obrona, nietykalny) {
 
 function przyjmijCios(i, obrazenia, opis) {
   const bohater = element("bohater");
+  cwicz("hart");
   const pochloniete = Math.min(wyprawa.tarcza, obrazenia);
   wyprawa.tarcza -= pochloniete;
   postac.zycie = Math.max(0, postac.zycie - obrazenia + pochloniete);

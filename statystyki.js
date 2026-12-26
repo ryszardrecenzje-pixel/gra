@@ -13,7 +13,7 @@ const malejaco = (id) => {
 function premia(rodzaj) {
   return UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
     .reduce((suma, u) => suma + (postac.umiejetnosci[u.id] || 0) * (u.premie?.[rodzaj] || 0),
-      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj) + premiaZestawow(rodzaj) + (wyprawa?.wplyw?.[rodzaj] || 0));
+      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj) + premiaZestawow(rodzaj) + premiaRozwoju(rodzaj) + (wyprawa?.wplyw?.[rodzaj] || 0));
 }
 
 const szansaTrafienia = () => Math.min(1, ZASADY.bazowaCelnosc + malejaco("celnosc") + premia("celnosc"));
@@ -53,7 +53,7 @@ function opisPochodnych() {
 // Oddaje wszystkie punkty, żeby można było zbudować postać inaczej.
 function rozdajOdNowa() {
   postac.statystyki = { ...klasa().statystyki };
-  postac.umiejetnosci = {};
+  Object.assign(postac, { umiejetnosci: {}, specjalizacja: [], talenty: {}, mistrzostwo: {} }); // biegłości zostają
   postac.punkty = (postac.poziom - 1) * ZASADY.punktyZaPoziom;
   postac.punktyUmiejetnosci = postac.poziom - 1;
   postac.zycie = Math.min(postac.zycie, maksZycie());

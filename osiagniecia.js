@@ -19,6 +19,8 @@ const OSIAGNIECIA = {
   zestaw: { ikona: "◈", tytul: "Kolekcjoner", opis: "Załóż 6 części jednego zestawu.", nagroda: 150, cel: 6, stan: () => Math.max(0, ...Object.values(czesciZestawu())) },
   zlecenia: { ikona: "📜", tytul: "Człowiek od wszystkiego", opis: "Wykonaj 10 zleceń.", nagroda: 150, cel: 10, stan: () => postac.wyczyny.zlecenia || 0 },
   otchlan: { ikona: "🌀", tytul: "Zdobywca Otchłani", opis: "Pokonaj 15. piętro Otchłani.", nagroda: 300, cel: 15, stan: () => postac.rekordOtchlani },
+  specjalista: { ikona: "🌳", tytul: "Własna droga", opis: "Wybierz oba stopnie specjalizacji.", nagroda: 150, cel: 2, stan: () => postac.specjalizacja.length },
+  wprawa: { ikona: "🥋", tytul: "Mistrz fachu", opis: "Rozwiń dowolną biegłość do 10. poziomu.", nagroda: 200, cel: 10, stan: () => Math.max(...Object.keys(BIEGLOSCI).map(poziomBieglosci)) },
   przyjaciel: { ikona: "🐾", tytul: "Przyjaciel zwierząt i duchów", opis: "Rozwiń towarzysza do 10. poziomu.", nagroda: 150, cel: 10, stan: najlepszyTowarzysz },
 };
 

@@ -69,7 +69,8 @@ function przeniesZWersji5(stan) {
 }
 
 // Pola dodane razem z miastem, areną i osiągnięciami.
-const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0 });
+const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0,
+  specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {} });
 
 // W wersji 6 nie było złota ani miasta. Starsze postacie dostają go trochę na początek.
 function przeniesZWersji6(stan) {
@@ -101,6 +102,9 @@ function poprawnaPostac(postac) {
   const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek)];
   return liczby.every(Number.isFinite)
     && Object.keys(KLASY[postac.klasa].statystyki).every((id) => id in postac.statystyki)
+    && postac.specjalizacja.every((i) => SPECJALIZACJE[postac.klasa].drogi[i]) && Object.keys(postac.mistrzostwo).every((i) => SPECJALIZACJE[postac.klasa].drogi[i])
+    && Object.keys(postac.talenty).every((id) => TALENTY[id])
+    && [postac.talenty, postac.mistrzostwo, postac.bieglosci].every((x) => Object.values(x).every(Number.isFinite))
     && sprzet.every((p) => SPRZET[postac.klasa][p.typ] && JAKOSCI[p.jakosc] && p.premie);
 }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="17">
+<html lang="pl" data-wersja="18">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -186,8 +186,12 @@
   .przedmiot-opis span { color: var(--przygaszony); }
   .przedmiot-akcje { display: flex; flex-direction: column; gap: 6px; }
   #materialy { white-space: pre-wrap; font-weight: 600; }
-  #przepisy { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-  #przepisy .przedmiot { align-content: center; }
+  #przepisy, .karty, #bieglosci { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  #przepisy .przedmiot, .karty .przedmiot { align-content: center; }
+  .karty { margin-bottom: 20px; }
+  #bieglosci li { display: flex; flex-direction: column; font-size: .95rem; }
+  #bieglosci progress::-webkit-progress-value { background: #6fc26a; }
+  #bieglosci progress::-moz-progress-bar { background: #6fc26a; }
 
   #punkty-umiejetnosci { color: var(--zloty); font-weight: 600; }
   #drzewko { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 10px; }
@@ -224,7 +228,7 @@
     #zakladki { gap: 4px; flex-wrap: wrap; }
 
     #zakladki button { flex: 1 1 auto; padding: 8px 4px; font-size: .9rem; }
-    #osiagniecia, #wybor, #drzewko, #miasto, .dwie-kolumny, #przepisy { grid-template-columns: 1fr; }
+    #osiagniecia, #wybor, #drzewko, #miasto, .dwie-kolumny, #przepisy, .karty, #bieglosci { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .zamach { animation: none !important; }
@@ -306,6 +310,7 @@
     <div id="zakladki">
       <button data-zakladka="ekwipunek">Ekwipunek</button>
       <button data-zakladka="umiejetnosci" id="zakladka-przycisk-umiejetnosci">Umiejętności</button>
+      <button data-zakladka="rozwoj" id="zakladka-przycisk-rozwoj">Rozwój</button>
       <button data-zakladka="rzemioslo">Rzemiosło</button>
       <button data-zakladka="osiagniecia">Osiągnięcia</button>
       <button data-zakladka="pomoc">Pomoc</button>
@@ -344,6 +349,21 @@
       <button id="od-nowa"></button>
     </div>
 
+    <div class="zakladka" id="zakladka-rozwoj">
+      <h2>Specjalizacja</h2>
+      <p id="specjalizacja-opis" class="przygaszony"></p>
+      <ul id="specjalizacje" class="karty"></ul>
+      <h2>Talenty</h2>
+      <p id="talenty-opis" class="przygaszony"></p>
+      <ul id="talenty" class="karty"></ul>
+      <h2>Mistrzostwo bez limitu</h2>
+      <p class="przygaszony">Gdy cała droga w drzewku jest pełna, kolejne punkty umiejętności wzmacniają ją bez końca.</p>
+      <ul id="mistrzostwo" class="karty"></ul>
+      <h2>Biegłości</h2>
+      <p class="przygaszony">Rosną same od tego, jak walczysz. Zostają nawet po rozdaniu punktów od nowa.</p>
+      <ul id="bieglosci"></ul>
+    </div>
+
     <div class="zakladka" id="zakladka-rzemioslo">
       <h2>Rzemiosło</h2>
       <p class="przygaszony">Materiały zdobywasz z pokonanych wrogów i z rozbierania sprzętu. Przepisy odblokujesz w drzewku umiejętności.</p>
@@ -379,31 +399,32 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=17"></script>
-<script src="umiejetnosci.js?v=17"></script>
-<script src="zapis.js?v=17"></script>
-<script src="rysik.js?v=17"></script>
-<script src="bron.js?v=17"></script>
-<script src="postacie.js?v=17"></script>
-<script src="ikony.js?v=17"></script>
-<script src="efekty.js?v=17"></script>
-<script src="animacje.js?v=17"></script>
-<script src="statystyki.js?v=17"></script>
-<script src="przedmioty.js?v=17"></script>
-<script src="ekwipunek.js?v=17"></script>
-<script src="lochy.js?v=17"></script>
-<script src="mapa.js?v=17"></script>
-<script src="wydarzenia.js?v=17"></script>
-<script src="miasto.js?v=17"></script>
-<script src="arena.js?v=17"></script>
-<script src="tla.js?v=17"></script>
-<script src="krainy.js?v=17"></script>
-<script src="zywioly.js?v=17"></script>
-<script src="zlecenia.js?v=17"></script>
-<script src="otchlan.js?v=17"></script>
-<script src="osiagniecia.js?v=17"></script>
-<script src="walka.js?v=17"></script>
-<script src="pomoc.js?v=17"></script>
-<script src="gra.js?v=17"></script>
+<script src="dane.js?v=18"></script>
+<script src="umiejetnosci.js?v=18"></script>
+<script src="zapis.js?v=18"></script>
+<script src="rysik.js?v=18"></script>
+<script src="bron.js?v=18"></script>
+<script src="postacie.js?v=18"></script>
+<script src="ikony.js?v=18"></script>
+<script src="efekty.js?v=18"></script>
+<script src="animacje.js?v=18"></script>
+<script src="statystyki.js?v=18"></script>
+<script src="przedmioty.js?v=18"></script>
+<script src="ekwipunek.js?v=18"></script>
+<script src="lochy.js?v=18"></script>
+<script src="mapa.js?v=18"></script>
+<script src="wydarzenia.js?v=18"></script>
+<script src="miasto.js?v=18"></script>
+<script src="arena.js?v=18"></script>
+<script src="tla.js?v=18"></script>
+<script src="krainy.js?v=18"></script>
+<script src="zywioly.js?v=18"></script>
+<script src="rozwoj.js?v=18"></script>
+<script src="zlecenia.js?v=18"></script>
+<script src="otchlan.js?v=18"></script>
+<script src="osiagniecia.js?v=18"></script>
+<script src="walka.js?v=18"></script>
+<script src="pomoc.js?v=18"></script>
+<script src="gra.js?v=18"></script>
 </body>
 </html>

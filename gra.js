@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "17";
+const WERSJA = "18";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -324,7 +324,7 @@ function rysuj() {
   if (!wyprawa.etap) return;
   const wybrany = document.activeElement?.dataset.klucz;
   rysujZycie();
-  element("postac-nazwa").textContent = `${klasa().nazwa}, poziom ${postac.poziom}` + opisTytulu();
+  element("postac-nazwa").textContent = `${nazwaSpecjalizacji()}, poziom ${postac.poziom}` + opisTytulu();
   ustawPasek(element("doswiadczenie"), postac.doswiadczenie, progPoziomu());
   element("doswiadczenie-opis").textContent = `${postac.doswiadczenie} / ${progPoziomu()}`;
   element("zloto").textContent = `🪙 Złoto: ${postac.zloto}` + opisWplywu();
@@ -352,6 +352,7 @@ function rysuj() {
   rysujMiasto();
   rysujPorade();
   rysujDrzewko();
+  rysujRozwoj();
   narysujBohatera();
   rysujEkwipunek();
   rysujOsiagniecia();
