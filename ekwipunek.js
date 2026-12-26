@@ -37,11 +37,12 @@ function stworzPrzedmiot(typ, stopien, jakosc) {
 const losowy = (lista) => lista[losuj(0, lista.length - 1)];
 const losowyTyp = () => losowy(Object.keys(SPRZET[postac.klasa]));
 
+const szczescie = () => 1 + premia("zdobycz") * 2 + statystyka("charyzma") * ZASADY.szczescieZaCharyzme;
+
 // najmniej: najsłabsza możliwa jakość. Zdobycz i charyzma przesuwają losowanie ku lepszym.
 function losujJakosc(najmniej = "zwykly") {
-  const szczescie = 1 + premia("zdobycz") * 2 + statystyka("charyzma") * ZASADY.szczescieZaCharyzme;
   const mozliwe = KOLEJNOSC_JAKOSCI.slice(KOLEJNOSC_JAKOSCI.indexOf(najmniej));
-  const wagi = mozliwe.map((j, i) => JAKOSCI[j].waga * (i ? szczescie : 1));
+  const wagi = mozliwe.map((j, i) => JAKOSCI[j].waga * (i ? szczescie() : 1));
   let los = Math.random() * wagi.reduce((a, b) => a + b, 0);
   return mozliwe[Math.max(0, wagi.findIndex((w) => (los -= w) < 0))];
 }
@@ -117,16 +118,26 @@ function odzysk(przedmiot) {
 }
 
 function rozbierz(numer) {
-  if (wWalce()) return;
+  if (wWalce() || postac.plecak[numer].blokada) return;
   const [przedmiot] = postac.plecak.splice(numer, 1);
   zapisz(`Rozbierasz: ${wzorPrzedmiotu(przedmiot).nazwa}.`);
   dodajMaterialy(odzysk(przedmiot));
   poZmianieSprzetu();
 }
 
+// Zablokowanego przedmiotu nie da się rozebrać przez pomyłkę.
+function przelaczBlokade(numer) {
+  const p = postac.plecak[numer];
+  p.blokada = !p.blokada;
+  rysuj();
+  zapiszPostep();
+}
+
+const doRozebrania = (p) => !p.blokada && ["zwykly", "solidny"].includes(p.jakosc);
+
 function rozbierzZwykle() {
   if (wWalce()) return;
-  const zwykle = postac.plecak.filter((p) => ["zwykly", "solidny"].includes(p.jakosc));
+  const zwykle = postac.plecak.filter(doRozebrania);
   if (!zwykle.length) return;
   postac.plecak = postac.plecak.filter((p) => !zwykle.includes(p));
   const razem = {};
@@ -192,6 +203,21 @@ function kartaPrzedmiotu(ikona, tytul, wiersze, przyciski, nazwaKlasy = "") {
   return karta;
 }
 
+const SORTOWANIE = {
+  nowe: (a, b) => b[1] - a[1],
+  jakosc: (a, b) => KOLEJNOSC_JAKOSCI.indexOf(b[0].jakosc) - KOLEJNOSC_JAKOSCI.indexOf(a[0].jakosc) || b[0].stopien - a[0].stopien,
+  ranga: (a, b) => b[0].stopien - a[0].stopien,
+  miejsce: (a, b) => Object.keys(MIEJSCA).indexOf(wzorPrzedmiotu(a[0]).miejsce) - Object.keys(MIEJSCA).indexOf(wzorPrzedmiotu(b[0]).miejsce),
+};
+
+// Pary [przedmiot, numer w plecaku] po filtrze i sortowaniu. Kolejność w samym plecaku się nie zmienia.
+function ulozonyPlecak() {
+  const miejsce = element("filtr").value;
+  return postac.plecak.map((p, i) => [p, i])
+    .filter(([p]) => !miejsce || wzorPrzedmiotu(p).miejsce === miejsce)
+    .sort(SORTOWANIE[element("sortowanie").value]);
+}
+
 function rysujEkwipunek() {
   element("uwaga-sprzet").hidden = wyprawa.etap !== "walka";
   element("zalozone").replaceChildren(...Object.entries(MIEJSCA).map(([miejsce, nazwaMiejsca]) => {
@@ -204,14 +230,15 @@ function rysujEkwipunek() {
   }));
 
   element("plecak-tytul").textContent = `Plecak (${postac.plecak.length} / ${ZASADY.miejscaWPlecaku})`;
-  element("plecak").replaceChildren(...postac.plecak.map((p, i) => {
+  element("plecak").replaceChildren(...ulozonyPlecak().map(([p, i]) => {
     const { nazwa, ikona, miejsce } = wzorPrzedmiotu(p);
     return kartaPrzedmiotu(ikona, tytulPrzedmiotu(p), [`${MIEJSCA[miejsce]}, ${JAKOSCI[p.jakosc].nazwa.toLowerCase()}, ranga ${p.stopien}`, opisPremii(p.premie), opisEfektow(p), porownanie(p)], [
       przyciskSprzetu("Załóż", "Załóż: " + nazwa, "zaloz-" + i, () => zaloz(i), wWalce()),
-      przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce()),
+      przyciskSprzetu("Rozbierz", `Rozbierz: ${nazwa}. Odzyskasz: ${opisMaterialow(odzysk(p))}`, "rozbierz-" + i, () => rozbierz(i), wWalce() || p.blokada),
+      przyciskSprzetu(p.blokada ? "🔒" : "🔓", (p.blokada ? "Odblokuj: " : "Zablokuj przed rozebraniem: ") + nazwa, "blokada-" + i, () => przelaczBlokade(i), false),
     ], "j-" + p.jakosc);
   }));
-  element("rozbierz-zwykle").disabled = wWalce() || !postac.plecak.some((p) => ["zwykly", "solidny"].includes(p.jakosc));
+  element("rozbierz-zwykle").disabled = wWalce() || !postac.plecak.some(doRozebrania);
   element("plecak-pusty").hidden = postac.plecak.length > 0;
 }
 
@@ -241,6 +268,12 @@ function rysujRzemioslo() {
     ], [przyciskSprzetu("Wytwórz", "Wytwórz: " + wzor.nazwa, "wytworz-" + typ, () => wytworz(typ), Boolean(blokada))],
     blokada ? "" : "zalozony");
   }));
+}
+
+function przygotujPlecak() {
+  element("filtr").append(...Object.entries(MIEJSCA).map(([id, nazwa]) => new Option(nazwa, id)));
+  element("filtr").onchange = element("sortowanie").onchange = rysuj;
+  element("rozbierz-zwykle").onclick = rozbierzZwykle;
 }
 
 function pokazZakladke(nazwa) {

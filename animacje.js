@@ -4,7 +4,7 @@ let bezAnimacji = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 async function animuj(cel, klatki, czas, przebieg = "ease-in-out") {
   if (bezAnimacji) return;
-  await cel.animate(klatki, { duration: czas, easing: przebieg }).finished;
+  await cel.animate(klatki, { duration: ustawienia.szybko ? czas / 2 : czas, easing: przebieg }).finished;
 }
 
 // Przejście postaci do pozycji podanej w procentach szerokości pola.

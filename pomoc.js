@@ -1,0 +1,149 @@
+// Porady dla początkujących, ustawienia, skróty klawiszowe i przenoszenie zapisu.
+
+// ---------- Porady ----------
+
+// Pokazujemy pierwszą pasującą poradę, której gracz jeszcze nie potwierdził.
+const PORADY = [
+  { id: "zamach", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.some((w) => w.zycie > 0 && w.zamach),
+    tekst: "Wróg z ❗ bierze zamach. Jego następny cios będzie 3 razy mocniejszy. Użyj teraz Obrony!" },
+  { id: "energia", kiedy: () => wWalceTeraz() && wyprawa.energia < ZASADY.energiaAtaku * 2,
+    tekst: "Kończy ci się energia ⚡. Obrona ją odnawia i jednocześnie osłabia ciosy wrogów." },
+  { id: "zycie", kiedy: () => wWalceTeraz() && postac.zycie < maksZycie() * 0.45 && wyprawa.mikstury > 0,
+    tekst: "Masz mało życia. Wypij miksturę, zanim będzie za późno. Zapas odnawia się przy każdej wyprawie." },
+  { id: "grupa", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.length > 1,
+    tekst: "Przeciwko grupie wybierz cel: kliknij wroga na polu albo jego nazwę. Najlepiej najpierw dobić najsłabszego." },
+  { id: "dystans", kiedy: () => wWalceTeraz() && klasa().dystans > 0,
+    tekst: "Jako mag strzelasz z daleka. Wróg traci tury na podejście, a Lodowa fala go odpycha." },
+  { id: "walka", kiedy: () => wWalceTeraz(),
+    tekst: "Walczycie na zmianę. Zwykły atak kosztuje mało energii ⚡, a cios specjalny jest mocniejszy, ale trzeba na niego poczekać." },
+  { id: "punkty", kiedy: () => postac.punkty > 0,
+    tekst: "Masz punkty statystyk. Rozdaj je w panelu postaci. Przy każdej statystyce widać, co da następny punkt." },
+  { id: "umiejetnosci", kiedy: () => postac.punktyUmiejetnosci > 0,
+    tekst: "Masz punkt umiejętności. Otwórz zakładkę Umiejętności i wybierz drogę rozwoju. Zmienisz ją za darmo, kiedy zechcesz." },
+  { id: "plecak", kiedy: () => postac.plecak.length > 0,
+    tekst: "W plecaku jest nowy sprzęt. Działa dopiero po założeniu w zakładce Ekwipunek." },
+  { id: "mapa", kiedy: () => wyprawa.etap === "obóz",
+    tekst: "Wybierz loch na mapie. Zielony poziom oznacza, że dasz sobie radę, czerwony, że będzie trudno." },
+];
+
+const wWalceTeraz = () => wyprawa.etap === "walka";
+
+function rysujPorade() {
+  const { poznane = [], bezPorad } = ustawienia;
+  const porada = !bezPorad && !zajete && PORADY.find((p) => !poznane.includes(p.id) && p.kiedy());
+  // W czasie animacji zostawiamy poprzednią poradę, żeby ekran nie skakał.
+  if (zajete) return;
+  element("porada").hidden = !porada;
+  if (!porada) return;
+  element("porada-tekst").textContent = "💡 " + porada.tekst;
+  element("porada-ok").onclick = () => {
+    zmienUstawienia({ poznane: [...poznane, porada.id] });
+    rysuj();
+  };
+}
+
+// ---------- Ustawienia ----------
+
+let ustawienia = odczytajUstawienia();
+
+function zmienUstawienia(zmiany) {
+  ustawienia = { ...ustawienia, ...zmiany };
+  zapiszUstawienia(ustawienia);
+  rysujUstawienia();
+}
+
+function rysujUstawienia() {
+  element("szybko").checked = Boolean(ustawienia.szybko);
+  element("porady-wlaczone").checked = !ustawienia.bezPorad;
+}
+
+// ---------- Podgląd następnego punktu ----------
+
+function miary() {
+  return {
+    "atak": silaAtaku() * mocKlasy() * (1 + premia("obrazenia")), "życie": maksZycie(),
+    "energia": maksEnergia(), "energia co turę": przyrostEnergii(),
+    "trafienie %": szansaTrafienia() * 100, "krytyk %": szansaKrytyka() * 100, "unik %": szansaUniku() * 100,
+    "pancerz %": pancerz() * 100, "zastraszenie %": zastraszenie() * 100, "szczęście do łupów %": szczescie() * 100,
+  };
+}
+
+const liczba = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
+
+// Na chwilę zwiększa wartość, porównuje miary i przywraca stan.
+function podglad(obiekt, id) {
+  const przed = miary(), bylo = obiekt[id];
+  obiekt[id] = (bylo || 0) + 1;
+  const po = miary();
+  if (bylo === undefined) delete obiekt[id]; else obiekt[id] = bylo;
+  return Object.keys(przed).filter((m) => Math.abs(po[m] - przed[m]) >= 0.05)
+    .map((m) => `${m.replace(" %", "")} ${liczba(przed[m])} → ${liczba(po[m])}${m.endsWith("%") ? "%" : ""}`).join(", ");
+}
+
+function opisCiosu({ mnoznik, energia, odnowienie, rozprysk }) {
+  return (mnoznik ? `${Math.round(mnoznik * 100)}% ataku${rozprysk ? " (grupa)" : ""}, ` : "") + `${energia}⚡, co ${odnowienie} tur`;
+}
+
+// ---------- Klawiatura ----------
+
+// 1–9: przyciski akcji. Q i E: poprzedni i następny cel.
+function obsluzKlawisz(zdarzenie) {
+  if (element("ekran-gry").hidden || zdarzenie.ctrlKey || zdarzenie.altKey || zdarzenie.metaKey) return;
+  if (["TEXTAREA", "SELECT", "INPUT"].includes(document.activeElement?.tagName)) return;
+  const klawisz = zdarzenie.key.toLowerCase();
+  if (/^[1-9]$/.test(klawisz)) {
+    const b = element("akcje").children[klawisz - 1];
+    if (b && !b.disabled) b.click();
+  } else if ((klawisz === "q" || klawisz === "e") && wWalceTeraz() && zywi().length > 1) {
+    const lista = zywi(), krok = klawisz === "e" ? 1 : lista.length - 1;
+    wybierzCel(lista[(lista.indexOf(wyprawa.cel) + krok) % lista.length]);
+  }
+}
+
+// ---------- Przenoszenie zapisu ----------
+
+async function skopiujKod() {
+  const kod = kodZapisu(postac, wyprawa);
+  element("kod-wyjscie").value = kod;
+  element("kod-wyjscie").select();
+  try {
+    await navigator.clipboard.writeText(kod);
+    element("kod-stan").textContent = "Skopiowano. Wklej kod na drugim urządzeniu, na ekranie wyboru postaci.";
+  } catch {
+    element("kod-stan").textContent = "Zaznaczyłem kod. Skopiuj go ręcznie i wklej na drugim urządzeniu.";
+  }
+}
+
+function wczytajKod() {
+  const b = element("kod-wczytaj"), informacja = element("kod-blad");
+  const stan = stanZKodu(element("kod-wejscie").value);
+  if (!stan) {
+    informacja.textContent = "To nie jest poprawny kod zapisu. Sprawdź, czy wkleiłeś go w całości.";
+    return;
+  }
+  const { klasa: id, poziom } = stan.postac;
+  const obecny = odczytajStan(id);
+  if (obecny && b.dataset.pewny !== element("kod-wejscie").value) {
+    b.dataset.pewny = element("kod-wejscie").value;
+    informacja.textContent = `Masz już postać: ${KLASY[id].nazwa}, poziom ${obecny.postac.poziom}. Zastąpi ją ${KLASY[id].nazwa}, poziom ${poziom}. Kliknij jeszcze raz, żeby potwierdzić.`;
+    return;
+  }
+  zapiszStan(stan.postac, stan.wyprawa);
+  element("kod-wejscie").value = "";
+  delete b.dataset.pewny;
+  informacja.textContent = `Wczytano: ${KLASY[id].nazwa}, poziom ${poziom}.`;
+  rysujWybor();
+}
+
+function przygotujPomoc() {
+  element("lista-porad").replaceChildren(...PORADY.map((p) => napis("li", p.tekst)));
+  element("szybko").onchange = (z) => zmienUstawienia({ szybko: z.target.checked });
+  element("porady-wlaczone").onchange = (z) => {
+    zmienUstawienia(z.target.checked ? { bezPorad: false, poznane: [] } : { bezPorad: true });
+    rysuj();
+  };
+  element("kod-kopiuj").onclick = skopiujKod;
+  element("kod-wczytaj").onclick = wczytajKod;
+  document.addEventListener("keydown", obsluzKlawisz);
+  rysujUstawienia();
+}

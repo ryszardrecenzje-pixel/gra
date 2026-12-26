@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="8">
+<html lang="pl" data-wersja="9">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zapomniana krypta</title>
+<title>RPG Rozwój</title>
 <style>
   :root {
     --tlo: #17141f; --panel: #252030; --ramka: #40384f;
@@ -38,6 +38,12 @@
   #akcje { display: flex; flex-wrap: wrap; gap: 8px; }
   button { min-height: 40px; min-width: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: var(--zloty); color: #231a08; font: inherit; font-weight: 600; cursor: pointer; }
   #akcje button { flex: 1 1 130px; }
+  /* Numer klawisza widać tylko tam, gdzie jest mysz, czyli zwykle też klawiatura. */
+  @media (hover: hover) {
+    #akcje { counter-reset: klawisz; }
+    #akcje button { counter-increment: klawisz; }
+    #akcje button::before { content: counter(klawisz); margin-right: 6px; padding: 0 5px; font-size: .75rem; border: 1px solid; border-radius: 4px; opacity: .6; }
+  }
   button:hover:enabled { filter: brightness(1.12); }
   button:focus-visible { outline: 3px solid var(--niebieski); outline-offset: 2px; }
   button:disabled { background: var(--ramka); color: var(--przygaszony); cursor: not-allowed; }
@@ -83,6 +89,19 @@
   .efekt { position: absolute; z-index: 2; pointer-events: none; }
   .ciecie { top: 40%; left: -10%; width: 120%; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px #cfe6ff; }
   .wybuch { inset: 15%; border-radius: 50%; }
+
+  /* Porady, ustawienia i plecak */
+  #porada { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 10px 14px; text-align: left; background: #3a3020; border: 1px solid var(--zloty); border-radius: 8px; }
+  #porada-tekst { flex: 1; }
+  #wczytywanie { margin-top: 20px; text-align: left; }
+  #wczytywanie summary { cursor: pointer; color: var(--przygaszony); text-align: center; }
+  textarea, select { width: 100%; margin: 6px 0; padding: 8px; background: var(--tlo); color: var(--tekst); border: 1px solid var(--ramka); border-radius: 6px; font: inherit; }
+  textarea { font-size: .8rem; word-break: break-all; }
+  #porzadek { display: flex; gap: 12px; }
+  #porzadek label { flex: 1; font-size: .92rem; color: var(--przygaszony); }
+  #lista-porad li { margin-bottom: 10px; }
+  #statystyki small, .umiejetnosc small { font-weight: 400; }
+  #statystyki small { display: block; color: #9df08a; font-size: .85rem; line-height: 1.2; margin-bottom: 4px; }
 
   /* Mapa */
   #mapa {
@@ -180,7 +199,13 @@
     .szlak-szeroki { display: none; }
     .szlak-waski { display: inline; }
     #pole { --bok: 64px; height: 170px; }
-    #zakladki { gap: 4px; }
+    /* W walce przyciski są zawsze pod kciukiem, na dole ekranu. */
+    .w-walce { padding-bottom: 210px; }
+    .w-walce #akcje { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #17141ff2; border-top: 1px solid var(--ramka); }
+    .w-walce #akcje button { flex: 1 1 30%; min-height: 48px; padding: 4px 6px; font-size: .88rem; line-height: 1.2; }
+    #porada { flex-direction: column; align-items: stretch; }
+    #zakladki { gap: 4px; flex-wrap: wrap; }
+
     #zakladki button { flex: 1 1 auto; padding: 8px 4px; font-size: .9rem; }
     #wybor, #drzewko, .dwie-kolumny, #przepisy { grid-template-columns: 1fr; }
   }
@@ -191,11 +216,19 @@
 </head>
 <body>
 <main>
-  <h1>Zapomniana krypta</h1>
+  <h1>RPG Rozwój</h1>
 
   <section class="scena" id="ekran-wyboru">
     <h2>Wybierz klasę postaci</h2>
     <div id="wybor"></div>
+    <details id="wczytywanie">
+      <summary>Mam kod zapisu z innego urządzenia</summary>
+      <label for="kod-wejscie">Wklej kod:</label>
+      <textarea id="kod-wejscie" rows="3" spellcheck="false"></textarea>
+      <button id="kod-wczytaj">Wczytaj postać</button>
+      <p id="kod-blad" aria-live="polite"></p>
+    </details>
+
   </section>
 
   <section class="scena" id="ekran-gry">
@@ -214,6 +247,10 @@
     <h2 id="scena-tytul"></h2>
     <p id="scena-opis" class="przygaszony"></p>
     <p id="plotka"></p>
+    <div id="porada" hidden>
+      <span id="porada-tekst"></span>
+      <button id="porada-ok">Rozumiem</button>
+    </div>
     <div id="cele" role="group" aria-label="Wybierz cel"></div>
     <div id="energia-ramka">
       <div class="pasek"><span>⚡ Energia</span><span id="energia-opis"></span></div>
@@ -244,6 +281,7 @@
       <button data-zakladka="ekwipunek">Ekwipunek</button>
       <button data-zakladka="umiejetnosci" id="zakladka-przycisk-umiejetnosci">Umiejętności</button>
       <button data-zakladka="rzemioslo">Rzemiosło</button>
+      <button data-zakladka="pomoc">Pomoc</button>
     </div>
 
     <div class="zakladka" id="zakladka-ekwipunek">
@@ -256,6 +294,15 @@
         <div>
           <h2 id="plecak-tytul"></h2>
           <p id="plecak-pusty" class="przygaszony">Pusto. Sprzęt znajdziesz w skrzyni w lochu albo wytworzysz w zakładce Rzemiosło.</p>
+          <div id="porzadek">
+            <label>Pokaż <select id="filtr"><option value="">wszystko</option></select></label>
+            <label>Sortuj <select id="sortowanie">
+              <option value="nowe">od najnowszych</option>
+              <option value="jakosc">według jakości</option>
+              <option value="ranga">według rangi</option>
+              <option value="miejsce">według rodzaju</option>
+            </select></label>
+          </div>
           <button id="rozbierz-zwykle">Rozbierz zwykłe i solidne</button>
           <ul id="plecak"></ul>
         </div>
@@ -276,19 +323,41 @@
       <div id="miejsca-przepisow" role="group" aria-label="Rodzaj sprzętu"></div>
       <ul id="przepisy"></ul>
     </div>
+
+    <div class="zakladka" id="zakladka-pomoc">
+      <div class="dwie-kolumny">
+        <div>
+          <h2>Ustawienia</h2>
+          <p><label><input type="checkbox" id="szybko"> Szybkie walki (animacje ×2)</label></p>
+          <p><label><input type="checkbox" id="porady-wlaczone"> Pokazuj porady w trakcie gry</label></p>
+          <h2>Przenieś postać na inne urządzenie</h2>
+          <p class="przygaszony">Kod zawiera całą postać. Warto go też zachować jako kopię zapasową.</p>
+          <button id="kod-kopiuj">Skopiuj kod zapisu</button>
+          <textarea id="kod-wyjscie" rows="3" readonly aria-label="Kod zapisu"></textarea>
+          <p id="kod-stan" aria-live="polite"></p>
+          <h2>Klawiatura</h2>
+          <p class="przygaszony">1–9: przyciski akcji pod polem walki. Q i E: zmiana celu.</p>
+        </div>
+        <div>
+          <h2>Jak grać</h2>
+          <ul id="lista-porad"></ul>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
-<script src="dane.js?v=8"></script>
-<script src="umiejetnosci.js?v=8"></script>
-<script src="zapis.js?v=8"></script>
-<script src="grafika.js?v=8"></script>
-<script src="animacje.js?v=8"></script>
-<script src="statystyki.js?v=8"></script>
-<script src="przedmioty.js?v=8"></script>
-<script src="ekwipunek.js?v=8"></script>
-<script src="lochy.js?v=8"></script>
-<script src="mapa.js?v=8"></script>
-<script src="walka.js?v=8"></script>
-<script src="gra.js?v=8"></script>
+<script src="dane.js?v=9"></script>
+<script src="umiejetnosci.js?v=9"></script>
+<script src="zapis.js?v=9"></script>
+<script src="grafika.js?v=9"></script>
+<script src="animacje.js?v=9"></script>
+<script src="statystyki.js?v=9"></script>
+<script src="przedmioty.js?v=9"></script>
+<script src="ekwipunek.js?v=9"></script>
+<script src="lochy.js?v=9"></script>
+<script src="mapa.js?v=9"></script>
+<script src="walka.js?v=9"></script>
+<script src="pomoc.js?v=9"></script>
+<script src="gra.js?v=9"></script>
 </body>
 </html>

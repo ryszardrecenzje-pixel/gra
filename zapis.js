@@ -1,10 +1,13 @@
 // Zapis gry w pamięci przeglądarki (localStorage), osobny dla każdej klasy.
 
+// Klucz ma dawną nazwę gry. Nie zmieniaj go, bo gracze stracą zapisy.
 const kluczZapisu = (idKlasy) => "zapomniana-krypta-" + idKlasy;
+
+const tekstStanu = (postac, wyprawa) => JSON.stringify({ wersja: 6, postac, wyprawa });
 
 function zapiszStan(postac, wyprawa) {
   try {
-    localStorage.setItem(kluczZapisu(postac.klasa), JSON.stringify({ wersja: 6, postac, wyprawa }));
+    localStorage.setItem(kluczZapisu(postac.klasa), tekstStanu(postac, wyprawa));
     return true;
   } catch {
     return false; // np. przeglądarka blokuje zapisywanie danych
@@ -65,18 +68,68 @@ function przeniesZWersji5(stan) {
   stan.wersja = 6;
 }
 
-function odczytajStan(idKlasy) {
+// Zwraca poprawny, unowocześniony stan albo null.
+function stanZTekstu(tekst) {
   try {
-    const stan = JSON.parse(localStorage.getItem(kluczZapisu(idKlasy)));
-    if (stan?.wersja === 1) przeniesZWersji1(stan);
-    if (stan?.wersja === 2) przeniesZWersji2(stan);
-    if (stan?.wersja === 3) przeniesZWersji3(stan);
-    if (stan?.wersja === 4) przeniesZWersji4(stan);
-    if (stan?.wersja === 5) przeniesZWersji5(stan);
-    return stan?.wersja === 6 && stan.postac?.klasa === idKlasy && stan.wyprawa?.etap ? stan : null;
+    const stan = JSON.parse(tekst);
+    if (!KLASY[stan?.postac?.klasa] || !stan.wyprawa?.etap) return null;
+    if (stan.wersja === 1) przeniesZWersji1(stan);
+    if (stan.wersja === 2) przeniesZWersji2(stan);
+    if (stan.wersja === 3) przeniesZWersji3(stan);
+    if (stan.wersja === 4) przeniesZWersji4(stan);
+    if (stan.wersja === 5) przeniesZWersji5(stan);
+    return stan.wersja === 6 && poprawnaPostac(stan.postac) && LOCHY[stan.wyprawa.loch] ? stan : null;
   } catch {
     return null;
   }
+}
+
+// Kod mógł zostać ucięty albo zmieniony ręcznie, więc sprawdzamy najważniejsze pola.
+function poprawnaPostac(postac) {
+  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, ...Object.values(postac.statystyki)];
+  const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek)];
+  return liczby.every(Number.isFinite)
+    && Object.keys(KLASY[postac.klasa].statystyki).every((id) => id in postac.statystyki)
+    && sprzet.every((p) => SPRZET[postac.klasa][p.typ] && JAKOSCI[p.jakosc] && p.premie);
+}
+
+function odczytajStan(idKlasy) {
+  try {
+    const stan = stanZTekstu(localStorage.getItem(kluczZapisu(idKlasy)));
+    return stan?.postac.klasa === idKlasy ? stan : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Kod do przeniesienia zapisu ----------
+
+const POCZATEK_KODU = "RPG1:";
+
+function kodZapisu(postac, wyprawa) {
+  const bajty = new TextEncoder().encode(tekstStanu(postac, wyprawa));
+  return POCZATEK_KODU + btoa(Array.from(bajty, (b) => String.fromCharCode(b)).join(""));
+}
+
+function stanZKodu(kod) {
+  const czysty = kod.replace(/\s/g, "");
+  if (!czysty.startsWith(POCZATEK_KODU)) return null;
+  try {
+    const znaki = atob(czysty.slice(POCZATEK_KODU.length));
+    return stanZTekstu(new TextDecoder().decode(Uint8Array.from(znaki, (z) => z.charCodeAt(0))));
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Ustawienia wspólne dla wszystkich postaci ----------
+
+function odczytajUstawienia() {
+  try { return JSON.parse(localStorage.getItem("rpg-ustawienia")) || {}; } catch { return {}; }
+}
+
+function zapiszUstawienia(ustawienia) {
+  try { localStorage.setItem("rpg-ustawienia", JSON.stringify(ustawienia)); } catch { /* zadziałają do zamknięcia strony */ }
 }
 
 function usunStan(idKlasy) {

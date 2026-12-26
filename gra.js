@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "8";
+const WERSJA = "9";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -126,6 +126,7 @@ async function nastepnyPokoj() {
   } else {
     rozpocznijWalke([zawartosc].flat());
   }
+  if (element("ekran-gry").getBoundingClientRect().top < 0) element("ekran-gry").scrollIntoView();
   await pokazKomnate();
 }
 
@@ -277,6 +278,7 @@ function rysuj() {
     tekst.textContent = `${nazwa}: ${statystyka(id)}` + (premiaSprzetu(id) ? ` (w tym sprzęt +${premiaSprzetu(id)})` : ` (${opis})`);
     wiersz.append(tekst);
     if (postac.punkty) {
+      tekst.append(napis("small", podglad(postac.statystyki, id) || "tej klasie prawie nic nie daje"));
       const plus = przycisk("+", () => wydajPunkt(id), zajete);
       plus.dataset.klucz = id;
       plus.setAttribute("aria-label", "Zwiększ: " + nazwa);
@@ -285,7 +287,9 @@ function rysuj() {
     return wiersz;
   }));
   element("pochodne").textContent = opisPochodnych();
+  document.body.classList.toggle("w-walce", wyprawa.etap === "walka");
   rysujMape();
+  rysujPorade();
   rysujDrzewko();
   rysujEkwipunek();
   rysujRzemioslo();
@@ -327,7 +331,7 @@ function rysujDrzewko() {
       b.append(
         napis("strong", `${u.ikona} ${u.nazwa} ${poziom}/${u.maks}`),
         napis("span", (u.cios ? "Nowy cios: " : "") + u.opis),
-        napis("small", blokada || "Kliknij, aby rozwinąć"));
+        napis("small", blokada || [u.cios ? opisCiosu(u.cios) : podglad(postac.umiejetnosci, u.id), "Kliknij, aby rozwinąć"].filter(Boolean).join(". ")));
       return b;
     }));
     return kolumna;
@@ -351,7 +355,9 @@ function kliknijOdNowa() {
 function pokazEkran(gra) {
   element("ekran-wyboru").hidden = gra;
   for (const id of ["ekran-gry", "panel-postaci", "panel-dziennika", "panel-zakladek"]) element(id).hidden = !gra;
-  if (!gra) rysujWybor();
+  if (gra) return;
+  document.body.classList.remove("w-walce");
+  rysujWybor();
 }
 
 function rysujWybor() {
@@ -383,7 +389,8 @@ function rysujWybor() {
 }
 
 document.querySelectorAll("#zakladki button").forEach((b) => { b.onclick = () => pokazZakladke(b.dataset.zakladka); });
-element("rozbierz-zwykle").onclick = rozbierzZwykle;
+przygotujPlecak();
+przygotujPomoc();
 element("od-nowa").onclick = kliknijOdNowa;
 pokazZakladke("ekwipunek");
 pokazEkran(false);
