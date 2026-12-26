@@ -65,7 +65,7 @@ function bohaterWyzwania(plan) {
     }
     // Punkty umiejętności idą najpierw w drogę dnia, a potem w następne.
     let punkty = WYZWANIE.poziom - 1;
-    for (let i = 0; i < 4; i++) for (const u of UMIEJETNOSCI[plan.klasa][(plan.droga + i) % 4].lista) {
+    for (let i = 0; i < 4; i++) for (const u of UMIEJETNOSCI[plan.klasa][(plan.droga + i) % 4].lista.slice(0, DLUGOSC_DROGI)) {
       const ile = Math.min(punkty, u.maks);
       if (ile) postac.umiejetnosci[u.id] = ile;
       punkty -= ile;

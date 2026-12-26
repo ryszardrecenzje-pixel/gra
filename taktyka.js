@@ -22,6 +22,7 @@ function migawkaWalki() {
 
 const wrogWPamieci = (w) => ({
   id: w.id, wzor: PRZECIWNICY[w.id], zycie: w.zycie, maks: w.maksZycie, atak: (w.atak[0] + w.atak[1]) / 2, dystans: w.dystans, tura: w.tura, zamach: w.zamach,
+  wzrost: cecha(w, "wzrost") || 1, regeneracja: cecha(w, "regeneracja"), ochrona: cecha(w, "ochrona"), leczenie: cecha(w, "leczenie"), wybuch: cecha(w, "wybuch"), kolce: cecha(w, "kolce"),
   ogluszenie: w.ogluszenie || 0, odporny: w.odporny || 0, poFazie: Boolean(w.poFazie),
   jad: w.trucizna?.ile || 0, turyJadu: w.trucizna?.tury || 0, kruchosc: w.kruchosc?.ile || 0, turyKruchosci: w.kruchosc?.tury || 0,
 });
@@ -40,7 +41,7 @@ function liczbyPostaci(wzmocnienia) {
     cios: (sila + ZASADY.rozrzutObrazen / 2 * mocKlasy()) * szansaTrafienia() * (1 + szansaKrytyka() * (ZASADY.mnoznikKrytyka - 1 + premia("mnoznikKrytyka"))),
     maks: maksZycie(), maksEnergia: maksEnergia(), przyrost: przyrostEnergii(), wampiryzm: premia("wampiryzm"), zatrucie: premia("zatrucie"), moc,
     oslabienie: premia("oslabienie"), kolce: premia("kolce"), poZabojstwie: premia("leczenieProc"), zastraszenie: zastraszenie(),
-    rana: (1 - pancerz()) * (1 - szansaUniku()), ranaSlugi: 1 - pancerzSlugi(), oslona: Math.min(1, ZASADY.slugaOslona + premia("slugaOslona")),
+    szansaRany: 1 - szansaUniku(), rana: (1 - pancerz()) * (1 - szansaUniku()), ranaSlugi: 1 - pancerzSlugi(), oslona: Math.min(1, ZASADY.slugaOslona + premia("slugaOslona")),
     sluga: sila * (ZASADY.slugaAtak + premia("slugaAtak")), zycieSlugi: maksZycie() * (ZASADY.slugaZycie + premia("slugaZycie")),
     towarzysze: postac.druzyna.map((id) => ({
       atak: sila * cechaTowarzysza(id, "atak") * silaTowarzysza(id), leczenie: maksZycie() * (cechaTowarzysza(id, "leczenie") || 0) * silaTowarzysza(id), jad: cechaTowarzysza(id, "zatrucie") || 0,
@@ -62,6 +63,7 @@ function ranWroga(s, l, w, ile) {
   w.zycie -= ile;
   if (w.zycie < 0.5) {
     w.zycie = 0;
+    if (w.wybuch) s.zycie = Math.max(1, s.zycie - l.maks * w.wybuch);
     s.zycie = Math.min(l.maks, s.zycie + l.maks * l.poZabojstwie);
   }
 }
@@ -82,7 +84,8 @@ function ciosWPamieci(s, cios, cel) {
     s.wrogowie.forEach((w, i) => {
       const czesc = i === cel ? 1 : cios.rozprysk || 0;
       if (!czesc || !zyje(w)) return;
-      const ile = l.cios * cios.mnoznik * czesc * cios.skutek[w.id] * (1 + w.kruchosc) * (cios.egzekucja && w.zycie < w.maks * ZASADY.progEgzekucji ? 2 : 1);
+      const ile = l.cios * cios.mnoznik * czesc * cios.skutek[w.id] * (cios.slaby[w.id] ? 1 : 1 - w.ochrona) * (1 + w.kruchosc) * (cios.egzekucja && w.zycie < w.maks * ZASADY.progEgzekucji ? 2 : 1);
+      if (w.kolce) s.zycie = Math.max(1, s.zycie - l.maks * w.kolce);
       s.zycie = Math.min(l.maks, s.zycie + Math.min(ile, w.zycie) * l.wampiryzm);
       ranWroga(s, l, w, ile);
       if (!zyje(w)) return;
@@ -119,6 +122,8 @@ function turaWPamieci(s, silaWrogow) {
       if (--w.turyJadu === 0) w.jad = 0;
       if (!zyje(w)) continue;
     }
+    w.atak *= w.wzrost;
+    if (w.regeneracja) w.zycie = Math.min(w.maks, w.zycie + w.maks * w.regeneracja);
     if (w.ogluszenie) { w.ogluszenie--; continue; }
     if (w.odporny) w.odporny--;
     if (w.dystans > 0 && !w.wzor.zDystansu) { w.dystans--; continue; }
@@ -132,6 +137,7 @@ function turaWPamieci(s, silaWrogow) {
     const rana = sila * (1 - naSluge) * l.rana * (s.obrona ? 1 - ZASADY.redukcjaObrony : 1), wTarcze = Math.min(s.tarcza, rana);
     s.tarcza -= wTarcze;
     s.zycie -= rana - wTarcze;
+    if (w.leczenie && rana > wTarcze) w.zycie = Math.min(w.maks, w.zycie + w.maks * w.leczenie * l.szansaRany);
     if (l.kolce) ranWroga(s, l, w, rana * l.kolce);
     if (s.zycie <= 0) {
       if (!s.szansa) return;
@@ -228,7 +234,8 @@ function najlepszyRuch() {
   const start = migawkaWalki(), ruchy = [];
   const rodzaje = new Set(wyprawa.wrogowie.flatMap((w) => [w.id, ...(Array.isArray(PRZECIWNICY[w.id].faza) ? PRZECIWNICY[w.id].faza : [])]));
   const ciosy = [zwyklyAtak(), ciosSpecjalny(), ...poznaneCiosy()].map((cios) => ({
-    ...cios, skutek: Object.fromEntries([...rodzaje].map((id) => [id, skutecznosc(cios, { id }) * premiaBieglosci(zywiolCiosu(cios))])),
+    ...cios, slaby: Object.fromEntries([...rodzaje].map((id) => [id, skutecznosc(cios, { id }) > 1])),
+    skutek: Object.fromEntries([...rodzaje].map((id) => [id, skutecznosc(cios, { id }) * premiaBieglosci(zywiolCiosu(cios))])),
   }));
   for (const cios of ciosy) {
     if (!gotowyCios(start, cios)) continue;

@@ -70,7 +70,7 @@ function przeniesZWersji5(stan) {
 
 // Pola dodane razem z miastem, areną i osiągnięciami.
 const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, druzyna: [], towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0, reputacja: 0, decyzje: {}, oboz: {}, obieg: 0, znamiona: [],
-  specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {},
+  specjalizacja: [], szlify: {}, koszmar: 0, wybranyKoszmar: 0, koszmary: {}, tytani: {}, relikwie: [], tropy: 0, talenty: {}, mistrzostwo: {}, bieglosci: {},
   warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [], szkielet: {} });
 
 // W wersji 6 nie było złota ani miasta. Starsze postacie dostają go trochę na początek.
@@ -119,6 +119,8 @@ function poprawnaPostac(postac) {
     && Object.entries(postac.towarzysze).every(([id, t]) => TOWARZYSZE[id] && Number.isFinite(t.poziom) && Object.keys(t.rozwoj).every((u) => TOWARZYSZE[id].rozwoj[u]))
     && Object.keys(postac.oboz).every((id) => BUDYNKI_OBOZU[id]) && postac.znamiona.every((id) => ZNAMIONA[id])
     && Object.keys(postac.talenty).every((id) => TALENTY[id])
+    && Object.values(postac.szlify).every((s) => Number.isFinite(s.poziom) && (!s.odmiana || ODMIANY[s.odmiana]))
+    && [postac.koszmar, postac.wybranyKoszmar, postac.tropy, ...Object.values(postac.tytani)].every(Number.isFinite) && postac.relikwie.every((id) => TYTANI[id])
     && [postac.talenty, postac.mistrzostwo, postac.bieglosci].every((x) => Object.values(x).every(Number.isFinite))
     && Object.keys(postac.szkielet).every((id) => CZESCI_SZKIELETU[id]) && Object.values(postac.szkielet).every(Number.isFinite)
     && Object.keys(postac.runy).every((id) => RUNY[id]) && postac.eliksiry.every((id) => ELIKSIRY[id])

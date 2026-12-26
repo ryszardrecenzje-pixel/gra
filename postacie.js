@@ -156,11 +156,13 @@ const plomien = (o, x, y, s, h) => { wielokat(o, [[x - s, y], [x - s * 0.6, y - 
 
 function nietoperz(o, w, p) {
   const { n = 0, t = 0, x = 0, f = 0 } = p, c = 22 + x, y = 24 + t * 3 + f * 5, m = t > 0 ? 7 : n ? n * 7 : -7;
-  for (const k of [-1, 1]) wielokat(o, [[c + k * 3, y - 2], [c + k * 10, y - 5 + m], [c + k * 19, y - 2 + m], [c + k * 15, y + 2 + m * 0.5], [c + k * 12, y + 6 + m * 0.4], [c + k * 8, y + 4], [c + k * 4, y + 5]], "#4d3f6b");
-  elipsa(o, c, y + 1, 4.6, 6, "#3d3154");
-  for (const k of [-1, 1]) wielokat(o, [[c + k * 1, y - 7], [c + k * 5, y - 13], [c + k * 5, y - 5]], "#3d3154");
-  elipsa(o, c + 0.5, y - 5, 4.6, 4.2, "#574573");
-  oko(o, c, y - 6, "#ff4a3c", p); oko(o, c + 3, y - 6, "#ff4a3c", p);
+  for (const k of [-1, 1]) wielokat(o, [[c + k * 3, y - 2], [c + k * 10, y - 5 + m], [c + k * 19, y - 2 + m], [c + k * 15, y + 2 + m * 0.5], [c + k * 12, y + 6 + m * 0.4], [c + k * 8, y + 4], [c + k * 4, y + 5]], w.skrzydla || "#4d3f6b");
+  if (w.plamy) for (const k of [-1, 1]) elipsa(o, c + k * 12, y + m * 0.7, 2.4, 2, w.plamy, true);
+  elipsa(o, c, y + 1, 4.6, 6, w.kolor2 || "#3d3154");
+  for (const k of [-1, 1]) wielokat(o, [[c + k * 1, y - 7], [c + k * 5, y - 13], [c + k * 5, y - 5]], w.kolor2 || "#3d3154");
+  elipsa(o, c + 0.5, y - 5, 4.6, 4.2, w.kolor || "#574573");
+  oko(o, c, y - 6, w.oczy || "#ff4a3c", p); oko(o, c + 3, y - 6, w.oczy || "#ff4a3c", p);
+  if (w.glowa) GLOWY[w.glowa](o, c, y - 5, 4.6, ZLOTO, w.oczy);
   punkt(o, c, y - 2, "#ffffff", 1, 2); punkt(o, c + 3, y - 2, "#ffffff", 1, 2);
 }
 
@@ -225,6 +227,30 @@ function smok(o, w, p) {
   if (w.runy) for (const [a, d] of [[-5, -2], [-2, 1], [-6, 4], [8, -7]]) punkt(o, c + a, y + d, w.runy, 2, 1);
 }
 
+function skorpion(o, w, p) {
+  const { n = 0, t = 0, x = 0, f = 0 } = p, c = 21 + x, y = 37 + t, a = Math.max(0, f);
+  const ogon = [[c - 9, y - 1], [c - 16, y - 7], [c - 17, y - 16], [c - 11 + a * 6, y - 23 + a * 2], [c - 3 + a * 10, y - 22 + a * 6]];
+  for (let i = 0; i < 4; i++) kreska(o, ...ogon[i], ...ogon[i + 1], 2.8 - i * 0.4, i % 2 ? w.kolor2 : w.kolor);
+  const [zx, zy] = ogon[4]; wielokat(o, [[zx - 1, zy - 3], [zx + 7, zy + 4], [zx - 1, zy + 3]], w.zadlo);
+  for (const [k, z] of [[-7, 1], [-3, -1], [1, 1], [5, -1]]) { kreska(o, c + k, y + 1, c + k - 2 + z * n * 2, y + 7, 0.9, w.kolor2); }
+  elipsa(o, c - 2, y, 9.5, 5, w.kolor);
+  for (const k of [-7, -3, 1]) kreska(o, c + k, y - 4, c + k - 1, y + 3, 0.5, w.kolor2, true);
+  elipsa(o, c + 8, y - 1, 4.6, 4, w.kolor);
+  for (const [k, d] of [[-5, 0], [3, 2]]) { kreska(o, c + 8, y + d, c + 14 + f * 3, y + k * 0.6 + d, 1.4, w.kolor2); const hx = c + 17 + f * 4, hy = y + k * 0.8 + d - 1; elipsa(o, hx, hy, 3.4, 2.8, w.kolor); wielokat(o, [[hx + 1, hy - 3], [hx + 7, hy - 3 - a], [hx + 2, hy]], w.kolor); wielokat(o, [[hx + 1, hy + 3], [hx + 7, hy + 2 + a], [hx + 2, hy]], w.kolor2); }
+  oko(o, c + 9, y - 3, w.oczy, p); oko(o, c + 11, y - 2, w.oczy, p);
+  if (w.korona) GLOWY.korona(o, c + 8, y - 1, 4, ZLOTO, w.oczy);
+}
+
+function wielkieOko(o, w, p) {
+  const { n = 0, t = 0, x = 0, f = 0 } = p, c = 22 + x + f * 2, y = 24 + t * 2, r = w.r || 9, fala = n || (t ? 1 : -1);
+  for (const [k, d] of [[-6, 9], [-2, 13], [2, 12], [6, 8]]) { kreska(o, c + k, y + r - 3, c + k + fala, y + r + d * 0.5, 1.2, w.kolor); kreska(o, c + k + fala, y + r + d * 0.5, c + k - fala, y + r + d, 0.9, w.kolor); }
+  if (w.szypulki) for (const [k, h] of [[-9, 8], [-4, 12], [3, 13], [9, 9]]) { kreska(o, c + k * 0.7, y - r + 3, c + k + fala, y - r - h + 5, 1, w.kolor); elipsa(o, c + k + fala, y - r - h + 4, 2.2, 2.2, "#ffffff"); punkt(o, c + k + fala + 0.5, y - r - h + 4, w.oczy, 1, 1); }
+  elipsa(o, c, y, r + 2, r + 1.5, w.kolor);
+  elipsa(o, c + 2, y, r - 0.5, r - 1, "#f4f0ff");
+  if (p.boli) { kreska(o, c - r + 4, y, c + r, y, 1.2, w.kolor); return; }
+  elipsa(o, c + 4 + f * 2, y, r * 0.5, r * 0.55, w.oczy, true); elipsa(o, c + 4.5 + f * 2, y, r * 0.2, r * 0.42, OBRYS, true); punkt(o, c + 3 + f * 2, y - 3, "#ffffff", 2, 2);
+}
+
 function skrzynia(o, w, p) {
 
   wielokat(o, [[8, 32], [36, 32], [36, 45], [8, 45]], "#8a5a34");
@@ -278,7 +304,34 @@ const WYGLADY = {
   bezimienny: [czlowiek, { szer: 5.8, skora: "#17122a", oczy: "#cfc3f0", tunika: "#3a3550", zbroja: "pancerz", glowa: "helm", metal: "#8a84a8", bron: "miecz", druga: "pawez" }],
   kat: [czlowiek, { szer: 6.8, wzrost: 1, reka: 2.6, noga: 2.6, skora: "#8f8494", oczy: "#ffffff", tunika: "#2a2540", rekaw: "#8f8494", glowa: "kaptur", czapka: "#17122a", bron: "dwureczny" }],
 
+  skarabeusz: [pajak, { kolor: "#e0a860", nogi: "#a8703c", oczy: "#7de0ff", gruby: 9 }],
+  dzin: [duch, { kolor: "#e8c890", twarz: "#a8703c", oczy: "#7de0ff", obszycie: ZLOTO, glowa: "turban", czapka: "#4f8fe0" }],
+  szklany: [golem, { kolor: "#f0d8b0", kolor2: "#c9a070", blask: "#7de0ff" }],
+  cma: [nietoperz, { kolor: "#e6e0f5", kolor2: "#a99ad0", skrzydla: "#c9bce8", plamy: "#6b49b8", oczy: "#3a2578" }],
+  rusalka: [czlowiek, { szer: 4.4, szata: true, skora: "#b8e0c8", oczy: "#2f5a48", wlosy: "#4f8a4a", tunika: "#f0a0c8", obszycie: "#fff0a8", skrzydla: "#c9f5d8", bron: "rozga" }],
+  zywoplot: [golem, { kolor: "#4f8a3c", kolor2: "#3a6a2c", blask: "#ffd0e8", koral: "#f0a0c8", mech: true }],
+  sprezynowiec: [czworonog, { wilk: true, kolor: "#c9973a", brzuch: "#8d6a3a", pysk: "#e5b454", ogon: "#c9973a", oczy: "#7dffb0" }],
+  zegarmistrz: [czlowiek, { szer: 4.8, wzrost: -1, garb: 2, skora: "#d8b8a0", oczy: "#ffffff", broda: "#d8d4e4", tunika: "#5a3b26", spodnie: "#33465a", glowa: "kapelusz", czapka: "#33283a", bron: "mlot", druga: "lampion", metal: ZLOTO }],
+  mosiezny: [golem, { kolor: "#c9973a", kolor2: "#8d6a3a", blask: "#7dffb0" }],
+  oczko: [wielkieOko, { kolor: "#6b49b8", oczy: "#ff5a8a", r: 7 }],
+  zapomniany: [czlowiek, { szer: 5.2, skora: "#3a3066", oczy: "#c9a5ff", tunika: "#241b40", plaszcz: "#4a3f7a", glowa: "kaptur", czapka: "#241b40", bron: "kosa", metal: "#c9a5ff" }],
+  pozeracz: [smok, { kolor: "#33285c", kolor2: "#1f1840", brzuch: "#7a4fd8", kolce: "#c9a5ff", oczy: "#ffe14a", skrzydla: 0.7, runy: "#ffffff" }],
+
   // Bossowie mają własną budowę i ozdoby.
+  skorpionica: [skorpion, { kolor: "#c2553a", kolor2: "#7a2a24", zadlo: "#ffe14a", oczy: "#7de0ff", korona: true }],
+  ogrodniczka: [czlowiek, { szer: 5, wzrost: 2, szata: true, skora: "#e8d0e0", oczy: "#6b2a5a", wlosy: "#f0a0c8", tunika: "#3a6a4a", obszycie: "#fff0a8", plaszcz: "#5a2a4a", glowa: "diadem", magia: "#f0a0c8", bron: "kosa", metal: "#e8f6ff" }],
+  wielkiZegar: [golem, { kolor: "#7a5a34", kolor2: "#4f3a22", blask: "#fff0a8", koral: ZLOTO, bron: "mlot", metal: ZLOTO }],
+  pierwszyGlos: [czlowiek, { szer: 7, wzrost: 3, skora: "#fff6e0", oczy: "#7a4fd8", tunika: "#e8e2f0", plaszcz: "#c9a5ff", skrzydla: "#ffffff", zbroja: "uswiecona", glowa: "korona", magia: "#7a4fd8", metal: "#f4efe2", bron: "pastoral", druga: "orb", naramienniki: ZLOTO }],
+  faraon: [czlowiek, { kosci: true, szer: 6.2, wzrost: 3, oczy: "#7de0ff", plaszcz: "#2f5a9c", naramienniki: ZLOTO, glowa: "mitra", czapka: "#3f7fc4", magia: "#7de0ff", bron: "pastoral", druga: "egida", metal: ZLOTO }],
+  krolCiem: [nietoperz, { kolor: "#f4efe2", kolor2: "#8d7bb8", skrzydla: "#e8d0a0", plamy: "#8d2230", oczy: "#ff5a3c", glowa: "korona" }],
+  jutro: [duch, { kolor: "#7a6242", twarz: "#1f1a14", oczy: "#7dffb0", obszycie: ZLOTO, glowa: "kapelusz", czapka: "#33283a", bron: "sierp", druga: "lampion" }],
+  nic: [wielkieOko, { kolor: "#0f0c18", oczy: "#ffffff", r: 11, szypulki: true }],
+  tytanGor: [golem, { kolor: "#7d7a88", kolor2: "#54515f", blask: "#ffb03b", mech: true, koral: "#f0f4fa", bron: "maczuga" }],
+  matkaRojow: [skorpion, { kolor: "#4f7a2c", kolor2: "#2f4a1c", zadlo: "#d8ff5a", oczy: "#ff3d30", korona: true }],
+  lewiatan: [smok, { kolor: "#2f7a9c", kolor2: "#1f4f6d", brzuch: "#b5f0ff", kolce: "#7de0ff", oczy: "#ffe14a", skrzydla: 0.6, rogi: 3, runy: "#7de0ff" }],
+  olbrzymPopiolow: [golem, { kolor: "#3a3438", kolor2: "#252024", blask: "#ff5a2c", ogien: true, bron: "mlot", metal: "#6a5a5a" }],
+  wszechwidzacy: [wielkieOko, { kolor: "#a83a5a", oczy: "#ffd257", r: 11, szypulki: true }],
+  jezdziecKonca: [czlowiek, { kosci: true, szer: 7, glowaR: 6, wzrost: 4, oczy: "#ff3d30", plaszcz: "#1d1826", naramienniki: "#4a4458", glowa: "rogaty", magia: "#ff3d30", bron: "kosa", metal: "#d8d4e4", druga: "czaszka" }],
   zamiec: [duch, { kolor: "#d4ecf8", twarz: "#5f8aa8", oczy: "#ffffff", obszycie: "#6cc9ff", glowa: "korona", czapka: "#b5f0ff", bron: "pastoral" }],
   pradab: [golem, { kolor: "#5a4430", kolor2: "#3f2f20", blask: "#ffd257", koral: "#5f9a3f", mech: true, bron: "maczuga" }],
   bibliotekarz: [czlowiek, { szer: 5, szata: true, skora: "#d8c8b0", oczy: "#7de0ff", broda: "#f4efe2", dlugaBroda: true, tunika: "#5a2a3f", obszycie: ZLOTO, plaszcz: "#33182a", glowa: "mitra", czapka: "#8d2230", bron: "pastoral", druga: "ksiega" }],

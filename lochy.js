@@ -55,6 +55,36 @@ const PRZECIWNICY = {
   kat: { slabosc: ["lod", "swiatlo"], odpornosc: ["ostrze"], nazwa: "Kat Ciszy", zycie: 54, atak: [7, 11], doswiadczenie: 30, lupy: { ruda: [2, 3], krysztal: [1, 1] } },
   krolCiszy: { slabosc: ["swiatlo", "ogien"], odpornosc: ["mrok", "trucizna"], boss: true, sztuczka: "cisza", faza: "szal", nazwa: "Król Ciszy", zycie: 130, atak: [10, 16], doswiadczenie: 80, rozmiar: 1.5, lupy: { krysztal: [2, 3], ruda: [2, 3], serce: [2, 2] } },
 
+  // ---------- Zaświaty ----------
+  skarabeusz: { slabosc: ["obuch", "lod"], odpornosc: ["ostrze"], nazwa: "Szklany skarabeusz", zycie: 22, atak: [4, 7], doswiadczenie: 10, lupy: { krysztal: [1, 2] } },
+  dzin: { slabosc: ["lod", "swiatlo"], odpornosc: ["ogien"], zDystansu: true, nazwa: "Piaskowy dżin", zycie: 34, atak: [5, 8], doswiadczenie: 20, lupy: { krysztal: [1, 3] } },
+  szklany: { slabosc: ["obuch"], odpornosc: ["ogien", "ostrze"], ciezki: true, nazwa: "Szklany strażnik", zycie: 56, atak: [7, 10], doswiadczenie: 30, lupy: { ruda: [2, 3], krysztal: [1, 1] } },
+  skorpionica: { slabosc: ["lod", "obuch"], odpornosc: ["trucizna", "ogien"], boss: true, sztuczka: "burzaPiaskowa", faza: ["skarabeusz", "skarabeusz"], nazwa: "Królowa skorpionów", zycie: 124, atak: [10, 15], doswiadczenie: 80, rozmiar: 1.45, lupy: { skora: [2, 3], krysztal: [2, 3], serce: [2, 2] } },
+
+  cma: { slabosc: ["ogien", "swiatlo"], odpornosc: ["mrok"], nazwa: "Księżycowa ćma", zycie: 20, atak: [5, 7], doswiadczenie: 10, lupy: { skora: [2, 3] } },
+  rusalka: { slabosc: ["ogien", "ostrze"], odpornosc: ["trucizna", "swiatlo"], zDystansu: true, nazwa: "Rusałka", zycie: 34, atak: [5, 8], doswiadczenie: 20, lupy: { krysztal: [1, 2], skora: [1, 1] } },
+  zywoplot: { slabosc: ["ogien", "ostrze"], odpornosc: ["obuch"], ciezki: true, nazwa: "Żywopłot", zycie: 58, atak: [6, 10], doswiadczenie: 30, lupy: { skora: [2, 3], ruda: [1, 1] } },
+  ogrodniczka: { slabosc: ["ogien", "mrok"], odpornosc: ["trucizna"], boss: true, sztuczka: "sennePylki", faza: "regeneracja", nazwa: "Ogrodniczka dusz", zycie: 122, atak: [11, 16], doswiadczenie: 85, rozmiar: 1.4, lupy: { skora: [3, 4], krysztal: [1, 2], serce: [2, 2] } },
+
+  sprezynowiec: { slabosc: ["lod", "obuch"], odpornosc: ["trucizna"], nazwa: "Sprężynowy ogar", zycie: 23, atak: [5, 7], doswiadczenie: 10, lupy: { ruda: [2, 3] } },
+  zegarmistrz: { slabosc: ["mrok", "ostrze"], odpornosc: ["lod"], zDystansu: true, nazwa: "Ślepy zegarmistrz", zycie: 34, atak: [6, 9], doswiadczenie: 20, lupy: { ruda: [1, 2], krysztal: [1, 1] } },
+  mosiezny: { slabosc: ["lod"], odpornosc: ["trucizna", "ostrze"], ciezki: true, nazwa: "Mosiężny kolos", zycie: 60, atak: [7, 10], doswiadczenie: 30, lupy: { ruda: [3, 4] } },
+  wielkiZegar: { slabosc: ["lod", "mrok"], odpornosc: ["trucizna", "ogien"], ciezki: true, boss: true, sztuczka: "cofnietyCzas", faza: "szal", nazwa: "Wielki Zegar", zycie: 126, atak: [11, 16], doswiadczenie: 90, rozmiar: 1.5, lupy: { ruda: [4, 5], krysztal: [1, 2], serce: [2, 2] } },
+
+  oczko: { slabosc: ["ostrze", "swiatlo"], odpornosc: ["mrok"], zDystansu: true, nazwa: "Błądzące oko", zycie: 21, atak: [5, 7], doswiadczenie: 10, lupy: { krysztal: [1, 2] } },
+  zapomniany: { slabosc: ["swiatlo", "ogien"], odpornosc: ["trucizna", "mrok"], nazwa: "Zapomniany", zycie: 38, atak: [6, 9], doswiadczenie: 20, lupy: { ruda: [1, 2], krysztal: [1, 2] } },
+  pozeracz: { slabosc: ["swiatlo", "obuch"], odpornosc: ["lod"], nazwa: "Pożeracz gwiazd", zycie: 58, atak: [7, 11], doswiadczenie: 30, lupy: { skora: [2, 3], krysztal: [1, 1] } },
+  pierwszyGlos: { slabosc: ["mrok", "obuch"], odpornosc: ["swiatlo", "trucizna"], boss: true, sztuczka: "pierwszeSlowo", faza: ["zapomniany"], nazwa: "Pierwszy Głos", zycie: 134, atak: [11, 17], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [3, 4], ruda: [2, 3], serce: [3, 3] } },
+
+  // ---------- Tytani (tytani.js) ----------
+  // cechy: zawsze te same, opisane w koszmar.js.
+  tytanGor: { slabosc: ["obuch", "lod"], odpornosc: ["ostrze", "trucizna"], ciezki: true, boss: true, sztuczka: "wodnaOslona", faza: "szal", cechy: ["kamienny"], nazwa: "Tytan gór", zycie: 215, atak: [11, 16], doswiadczenie: 300, rozmiar: 1.75, lupy: { ruda: [8, 10], serce: [4, 4] } },
+  matkaRojow: { slabosc: ["ogien", "lod"], odpornosc: ["trucizna"], boss: true, sztuczka: "siec", faza: ["jadowity", "jadowity"], cechy: ["krwiopijca"], nazwa: "Matka rojów", zycie: 215, atak: [11, 17], doswiadczenie: 300, rozmiar: 1.7, lupy: { skora: [8, 10], serce: [4, 4] } },
+  lewiatan: { slabosc: ["ogien", "ostrze"], odpornosc: ["lod"], boss: true, sztuczka: "mroz", faza: "regeneracja", cechy: ["zywotny"], nazwa: "Lewiatan", zycie: 230, atak: [12, 17], doswiadczenie: 300, rozmiar: 1.7, lupy: { skora: [6, 8], krysztal: [4, 5], serce: [4, 4] } },
+  olbrzymPopiolow: { slabosc: ["lod"], odpornosc: ["ogien", "obuch"], ciezki: true, boss: true, sztuczka: "smoczyOgien", faza: "szal", cechy: ["kolczasty"], nazwa: "Olbrzym popiołów", zycie: 250, atak: [12, 17], doswiadczenie: 300, rozmiar: 1.75, lupy: { ruda: [8, 10], serce: [4, 4] } },
+  wszechwidzacy: { slabosc: ["ostrze", "mrok"], odpornosc: ["swiatlo"], zDystansu: true, boss: true, sztuczka: "odbicie", faza: ["oczko", "oczko"], cechy: ["kamienny", "krwiopijca"], nazwa: "Wszechwidzący", zycie: 225, atak: [12, 17], doswiadczenie: 300, rozmiar: 1.6, lupy: { krysztal: [8, 10], serce: [4, 4] } },
+  jezdziecKonca: { slabosc: ["swiatlo", "ogien"], odpornosc: ["mrok", "trucizna"], boss: true, sztuczka: "cofnietyCzas", faza: "szal", cechy: ["wsciekly"], coIleZamach: 2, nazwa: "Jeździec końca", zycie: 220, atak: [12, 17], doswiadczenie: 300, rozmiar: 1.6, lupy: { ruda: [4, 5], krysztal: [4, 5], serce: [5, 5] } },
+
   // Ukryci bossowie: czekają za głównym bossem, gdy spełnisz warunek lochu (tajny niżej).
   krolKosci: { slabosc: ["obuch", "swiatlo"], odpornosc: ["trucizna", "mrok"], boss: true, sztuczka: "kosci", faza: ["szkielet"], coIleZamach: 2, nazwa: "Król kości", zycie: 161, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [3, 4], serce: [2, 2] } },
   tkaczka: { slabosc: ["ogien", "ostrze"], odpornosc: ["trucizna"], boss: true, sztuczka: "siec", faza: "szal", coIleZamach: 2, nazwa: "Tkaczka mroku", zycie: 168, atak: [12, 19], doswiadczenie: 100, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [2, 3], serce: [2, 2] } },
@@ -64,6 +94,10 @@ const PRZECIWNICY = {
   dzikaPani: { slabosc: ["ostrze", "mrok"], odpornosc: ["trucizna", "swiatlo"], boss: true, sztuczka: "korzenie", faza: ["ciern", "ciern"], coIleZamach: 2, nazwa: "Dzika pani", zycie: 172, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.4, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [2, 2] } },
   wymazany: { slabosc: ["swiatlo"], odpornosc: ["mrok", "ostrze"], zDystansu: true, boss: true, sztuczka: "cisza", faza: "szal", coIleZamach: 2, nazwa: "Wymazany", zycie: 176, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.5, lupy: { krysztal: [5, 6], serce: [2, 2] } },
   cien: { slabosc: ["swiatlo"], odpornosc: ["mrok"], boss: true, sztuczka: "odbicie", faza: "szal", coIleZamach: 2, nazwa: "Twój cień", zycie: 190, atak: [13, 19], doswiadczenie: 130, rozmiar: 1.3, lupy: { ruda: [4, 5], krysztal: [4, 5], serce: [3, 3] } },
+  faraon: { slabosc: ["swiatlo", "obuch"], odpornosc: ["trucizna", "mrok"], boss: true, sztuczka: "burzaPiaskowa", faza: ["szkielet"], coIleZamach: 2, nazwa: "Faraon bez imienia", zycie: 184, atak: [13, 19], doswiadczenie: 140, rozmiar: 1.5, lupy: { ruda: [5, 6], krysztal: [3, 4], serce: [3, 3] } },
+  krolCiem: { slabosc: ["ogien", "swiatlo"], odpornosc: ["mrok"], boss: true, sztuczka: "sennePylki", faza: ["cma", "cma"], coIleZamach: 2, nazwa: "Król ciem", zycie: 180, atak: [13, 19], doswiadczenie: 145, rozmiar: 1.6, lupy: { skora: [6, 7], krysztal: [3, 4], serce: [3, 3] } },
+  jutro: { slabosc: ["mrok", "ostrze"], odpornosc: ["lod", "ogien"], zDystansu: true, boss: true, sztuczka: "cofnietyCzas", faza: "szal", coIleZamach: 2, nazwa: "To, co będzie jutro", zycie: 186, atak: [13, 19], doswiadczenie: 150, rozmiar: 1.5, lupy: { ruda: [4, 5], krysztal: [4, 5], serce: [3, 3] } },
+  nic: { slabosc: ["swiatlo"], odpornosc: ["mrok", "trucizna", "lod"], zDystansu: true, boss: true, sztuczka: "pierwszeSlowo", faza: ["oczko", "oczko"], coIleZamach: 2, nazwa: "Nic", zycie: 198, atak: [14, 20], doswiadczenie: 170, rozmiar: 1.6, lupy: { krysztal: [6, 7], serce: [4, 4] } },
   prasmok: { slabosc: ["swiatlo", "trucizna"], odpornosc: ["mrok", "lod"], boss: true, sztuczka: "smoczyOgien", faza: ["piskle", "piskle"], coIleZamach: 2, nazwa: "Prastary smok", zycie: 192, atak: [13, 19], doswiadczenie: 120, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [3, 3] } },
 };
 
@@ -72,7 +106,7 @@ const PRZECIWNICY = {
 // pokoje: jeden wróg, grupa w nawiasie [ ] (najwyżej 3) albo "skarb". Ostatni jest boss.
 // tajny: ukryty boss, warunek jego pojawienia się (WARUNKI w mapa.js) i podpowiedź na mapie.
 // wstep i final: opowieść przed pierwszym wejściem i po pierwszym ukończeniu.
-// kraina: "polnoc" otwiera się po pokonaniu smoka (KRAINY w krainy.js). Bez wpisu loch leży na południu.
+// kraina: "polnoc" otwiera się po pokonaniu smoka, a "zaswiaty" po Królu Ciszy (KRAINY w krainy.js). Bez wpisu loch leży na południu.
 // trudnosc: tyle razy silniejsi są wrogowie, bez zmiany nagród.
 // x, y: miejsce na mapie w procentach. podloga: kolor posadzki.
 const LOCHY = {
@@ -147,5 +181,37 @@ const LOCHY = {
     poziom: 40, ranga: 23, trudnosc: 2.8, x: 86, y: 72, podloga: "#3b3550",
     pokoje: [["echo", "echo", "echo"], ["bezimienny", "bezimienny"], "skarb", ["kat", "echo", "bezimienny"], "krolCiszy"],
     tajny: { boss: "cien", warunek: "wyrazisty", plotka: "Twój cień wyjdzie z lustra, gdy świat wyrobi sobie o tobie zdanie: dobre albo złe (reputacja co najmniej 30 lub −30)." },
+  },
+  wydmy: {
+    nazwa: "Szklane wydmy", opis: "Piasek stopił się tu w szkło i pamięta każdy krok.", kraina: "zaswiaty",
+    wstep: "Cisza Króla była zamkiem w drzwiach. Bez niej otworzyło się przejście do Zaświatów i coś zaczęło wołać umarłych po imieniu.",
+    final: "Pod szkłem leżą całe miasta. Na każdym progu ktoś wydrapał te same słowa: „Pierwszy Głos nas woła”.",
+    poziom: 50, ranga: 28, trudnosc: 4.4, x: 14, y: 72, podloga: "#c9a878",
+    pokoje: [["skarabeusz", "skarabeusz", "skarabeusz"], ["dzin", "skarabeusz"], "skarb", ["szklany", "dzin"], "skorpionica"],
+    tajny: { boss: "faraon", warunek: "samotnik", plotka: "Faraon bez imienia przyjmuje tylko gości, którzy przyszli sami, bez towarzyszy." },
+  },
+  ogrody: {
+    nazwa: "Wiszące ogrody", opis: "Kwiaty rosną korzeniami do góry i szeptem proszą o wodę.", kraina: "zaswiaty",
+    wstep: "Ogrodniczka sadzi dusze jak cebulki. Mówi, że w ten sposób nikt nie musi odchodzić.",
+    final: "Uwolnione dusze odlatują, ale nie w górę. Ciągnie je w stronę tykania zegara.",
+    poziom: 60, ranga: 33, trudnosc: 4.8, x: 33, y: 28, podloga: "#5d7a6a",
+    pokoje: [["cma", "cma", "cma"], ["rusalka", "cma", "cma"], "skarb", ["zywoplot", "rusalka"], "ogrodniczka"],
+    tajny: { boss: "krolCiem", warunek: "najedzony", plotka: "Król ciem zlatuje się do zapachu ciepłego posiłku z karczmy." },
+  },
+  zegar: {
+    nazwa: "Zegar bez wskazówek", opis: "Każda sekunda trwa tu tyle, ile sama chce.", kraina: "zaswiaty",
+    wstep: "Wielki Zegar odlicza do chwili, w której Pierwszy Głos wypowie ostatnie słowo. Trzeba go zatrzymać.",
+    final: "Zegar staje. W ciszy, która zapada, słyszysz oddech. Dochodzi z samego środka Pustki.",
+    poziom: 70, ranga: 38, trudnosc: 6.4, x: 66, y: 28, podloga: "#7a6242",
+    pokoje: [["sprezynowiec", "sprezynowiec"], ["zegarmistrz", "sprezynowiec", "sprezynowiec"], "skarb", ["mosiezny", "zegarmistrz"], "wielkiZegar"],
+    tajny: { boss: "jutro", warunek: "bezElit", plotka: "To, co będzie jutro, przychodzi do tych, którzy nie szukali po drodze kłopotów z elitami." },
+  },
+  pustka: {
+    nazwa: "Serce Pustki", opis: "Tu nie ma podłogi, ale jakoś po niej idziesz.", kraina: "zaswiaty",
+    wstep: "Pierwszy Głos wypowiedział kiedyś słowo „niech będzie”. Teraz chce powiedzieć „dosyć”.",
+    final: "Głos milknie w pół słowa. Umarli mogą spać, a żywi mają jeszcze trochę czasu. W Koszmarze wszystko, co pokonane, śni dalej.",
+    poziom: 85, ranga: 45, trudnosc: 8.5, x: 86, y: 72, podloga: "#2f2747",
+    pokoje: [["oczko", "oczko", "oczko"], ["zapomniany", "oczko", "oczko"], "skarb", ["pozeracz", "zapomniany"], "pierwszyGlos"],
+    tajny: { boss: "nic", warunek: "sniacy", plotka: "Nic pokaże się temu, kto pokonał co najmniej Koszmar 5." },
   },
 };

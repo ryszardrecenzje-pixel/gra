@@ -1,6 +1,6 @@
 // Otchłań: loch bez końca, otwarty po pokonaniu smoka. Co 5 pięter boss, a po nim utrudnienie do wyboru.
 
-const OTCHLAN = { coIleBoss: 5, start: 9, wzrost: 1.06, doswiadczenie: 0.4, podloga: "#3a2f56" };
+const OTCHLAN = { coIleBoss: 5, start: 9, wzrost: 1.06, doswiadczenie: 0.4, skrot: 0.6, podloga: "#3a2f56" };
 const rangaOtchlani = (pietro) => Math.round(OTCHLAN.start * OTCHLAN.wzrost ** pietro);
 const otchlanOtwarta = () => przeszedl("twierdza");
 
@@ -16,12 +16,16 @@ const UTRUDNIENIA = {
 };
 const ZDOBYCZ_ZA_UTRUDNIENIE = 0.15;
 
-async function wejdzDoOtchlani() {
-  wyprawa = { loch: wyprawa.loch, pokoj: -1, stopien: 1, ranga: rangaOtchlani(1), ...zapasyNaWyprawe(),
+// Po dobrym wyniku można ominąć najłatwiejsze piętra, ale z tyloma utrudnieniami, ilu bossów się minęło.
+const pierwszePietro = () => Math.floor(postac.rekordOtchlani * OTCHLAN.skrot / OTCHLAN.coIleBoss) * OTCHLAN.coIleBoss + 1;
+
+async function wejdzDoOtchlani(od = 1) {
+  wyprawa = { loch: wyprawa.loch, pokoj: od - 2, stopien: 1, ranga: rangaOtchlani(od), ...zapasyNaWyprawe(),
     licznik: { mikstury: 0, bloki: 0, skrzynie: 0, zycieNaKoniec: 0 }, otchlan: { utrudnienia: [], zycie: 1, atak: 1 } };
   postac.zycie = maksZycie();
   element("dziennik").replaceChildren();
   zapisz("Schody prowadzą w dół i nie widać ich końca.");
+  for (let i = 1; i < od; i += OTCHLAN.coIleBoss) nalozUtrudnienie(losowy(Object.keys(UTRUDNIENIA)));
   await nastepnyPokoj();
 }
 
@@ -48,15 +52,19 @@ function koniecPietra() {
   Object.assign(wyprawa, { etap: "utrudnienie", doWyboru: [pierwsze, losowy(lista.filter((x) => x !== pierwsze))] });
 }
 
-function wybierzUtrudnienie(id) {
-  const { nazwa, wplyw = {}, zycie = 1, atak = 1 } = UTRUDNIENIA[id], { otchlan } = wyprawa;
+function nalozUtrudnienie(id) {
+  const { wplyw = {}, zycie = 1, atak = 1 } = UTRUDNIENIA[id], { otchlan } = wyprawa;
   otchlan.utrudnienia.push(id);
   otchlan.zycie *= zycie;
   otchlan.atak *= atak;
   dodajWplyw("zdobycz", ZDOBYCZ_ZA_UTRUDNIENIE);
   for (const [rodzaj, ile] of Object.entries(wplyw)) dodajWplyw(rodzaj, ile);
   postac.zycie = Math.min(postac.zycie, maksZycie());
-  przejdzDalej(`Otchłań nakłada na ciebie: ${nazwa}.`);
+}
+
+function wybierzUtrudnienie(id) {
+  nalozUtrudnienie(id);
+  przejdzDalej(`Otchłań nakłada na ciebie: ${UTRUDNIENIA[id].nazwa}.`);
 }
 
 const opisUtrudnien = () => (wyprawa.otchlan?.utrudnienia.length ? " · " + wyprawa.otchlan.utrudnienia.map((id) => UTRUDNIENIA[id].ikona).join("") : "");

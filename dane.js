@@ -10,13 +10,13 @@ const KLASY = {
   wojownik: {
     nazwa: "Wojownik", opis: "Dużo życia, a Mocny cios rani też pozostałych wrogów.",
     statystyki: { sila: 5, zrecznosc: 3, celnosc: 4, obrona: 5, wytrzymalosc: 7, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 1 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.009 }, cechy: {},
+    obrazeniaZ: { sila: 1 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 0.96, naPoziom: 0, przelom: 10, poPrzelomie: 0.009, poKresie: 0.02 }, cechy: {},
     cios: { nazwa: "Mocny cios", ikona: "💥", mnoznik: 2, uderzenia: 1, rozprysk: 0.5, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
   zabojca: {
     nazwa: "Zabójca", opis: "Mało życia, ale częste krytyki i uniki.",
     statystyki: { sila: 5, zrecznosc: 9, celnosc: 6, obrona: 2, wytrzymalosc: 4, kondycja: 5, charyzma: 3, inteligencja: 1 },
-    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 1, naPoziom: 0, przelom: 5, poPrzelomie: 0.01 },
+    obrazeniaZ: { sila: 0.7, zrecznosc: 0.3 }, dystans: 0, atak: "⚔️ Atak", moc: { start: 1, naPoziom: 0, przelom: 5, poPrzelomie: 0.01, poKresie: 0.01 },
     cechy: { krytyk: 0.12, unik: 0.05 },
     cios: { nazwa: "Podwójne cięcie", ikona: "🗡️", mnoznik: 1, uderzenia: 2, rozprysk: 0, odepchniecie: 0, odnowienie: 3, energia: 16 },
   },
@@ -47,6 +47,7 @@ const OPISY_STATYSTYK = {
 
 const ZASADY = {
   kresMocy: 45,                // od tego poziomu moc klasy już nie rośnie, żeby mag nie uciekł innym w Nowej grze plus
+  szczytMocy: 120,             // tylko klasy z polem poKresie (walczące wręcz) rosną jeszcze do tego poziomu
   zycieBazowe: 30,
   zycieZaWytrzymalosc: 4,
   rozrzutObrazen: 3,           // do głównej statystyki dodajemy losowo od 0 do tylu

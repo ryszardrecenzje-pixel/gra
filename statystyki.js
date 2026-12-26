@@ -13,7 +13,7 @@ const malejaco = (id) => {
 function premia(rodzaj) {
   return UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
     .reduce((suma, u) => suma + (postac.umiejetnosci[u.id] || 0) * (u.premie?.[rodzaj] || 0),
-      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj) + premiaZestawow(rodzaj) + premiaRozwoju(rodzaj) + premiaDruzyny(rodzaj) + premiaObozu(rodzaj) + (wyprawa?.wplyw?.[rodzaj] || 0)
+      (klasa().cechy[rodzaj] || 0) + premiaEfektow(rodzaj) + premiaZestawow(rodzaj) + premiaRozwoju(rodzaj) + premiaDruzyny(rodzaj) + premiaObozu(rodzaj) + premiaRelikwii(rodzaj) + (wyprawa?.wplyw?.[rodzaj] || 0)
         + (wyprawa?.wzmocnienia || []).reduce((s, w) => s + (w.premie[rodzaj] || 0), 0));
 }
 
@@ -32,8 +32,9 @@ function maksZycie() {
 
 // Mag zaczyna słabo, a od pewnego poziomu jego czary rosną dużo szybciej.
 function mocKlasy() {
-  const { start, naPoziom, przelom, poPrzelomie } = klasa().moc, poziom = Math.min(postac.poziom, ZASADY.kresMocy);
-  return start + naPoziom * (poziom - 1) + poPrzelomie * Math.max(0, poziom - przelom);
+  const { start, naPoziom, przelom, poPrzelomie, poKresie = 0 } = klasa().moc, poziom = Math.min(postac.poziom, ZASADY.kresMocy);
+  return start + naPoziom * (poziom - 1) + poPrzelomie * Math.max(0, poziom - przelom)
+    + poKresie * Math.max(0, Math.min(postac.poziom, ZASADY.szczytMocy) - ZASADY.kresMocy);
 }
 
 function silaAtaku() {
@@ -92,7 +93,7 @@ function rozdajAutomatycznie() {
 // Oddaje wszystkie punkty, żeby można było zbudować postać inaczej.
 function rozdajOdNowa() {
   postac.statystyki = { ...klasa().statystyki };
-  Object.assign(postac, { umiejetnosci: {}, specjalizacja: [], talenty: {}, mistrzostwo: {} }); // biegłości zostają
+  Object.assign(postac, { umiejetnosci: {}, szlify: {}, specjalizacja: [], talenty: {}, mistrzostwo: {} }); // biegłości zostają
   postac.punkty = (postac.poziom - 1) * ZASADY.punktyZaPoziom;
   postac.punktyUmiejetnosci = postac.poziom - 1;
   postac.zycie = Math.min(postac.zycie, maksZycie());

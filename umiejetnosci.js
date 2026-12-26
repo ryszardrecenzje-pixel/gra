@@ -1,5 +1,6 @@
 // Drzewko umiejętności. Każda klasa ma cztery drogi walki i jedną rzemiosła.
-// Pierwsze 4 umiejętności drogi to jej podstawa, następne 4 (niżej, DALSZE) prowadzą do ciosu mistrzowskiego.
+// Pierwsze 4 umiejętności drogi to jej podstawa, następne 4 (niżej, DALSZE) prowadzą do ciosu mistrzowskiego,
+// a 5 ostatnich to szczyty dla postaci od 40. poziomu (szczyty.js).
 // Punktów nie starczy na wszystko, więc trzeba wybrać, jak budować postać.
 // maks: ile razy można rozwinąć. wymaga: potrzebny poziom poprzedniej umiejętności w gałęzi.
 //
@@ -230,5 +231,5 @@ const DALSZE = {
     c("zacmienie", "🌚", "Krwawe zaćmienie", "Nie zabiera tury. Za 10% życia przez 3 tury: obrażenia +40%, leczenie z obrażeń +8%", { efekt: "egzekucja", mnoznik: 0, ofiara: 0.1, wzmocnienie: { premie: { obrazenia: 0.4, wampiryzm: 0.08 }, tury: 3 }, odnowienie: 8, energia: 19 }),
   ]],
 };
-const DLUGOSC_PODSTAWY = 4;
+const DLUGOSC_PODSTAWY = 4, DLUGOSC_DROGI = 8; // dalej są szczyty (szczyty.js)
 for (const [id, drogi] of Object.entries(DALSZE)) drogi.forEach((lista, i) => UMIEJETNOSCI[id][i].lista.push(...lista));

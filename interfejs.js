@@ -3,8 +3,17 @@
 // id widoku to "zakladka-<nazwa>". Widać zawsze tylko jeden.
 let widok = "gra";
 
+// Duże widoki rysujemy tylko wtedy, gdy je widać. Resztę rysuje rysuj() w gra.js.
+const rysujWidok = () => ({
+  umiejetnosci: () => { rysujDrzewko(); rysujSzlify(); },
+  tytani: () => rysujTytanow(),
+  ekwipunek: () => rysujEkwipunek(),
+  osiagniecia: () => rysujOsiagniecia(),
+}[widok]?.());
+
 function pokazZakladke(nazwa) {
   widok = nazwa;
+  if (postac && wyprawa?.etap) rysujWidok();
   if (postac?.odkryte?.[nazwa] === "nowe") {
     postac.odkryte[nazwa] = "znane";
     document.querySelector(`[data-zakladka="${nazwa}"]`).classList.remove("nowe");
@@ -50,6 +59,7 @@ function rysujPasek() {
   element("wplywy").textContent = opisWplywu();
   element("belka-stan").textContent = `${nazwaSpecjalizacji()}, poz. ${postac.poziom} · 🪙 ${postac.zloto}`;
   ustawLicznik("postac", postac.punkty);
+  ustawLicznik("tytani", koszmarOtwarty() && !odlozonaGra ? Math.floor(postac.tropy / LOWY.tropy) : 0);
   ustawLicznik("umiejetnosci", postac.punktyUmiejetnosci);
   rysujMenu();
 }
@@ -66,6 +76,7 @@ const ODKRYWANE = {
   oboz: () => Object.keys(postac.ukonczone).length > 0 || postac.obieg > 0,
   rozwoj: () => postac.poziom >= 5,
   wyzwanie: () => postac.poziom >= 5,
+  tytani: () => koszmarOtwarty(),
   druzyna: () => Object.keys(postac.towarzysze).length > 0,
 };
 

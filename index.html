@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="22">
+<html lang="pl" data-wersja="23">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -163,6 +163,8 @@
   .rzad-wyzwania button { flex: 1 1 220px; }
   .siatka-kart { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 12px; }
   .siatka-kart canvas { width: 48px; }
+  #koszmar { align-items: center; }
+  #koszmar small { flex-basis: 100%; color: var(--przygaszony); font-size: .92rem; }
   #sterowanie { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
   #tempo { display: flex; gap: 4px; }
   #auto-walka, #tempo button { background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
@@ -275,6 +277,11 @@
   .umiejetnosc { position: relative; display: flex; flex-direction: column; width: 100%; padding: 8px 9px; font-size: .88rem; line-height: 1.35; text-align: left; background: var(--tlo); color: var(--przygaszony); border: 2px solid var(--ramka); }
   .umiejetnosc + .umiejetnosc { margin-top: 22px; }
   .umiejetnosc + .umiejetnosc::before { content: ""; position: absolute; left: 50%; top: -24px; width: 4px; height: 22px; background: var(--ramka); }
+  .umiejetnosc.albo::before { content: "albo"; top: -23px; width: auto; height: auto; transform: translateX(-50%); background: none !important; font-size: .82rem; color: var(--zloty); }
+  #tytani .przedmiot { grid-template-columns: 76px minmax(0, 1fr); }
+  #tytani canvas { width: 72px; }
+  #tytani .przedmiot-akcje, #szlify .przedmiot-akcje { grid-column: 1 / -1; flex-flow: row wrap; }
+  #szlify .przedmiot-akcje button { min-height: 40px; padding: 4px 10px; font-size: .88rem; }
   .umiejetnosc span, .umiejetnosc small { font-weight: 400; }
   .umiejetnosc small { font-size: .9rem; }
   .umiejetnosc.poznana { color: var(--tekst); border-color: var(--niebieski); }
@@ -303,6 +310,7 @@
     .przedmiot { grid-template-columns: 40px minmax(0, 1fr); }
     .przedmiot-akcje { grid-column: 1 / -1; flex-direction: row; }
     .przedmiot-akcje button { flex: 1; }
+    #szlify .przedmiot-akcje button { flex: 1 1 auto; }
     #mapa { height: auto; padding: 0 8px 12px; background: #1d1826; }
     #miejsca { position: relative; display: grid; gap: 14px; }
     .miejsce { position: static; transform: none; width: 100%; display: grid; grid-template-columns: 96px 1fr; align-items: center; text-align: left; column-gap: 8px; padding: 0; }
@@ -311,7 +319,8 @@
     #teren { position: static; height: auto; margin-bottom: 12px; }
     #pole { --bok: 64px; height: 190px; }
     /* W walce przyciski są zawsze pod kciukiem, na dole ekranu. */
-    .w-walce { padding-bottom: 210px; }
+    .w-walce { padding-bottom: 260px; }
+    .w-walce #akcje { max-height: 250px; overflow-y: auto; }
     .w-walce #akcje { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #17141ff2; border-top: 1px solid var(--ramka); }
     .w-walce #akcje button { flex: 1 1 30%; min-height: 48px; padding: 4px 6px; font-size: .88rem; line-height: 1.2; }
     #porada { flex-direction: column; align-items: stretch; }
@@ -352,6 +361,7 @@
     <button data-zakladka="rzemioslo"><span aria-hidden="true">🔨</span>Rzemiosło</button>
     <button data-zakladka="druzyna"><span aria-hidden="true">🐺</span>Drużyna<span class="licznik" id="licznik-druzyna" hidden></span></button>
     <button data-zakladka="oboz"><span aria-hidden="true">⛺</span>Obóz<span class="licznik" id="licznik-oboz" hidden></span></button>
+    <button data-zakladka="tytani"><span aria-hidden="true">🗿</span>Łowy<span class="licznik" id="licznik-tytani" hidden></span></button>
     <button data-zakladka="wyzwanie"><span aria-hidden="true">📅</span>Wyzwanie dnia</button>
     <button data-zakladka="osiagniecia"><span aria-hidden="true">🏆</span>Osiągnięcia</button>
     <button data-zakladka="pomoc"><span aria-hidden="true">⚙️</span>Pomoc i ustawienia</button>
@@ -378,6 +388,7 @@
   <div class="zakladka" id="zakladka-gra">
   <section class="scena" id="ekran-gry">
     <p id="komnata" class="przygaszony"></p>
+    <div id="koszmar" class="rzad" role="group" aria-label="Trudność" hidden></div>
     <div id="krainy" class="rzad" hidden></div>
     <div id="mapa">
       <canvas id="teren"></canvas>
@@ -485,8 +496,17 @@
     <section class="zakladka" id="zakladka-umiejetnosci" hidden>
       <h2>Drzewko umiejętności</h2>
       <p id="punkty-umiejetnosci"></p>
+      <div class="podzakladki">
+      <div data-tytul="🌳 Drzewko">
+      <p id="szczyty-opis" class="przygaszony"></p>
       <div id="drzewko"></div>
       <button id="od-nowa"></button>
+      </div>
+      <div data-tytul="⚔️ Szlify ciosów">
+      <p id="szlify-opis" class="przygaszony"></p>
+      <ul id="szlify" class="siatka-kart"></ul>
+      </div>
+      </div>
     </section>
 
     <section class="zakladka" id="zakladka-rozwoj" hidden>
@@ -501,7 +521,7 @@
       <ul id="talenty" class="karty"></ul>
       </div>
       <div data-tytul="♾️ Mistrzostwo">
-      <p class="przygaszony">Gdy cała droga w drzewku jest pełna, kolejne punkty umiejętności wzmacniają ją bez końca.</p>
+      <p class="przygaszony">Gdy pierwsze 8 umiejętności drogi jest pełnych, kolejne punkty umiejętności wzmacniają ją bez końca.</p>
       <ul id="mistrzostwo" class="karty"></ul>
       </div>
       <div data-tytul="🥋 Biegłości">
@@ -543,6 +563,15 @@
       <p id="obieg-opis"></p>
       <button id="nowy-obieg"></button>
       <ul id="znamiona" class="siatka-kart"></ul>
+    </section>
+
+    <section class="zakladka" id="zakladka-tytani" hidden>
+      <h2>Łowy na tytanów</h2>
+      <p>Tytan to jedna długa walka. Za pokonanie dostajesz jego relikwię, legendarny sprzęt i rzadkie surowce. Za każdym razem wraca silniejszy, a relikwia rośnie. Działają najwyżej dwie relikwie naraz.</p>
+      <p id="tropy" class="nagroda"></p>
+      <p class="przygaszony">Trop dostajesz za każdy loch ukończony na Koszmarze albo w Zaświatach.</p>
+      <p id="lowy-uwaga" class="przygaszony">Zapolujesz, gdy wrócisz na mapę.</p>
+      <ul id="tytani" class="siatka-kart"></ul>
     </section>
 
     <section class="zakladka" id="zakladka-wyzwanie" hidden>
@@ -591,43 +620,46 @@
     </section>
 </main>
 </div>
-<script src="dane.js?v=22"></script>
-<script src="umiejetnosci.js?v=22"></script>
-<script src="zapis.js?v=22"></script>
-<script src="rysik.js?v=22"></script>
-<script src="bron.js?v=22"></script>
-<script src="postacie.js?v=22"></script>
-<script src="ikony.js?v=22"></script>
-<script src="dzwieki.js?v=22"></script>
-<script src="efekty.js?v=22"></script>
-<script src="animacje.js?v=22"></script>
-<script src="statystyki.js?v=22"></script>
-<script src="przedmioty.js?v=22"></script>
-<script src="ekwipunek.js?v=22"></script>
-<script src="warsztat.js?v=22"></script>
-<script src="lochy.js?v=22"></script>
-<script src="mapa.js?v=22"></script>
-<script src="wydarzenia.js?v=22"></script>
-<script src="miasto.js?v=22"></script>
-<script src="arena.js?v=22"></script>
-<script src="reputacja.js?v=22"></script>
-<script src="druzyna.js?v=22"></script>
-<script src="oboz.js?v=22"></script>
-<script src="tla.js?v=22"></script>
-<script src="krainy.js?v=22"></script>
-<script src="zywioly.js?v=22"></script>
-<script src="rozwoj.js?v=22"></script>
-<script src="zlecenia.js?v=22"></script>
-<script src="otchlan.js?v=22"></script>
-<script src="osiagniecia.js?v=22"></script>
-<script src="sztuczki.js?v=22"></script>
-<script src="walka.js?v=22"></script>
-<script src="pomoc.js?v=22"></script>
-<script src="interfejs.js?v=22"></script>
-<script src="wyzwanie.js?v=22"></script>
-<script src="wyprawy.js?v=22"></script>
-<script src="taktyka.js?v=22"></script>
-<script src="auto.js?v=22"></script>
-<script src="gra.js?v=22"></script>
+<script src="dane.js?v=23"></script>
+<script src="umiejetnosci.js?v=23"></script>
+<script src="szczyty.js?v=23"></script>
+<script src="zapis.js?v=23"></script>
+<script src="rysik.js?v=23"></script>
+<script src="bron.js?v=23"></script>
+<script src="postacie.js?v=23"></script>
+<script src="ikony.js?v=23"></script>
+<script src="dzwieki.js?v=23"></script>
+<script src="efekty.js?v=23"></script>
+<script src="animacje.js?v=23"></script>
+<script src="statystyki.js?v=23"></script>
+<script src="przedmioty.js?v=23"></script>
+<script src="ekwipunek.js?v=23"></script>
+<script src="warsztat.js?v=23"></script>
+<script src="lochy.js?v=23"></script>
+<script src="mapa.js?v=23"></script>
+<script src="wydarzenia.js?v=23"></script>
+<script src="miasto.js?v=23"></script>
+<script src="arena.js?v=23"></script>
+<script src="reputacja.js?v=23"></script>
+<script src="druzyna.js?v=23"></script>
+<script src="oboz.js?v=23"></script>
+<script src="tla.js?v=23"></script>
+<script src="krainy.js?v=23"></script>
+<script src="zywioly.js?v=23"></script>
+<script src="rozwoj.js?v=23"></script>
+<script src="zlecenia.js?v=23"></script>
+<script src="otchlan.js?v=23"></script>
+<script src="koszmar.js?v=23"></script>
+<script src="tytani.js?v=23"></script>
+<script src="osiagniecia.js?v=23"></script>
+<script src="sztuczki.js?v=23"></script>
+<script src="walka.js?v=23"></script>
+<script src="pomoc.js?v=23"></script>
+<script src="interfejs.js?v=23"></script>
+<script src="wyzwanie.js?v=23"></script>
+<script src="wyprawy.js?v=23"></script>
+<script src="taktyka.js?v=23"></script>
+<script src="auto.js?v=23"></script>
+<script src="gra.js?v=23"></script>
 </body>
 </html>

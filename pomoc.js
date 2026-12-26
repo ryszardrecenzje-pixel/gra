@@ -4,6 +4,10 @@
 
 // Pokazujemy pierwszą pasującą poradę, której gracz jeszcze nie potwierdził.
 const PORADY = [
+  { id: "cechy", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.some((w) => w.zycie > 0 && w.cechy?.length),
+    tekst: "W Koszmarze wrogowie mają cechy, opisane pod ich nazwą. Kamiennego bij w jego słabość, żywotnego i wściekłego pokonaj szybko, a przy mściwym zostaw sobie zapas życia." },
+  { id: "koszmar", kiedy: () => wyprawa.etap === "obóz" && koszmarOtwarty(),
+    tekst: "Otworzyły się Zaświaty i Koszmar. Koszmar włączysz przyciskami nad mapą: nie ma końca, działa w każdym lochu i daje tropy, za które zapolujesz na tytanów." },
   { id: "faza", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.some((w) => w.zycie > 0 && w.poFazie),
     tekst: "Boss stracił połowę życia i walczy teraz inaczej: wpada w szał, leczy się albo wzywa pomoc. Zostaw sobie energię na tę chwilę." },
   { id: "sztuczka", kiedy: () => wWalceTeraz() && wyprawa.wrogowie.some((w) => w.zycie > 0 && sztuczkaWroga(w.id)),

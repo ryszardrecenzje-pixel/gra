@@ -36,7 +36,7 @@ function zdobadzWprawe(ile) {
 }
 
 // Im trudniejszy loch masz za sobą, tym wyższą rangę sprzętu umiesz wytworzyć.
-const stopienRzemiosla = () => Math.max(1 + postac.obieg * OBIEG.ranga, ...Object.entries(postac.ukonczone)
+const stopienRzemiosla = () => Math.max(1 + postac.obieg * OBIEG.ranga, postac.koszmar ? rangaKoszmaru(postac.koszmar) : 1, ...Object.entries(postac.ukonczone)
   .map(([id, ile]) => rangaLochu(id, ile + 1)));
 
 // ---------- Wymagania i koszty ----------

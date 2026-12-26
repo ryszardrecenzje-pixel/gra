@@ -7,7 +7,7 @@ const polaWrogow = () => element("wrogowie").children;
 function stworzWrogow(lista, wIlu = lista.length) {
   const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
-  const trudnosc = wyprawa.arena || wyprawa.otchlan ? 1 : trudnoscLochu(wyprawa.loch);
+  const trudnosc = wyprawa.arena || wyprawa.otchlan ? 1 : wyprawa.koszmar ? silaKoszmaru(wyprawa.koszmar) : trudnoscLochu(wyprawa.loch);
   const { zycie: twardosc = trudnosc, atak: sila = trudnosc } = wyprawa.otchlan || wyprawa.wyzwanie || {};
   // Na arenie i w Otchłani doświadczenie i złoto nie rosną bez końca razem z siłą wrogów.
   const bezKonca = wyprawa.arena || wyprawa.otchlan;
@@ -22,7 +22,7 @@ function stworzWrogow(lista, wIlu = lista.length) {
       id, nazwa: wzor.nazwa + numer, zycie, maksZycie: zycie,
       atak: wzor.atak.map((a) => Math.max(1, Math.round(a * ranga * grupa.atak * sila))),
       doswiadczenie: Math.max(1, Math.round(wzor.doswiadczenie * rangaNauki * grupa.zycie * nauka)),
-      dystans: klasa().dystans, tura: 0, zamach: false,
+      dystans: wyprawa.koszmar ? Math.min(KOSZMAR.dystans, klasa().dystans) : klasa().dystans, tura: 0, zamach: false, cechy: losujCechy(wzor),
     };
   });
 }
@@ -115,7 +115,7 @@ const zwyklyAtak = () => ({ id: "zwykly", mnoznik: 1, uderzenia: 1, energia: ZAS
 // Ciosy odblokowane w drzewku umiejętności.
 const poznaneCiosy = () => UMIEJETNOSCI[postac.klasa].flatMap((g) => g.lista)
   .filter((u) => u.cios && postac.umiejetnosci[u.id])
-  .map((u) => ({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...u.cios }));
+  .map((u) => oszlifuj({ id: u.id, nazwa: u.nazwa, ikona: u.ikona, ...u.cios }));
 
 function przyciskCiosu(cios) {
   const tury = wyprawa.odnowienia[cios.id] || 0;
@@ -194,8 +194,9 @@ function zadajObrazenia(i, cios, czesc) {
   const krytyk = Math.random() < szansaKrytyka();
   const dobicie = cios.egzekucja && wrog.zycie < wrog.maksZycie * ZASADY.progEgzekucji ? 2 : 1;
   const skutek = skutecznosc(cios, wrog);
+  const ochrona = skutek > 1 ? 1 : 1 - cecha(wrog, "ochrona");
   const obrazenia = Math.max(1, Math.round(
-    (silaAtaku() + losuj(0, ZASADY.rozrzutObrazen))
+    (silaAtaku() + losuj(0, ZASADY.rozrzutObrazen)) * ochrona
     * cios.mnoznik * czesc * dobicie * skutek * (1 + (wrog.kruchosc?.ile || 0)) * premiaBieglosci(zywiolCiosu(cios)) * mocKlasy() * (1 + premia("obrazenia"))
     * (krytyk ? ZASADY.mnoznikKrytyka + premia("mnoznikKrytyka") : 1)));
   cwicz(zywiolCiosu(cios));
@@ -206,6 +207,7 @@ function zadajObrazenia(i, cios, czesc) {
   }
   zapisz(`${krytyk ? "Cios krytyczny! " : ""}${wrog.nazwa} traci ${obrazenia} życia.${skutek > 1 ? " To jego słabość!" : skutek < 1 ? " Jest na to odporny." : ""}`);
 
+  if (cecha(wrog, "kolce")) ranaOdCechy(cecha(wrog, "kolce"), "Kolce wroga cię ranią.");
   if (premia("wampiryzm")) ulecz(Math.round(obrazenia * premia("wampiryzm")));
   const jad = Math.round(obrazenia * (premia("zatrucie") + (cios.trucizna || 0)) * (1 + premia("mocTrucizny")));
   if (jad > 0) wrog.trucizna = { ile: Math.max(jad, wrog.trucizna?.ile || 0), tury: ZASADY.turyTrucizny };
@@ -352,6 +354,7 @@ async function turaWrogow({ obrona = false, nietykalny = false } = {}) {
   await dzialanieTrucizny();
   if (!zywi().length) return koniecWalki();
 
+  dzialanieCech();
   // Ogłuszeni tracą turę. Kto stoi daleko, traci ją na podejście. Podchodzą wszyscy naraz.
   const gotowi = zywi().filter((i) => {
     const w = wyprawa.wrogowie[i];
@@ -467,6 +470,8 @@ function przyjmijCios(i, obrazenia, opis) {
   const pochloniete = Math.min(wyprawa.tarcza, obrazenia);
   wyprawa.tarcza -= pochloniete;
   postac.zycie = Math.max(0, postac.zycie - obrazenia + pochloniete);
+  const wrog = wyprawa.wrogowie[i];
+  if (obrazenia > pochloniete && cecha(wrog, "leczenie")) wrog.zycie = Math.min(wrog.maksZycie, wrog.zycie + Math.round(wrog.maksZycie * cecha(wrog, "leczenie")));
   zapisz(opis + (pochloniete ? ` Tarcza pochłania ${pochloniete}.` : ""), "rana");
   otrzymajCios(bohater);
   zagrajDzwiek("bol");
@@ -504,6 +509,7 @@ async function pochowajPokonanych() {
   for (const i of polegli) {
     wyprawa.wrogowie[i].pochowany = true;
     polaWrogow()[i].hidden = true;
+    if (cecha(wyprawa.wrogowie[i], "wybuch")) ranaOdCechy(cecha(wyprawa.wrogowie[i], "wybuch"), `${wyprawa.wrogowie[i].nazwa} wybucha, ginąc!`);
     nagrodaZaZabojstwo(wyprawa.wrogowie[i]);
   }
 }
@@ -517,8 +523,8 @@ function materialyZWroga(wrog, boss) {
     .map(([id, zakres]) => [id, id === "serce" ? losuj(...zakres) : wiecej(losuj(...zakres))]));
   wynik.ziele = Math.random() < ZASADY.szansaZiela ? wiecej(1) : 0;
   wynik.esencja = boss || wrog.elita ? 1 : 0;
-  if (!bezKonca) wynik[SUROWCE_LOCHOW[wyprawa.loch]] = boss ? 2 : Math.random() < ZASADY.szansaSurowca ? 1 : 0;
-  wynik.pyl = wyprawa.tajna ? 2 : wyprawa.otchlan && boss ? 1 : 0;
+  if (!bezKonca && !wyprawa.tytan) wynik[SUROWCE_LOCHOW[wyprawa.loch]] = boss ? 2 : Math.random() < ZASADY.szansaSurowca ? 1 : 0;
+  wynik.pyl = wyprawa.tytan && boss ? 5 : wyprawa.tajna ? 2 : wyprawa.otchlan && boss ? 1 : 0;
   return Object.fromEntries(Object.entries(wynik).filter(([, ile]) => ile >= 1));
 }
 
@@ -540,7 +546,7 @@ function nagrodaZaZabojstwo(wrog) {
   dodajMaterialy(materialyZWroga(wrog, boss));
   dodajZloto(Math.max(1, Math.round(wrog.doswiadczenie * losuj(25, 40) / 100 * zlotoZObozu())));
   if (boss || wrog.elita || Math.random() < ZASADY.szansaZnaleziska + premia("zdobycz") * 0.3) {
-    znajdzPrzedmiot(losowyLup(wrog.elita ? "rzadki" : boss ? "solidny" : "zwykly"));
+    znajdzPrzedmiot(losowyLup(boss && wyprawa.koszmar >= KOSZMAR.epickie ? "epicki" : wrog.elita || (boss && wyprawa.koszmar) ? "rzadki" : boss ? "solidny" : "zwykly"));
   }
   if (premia("leczenieProc")) ulecz(Math.round(maksZycie() * premia("leczenieProc")));
   dodajDoswiadczenie(Math.round(wrog.doswiadczenie * naukaZObozu()));
@@ -551,6 +557,7 @@ function koniecWalki() {
   doswiadczenieTowarzysza();
   if (wyprawa.arena) return koniecFali();
   if (wyprawa.otchlan) return koniecPietra();
+  if (wyprawa.tytan) return pokonanyTytan();
   if (wyprawa.tajna) {
     postac.tajne[wyprawa.loch] = (postac.tajne[wyprawa.loch] || 0) + 1;
     dajLegende();
@@ -562,7 +569,11 @@ function koniecWalki() {
     przejdzDalej();
     return;
   }
-  postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
+  if (wyprawa.koszmar) ukonczKoszmar();
+  else {
+    postac.ukonczone[wyprawa.loch] = wyprawa.stopien;
+    if (loch().kraina === "zaswiaty") dajTrop();
+  }
   zglos("loch", wyprawa.loch);
   plonyObozu();
   if (WARUNKI.bezMikstur()) zglos("bezMikstur", wyprawa.loch);

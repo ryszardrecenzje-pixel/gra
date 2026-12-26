@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "22";
+const WERSJA = "23";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -50,13 +50,13 @@ function rozpocznij(powitanie) {
 // Cios specjalny klasy po doliczeniu umiejętności.
 function ciosSpecjalny() {
   const { cios } = klasa();
-  return {
+  return oszlifuj({
     ...cios, id: "klasowy",
     mnoznik: cios.mnoznik + premia("mnoznikCiosu"),
     uderzenia: cios.uderzenia + premia("uderzenia"),
     odepchniecie: cios.odepchniecie + premia("odepchniecie"),
     odnowienie: cios.odnowienie + premia("odnowienie"),
-  };
+  });
 }
 
 const progPoziomu = () => postac.poziom * ZASADY.doswiadczenieNaPoziom;
@@ -73,10 +73,12 @@ function wydajPunkt(id) {
 
 // Zwraca pusty tekst, gdy umiejętność można rozwinąć, a w przeciwnym razie powód.
 function blokadaUmiejetnosci(lista, numer) {
-  const umiejetnosc = lista[numer], poprzednia = lista[numer - 1];
-  if ((postac.umiejetnosci[umiejetnosc.id] || 0) >= umiejetnosc.maks) return "Rozwinięta w pełni";
-  if (poprzednia && (postac.umiejetnosci[poprzednia.id] || 0) < umiejetnosc.wymaga) {
-    return `Wymaga: ${poprzednia.nazwa}, poziom ${umiejetnosc.wymaga}`;
+  const umiejetnosc = lista[numer], przed = poprzednie(lista, numer);
+  if (mamUmiejetnosc(umiejetnosc) >= umiejetnosc.maks) return "Rozwinięta w pełni";
+  if (rywalka(lista, umiejetnosc)) return `Masz już: ${rywalka(lista, umiejetnosc).nazwa}`;
+  if (umiejetnosc.poziom > postac.poziom) return `Od ${umiejetnosc.poziom}. poziomu postaci`;
+  if (przed.length && !przed.some((u) => mamUmiejetnosc(u) >= umiejetnosc.wymaga)) {
+    return `Wymaga: ${przed.map((u) => u.nazwa).join(" albo ")}, poziom ${umiejetnosc.wymaga}`;
   }
   return postac.punktyUmiejetnosci ? "" : "Brak punktów";
 }
@@ -106,8 +108,9 @@ function opisMiejsca() {
   if (wyprawa.etap === "miasto") return "Miasto";
   if (wyprawa.wyzwanie) return `Wyzwanie dnia, komnata ${wyprawa.pokoj + 1} z ${WYZWANIE.komnaty}`;
   if (wyprawa.arena) return `Arena, fala ${wyprawa.arena.fala}. Rekord: ${postac.rekordAreny}`;
+  if (wyprawa.tytan) return `Łowy: ${PRZECIWNICY[wyprawa.tytan].nazwa}`;
   if (wyprawa.otchlan) return `Otchłań, piętro ${wyprawa.pokoj + 1}. Rekord: ${postac.rekordOtchlani}${opisUtrudnien()}`;
-  return `${loch().nazwa}, stopień ${wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`);
+  return `${loch().nazwa}, ${wyprawa.koszmar ? "Koszmar " + wyprawa.koszmar : "stopień " + wyprawa.stopien}, ` + (wyprawa.tajna ? "ukryta komnata" : `komnata ${wyprawa.pokoj + 1} z ${loch().pokoje.length}`);
 }
 
 function dodajZloto(ile) {
@@ -139,9 +142,10 @@ function dodajDoswiadczenie(ile) {
 // ---------- Wyprawa ----------
 
 async function wejdzDoLochu() {
-  const id = wyprawa.loch, stopien = stopienLochu(id);
-  wyprawa = { loch: id, pokoj: -1, stopien, ranga: rangaLochu(id, stopien), ...zapasyNaWyprawe(),
+  const id = wyprawa.loch, stopien = stopienLochu(id), koszmar = Math.min(postac.wybranyKoszmar, maksKoszmar());
+  wyprawa = { loch: id, pokoj: -1, stopien, koszmar, ranga: koszmar ? rangaKoszmaru(koszmar) : rangaLochu(id, stopien), ...zapasyNaWyprawe(),
     licznik: { mikstury: 0, bloki: 0, skrzynie: 0, zycieNaKoniec: 0 } };
+  if (koszmar) dodajWplyw("zdobycz", Math.min(KOSZMAR.maksZdobycz, koszmar * KOSZMAR.zdobycz));
   postac.zycie = maksZycie();
   element("dziennik").replaceChildren();
   await nastepnyPokoj();
@@ -236,7 +240,7 @@ function zostawSkrzynie() {
 const OPISY_DYSTANSU = ["tuż przy tobie", "1 krok od ciebie", "2 kroki od ciebie"];
 
 const SCENY = {
-  "obóz": () => [loch().nazwa + (stopienLochu(wyprawa.loch) > 1 ? `, stopień ${stopienLochu(wyprawa.loch)}` : ""), opisLochu()],
+  "obóz": () => [loch().nazwa + (postac.wybranyKoszmar ? `, Koszmar ${postac.wybranyKoszmar}` : stopienLochu(wyprawa.loch) > 1 ? `, stopień ${stopienLochu(wyprawa.loch)}` : ""), opisLochu()],
   "walka": () => {
     const w = wyprawa.wrogowie[wyprawa.cel];
     const stany = (w.ogluszenie ? " 💫 Ogłuszony." : "") + (w.trucizna ? ` ☠️ Trucizna: ${w.trucizna.ile} przez ${w.trucizna.tury} t.` : "")
@@ -244,13 +248,14 @@ const SCENY = {
     const cechy = (PRZECIWNICY[w.id].zDystansu ? " Strzela z daleka." : "") + (PRZECIWNICY[w.id].ciezki && klasa().dystans ? " Nie da się go odepchnąć." : "");
     const opis = w.zamach ? "❗ Szykuje potężny cios! Użyj Obrony." : `Atak: ${w.atak.join("–")}.`;
     return [`${wyprawa.wrogowie.length > 1 ? "Cel: " : ""}${w.nazwa}, ${w.zycie} / ${w.maksZycie} życia`,
-      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + (w.poFazie && PRZECIWNICY[w.id].faza === "szal" ? " 🔥 W szale." : "") + opisSlabosci(w.id) + cechy + opisSztuczki(w.id) + stany];
+      opis + (klasa().dystans ? ` Dystans: ${OPISY_DYSTANSU[w.dystans]}.` : "") + (w.poFazie && PRZECIWNICY[w.id].faza === "szal" ? " 🔥 W szale." : "") + opisSlabosci(w.id) + cechy + opisCech(w) + opisSztuczki(w.id) + stany];
   },
   "skarb": () => ["Skrzynia", "Ciekawe, co jest w środku."],
   "wydarzenie": () => [WYDARZENIA[wyprawa.wydarzenie].nazwa, WYDARZENIA[wyprawa.wydarzenie].opis],
   "przejście": () => ["Komnata za tobą", [wyprawa.wynik, opisRozwidlenia()].filter(Boolean).join(" ")],
   "tajemne": () => ["Ukryta komnata!", "Czeka tu ktoś groźniejszy od poprzedniego bossa. Pokonany zostawia legendarny sprzęt. Loch masz już zaliczony."],
-  "zwycięstwo": () => [wyprawa.tajna ? "🏆 Ukryty boss pokonany!" : "🏆 Loch ukończony!", wyprawa.tajna ? "Legendarny przedmiot czeka w plecaku." : `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
+  "zwycięstwo": () => wyprawa.tytan ? ["🏆 Tytan pokonany!", "Relikwia i legendarny przedmiot są twoje. Relikwie włączasz w widoku Łowy. Tytan wróci silniejszy."]
+    : wyprawa.koszmar && !wyprawa.tajna ? ["🏆 Koszmar ukończony!", `Najwyższy otwarty poziom to Koszmar ${maksKoszmar()}. Trudność zmienisz na mapie.`] : [wyprawa.tajna ? "🏆 Ukryty boss pokonany!" : "🏆 Loch ukończony!", wyprawa.tajna ? "Legendarny przedmiot czeka w plecaku." : `Na mapie czekają inne lochy, a tutaj stopień ${stopienLochu(wyprawa.loch)} z silniejszymi wrogami.`],
   "utrudnienie": () => ["Strażnik pokonany!", "Otchłań żąda zapłaty. Wybierz utrudnienie, które zostanie do końca wyprawy. Każde poprawia też znaleziska."],
   "wynik": () => [wyprawa.wyzwanie.komnaty === WYZWANIE.komnaty ? "🏆 Wyzwanie ukończone!" : "Koniec wyzwania", wyprawa.wynik],
   "miasto": () => ["Miasto", "Tu wydasz złoto. Sprzęt z plecaka sprzedasz w widoku Ekwipunek."],
@@ -277,11 +282,12 @@ function akcje() {
     case "wydarzenie": return WYDARZENIA[wyprawa.wydarzenie].wybory()
       .map(([tekst, skutek, wylaczony, reputacja]) => [tekst + (reputacja ? ` · reputacja ${zeZnakiem(reputacja)}` : ""), () => wybierzWydarzenie(skutek, reputacja), wylaczony]);
     case "obóz": return [["Wejdź do lochu", wejdzDoLochu], ["🏘️ Miasto", wejdzDoMiasta], [`🏟️ Arena (rekord: ${postac.rekordAreny})`, wejdzNaArene],
-      ...(otchlanOtwarta() ? [[`🌀 Otchłań (rekord: ${postac.rekordOtchlani})`, wejdzDoOtchlani]] : []), nowa];
+      ...(otchlanOtwarta() ? [[`🌀 Otchłań (rekord: ${postac.rekordOtchlani})`, () => wejdzDoOtchlani()]] : []),
+      ...(otchlanOtwarta() && pierwszePietro() > 1 ? [[`🌀 Otchłań od piętra ${pierwszePietro()}`, () => wejdzDoOtchlani(pierwszePietro())]] : []), nowa];
     case "utrudnienie": return wyprawa.doWyboru.map((id) => [`${UTRUDNIENIA[id].ikona} ${UTRUDNIENIA[id].nazwa}: ${UTRUDNIENIA[id].opis}`, () => wybierzUtrudnienie(id)]);
     case "miasto": return [mapa, [`🏟️ Arena (rekord: ${postac.rekordAreny})`, wejdzNaArene]];
     case "arena": return [[`⚔️ Fala ${wyprawa.arena.fala}: ${wyprawa.arena.wrogowie.map((id) => PRZECIWNICY[id].nazwa).join(", ")}`, rozpocznijFale], ["🪙 Odejdź z nagrodą", odejdzZAreny]];
-    default: return [["Wejdź ponownie", wyprawa.arena ? wejdzNaArene : wyprawa.otchlan ? wejdzDoOtchlani : wejdzDoLochu], mapa, ["🏘️ Miasto", wejdzDoMiasta], nowa];
+    default: return [["Wejdź ponownie", wyprawa.arena ? wejdzNaArene : wyprawa.otchlan ? wejdzDoOtchlani : wyprawa.tytan ? () => wejdzDoTytana(wyprawa.tytan) : wejdzDoLochu, Boolean(wyprawa.tytan) && postac.tropy < LOWY.tropy], mapa, ["🏘️ Miasto", wejdzDoMiasta], nowa];
   }
 }
 
@@ -379,11 +385,10 @@ function rysuj() {
   rysujMiasto();
   rysujPorade();
   rysujAuto();
-  rysujDrzewko();
   rysujRozwoj();
   narysujBohatera();
-  rysujEkwipunek();
-  rysujOsiagniecia();
+  if (wyprawa.etap !== "walka") rysujEkwipunek(); // w walce tylko na żądanie, w rysujWidok
+  rysujWidok();
   rysujRzemioslo();
   if (wybrany) document.querySelector(`[data-klucz="${wybrany}"]`)?.focus({ preventScroll: true });
 
@@ -409,19 +414,22 @@ function rysujDrzewko() {
   element("punkty-umiejetnosci").textContent = postac.punktyUmiejetnosci
     ? `Punkty umiejętności: ${postac.punktyUmiejetnosci}`
     : "Każdy nowy poziom daje 1 punkt umiejętności.";
+  element("szczyty-opis").hidden = postac.poziom >= SZCZYTY.poziomy[SZCZYTY.poziomy.length - 1];
+  element("szczyty-opis").textContent = `Od ${SZCZYTY.poziomy[0]}. poziomu postaci każda droga rośnie dalej: wybierasz jedną z dwóch ścieżek, a na ${SZCZYTY.poziomy[3]}. poziomie najsilniejszy cios albo wielką premię z ceną.`;
   element("drzewko").replaceChildren(...UMIEJETNOSCI[postac.klasa].map(({ galaz, opis, lista }) => {
     const kolumna = napis("div", "", "galaz");
-    kolumna.append(napis("h3", galaz), napis("p", opis, "przygaszony"), ...lista.map((u, i) => {
-      const poziom = postac.umiejetnosci[u.id] || 0;
+    const widoczne = lista.filter((u) => !u.poziom || mamUmiejetnosc(u) || postac.poziom >= SZCZYTY.poziomy[0] - 5);
+    kolumna.append(napis("h3", galaz), napis("p", opis, "przygaszony"), ...widoczne.map((u, i) => {
+      const poziom = mamUmiejetnosc(u);
       const blokada = blokadaUmiejetnosci(lista, i);
       // aria-disabled zamiast disabled: zablokowaną umiejętność nadal da się przeczytać z klawiatury.
       const b = przycisk("", () => rozwinUmiejetnosc(lista, i));
-      b.className = "umiejetnosc" + (poziom ? " poznana" : "") + (blokada ? "" : " dostepna");
+      b.className = "umiejetnosc" + (poziom ? " poznana" : "") + (blokada ? "" : " dostepna") + (u.wybor && lista[i - 1].wybor === u.wybor ? " albo" : "");
       b.setAttribute("aria-disabled", Boolean(blokada) || zajete);
       b.dataset.klucz = u.id;
       b.append(
         napis("strong", `${u.ikona} ${u.nazwa} ${poziom}/${u.maks}`),
-        napis("span", (u.cios ? "Nowy cios: " : "") + u.opis),
+        napis("span", (u.cios ? "Nowy cios: " : "") + (u.opis || opisRodzajow(u.premie))),
         napis("small", blokada || [u.cios ? opisCiosu(u.cios) : podglad(postac.umiejetnosci, u.id), "Kliknij, aby rozwinąć"].filter(Boolean).join(". ")));
       return b;
     }));

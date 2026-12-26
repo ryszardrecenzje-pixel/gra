@@ -17,6 +17,10 @@ const SZTUCZKI = {
   kradziezGlosu: { ikona: "📖", nazwa: "Kradzież głosu", opis: "znikają twoje wzmocnienia i tarcza, a ciosy słabną", rozproszenie: true, klatwa: { premie: { obrazenia: -0.15 }, tury: 3 } },
   cisza: { ikona: "🤫", nazwa: "Cisza", opis: "twój najmocniejszy cios jest zablokowany", cisza: 4 },
   kosci: { ikona: "🦴", nazwa: "Mur kości", opis: "boss dostaje dużo mniej obrażeń, dopóki go nie osłabisz", oslona: { ile: -0.6, tury: 2 } },
+  burzaPiaskowa: { ikona: "🌪️", nazwa: "Burza piaskowa", opis: "gorzej trafiasz, a piasek rani cię co turę", klatwa: { premie: { celnosc: -0.15 }, rana: 0.02, tury: 3 } },
+  sennePylki: { ikona: "🌸", nazwa: "Senne pyłki", opis: "boss odzyskuje życie, a twoje ciosy słabną", leczenie: 0.06, klatwa: { premie: { obrazenia: -0.2 }, tury: 2 } },
+  cofnietyCzas: { ikona: "⏪", nazwa: "Cofnięty czas", opis: "boss cofa część ran i blokuje twój najmocniejszy cios", leczenie: 0.08, cisza: 3 },
+  pierwszeSlowo: { ikona: "🗯️", nazwa: "Pierwsze słowo", opis: "zabiera połowę energii i kruszy pancerz", energia: 0.5, klatwa: { premie: { pancerz: -0.15 }, tury: 3 } },
   odbicie: { ikona: "🪞", nazwa: "Odbicie", opis: "zabiera wzmocnienia i blokuje najmocniejszy cios", rozproszenie: true, cisza: 3 },
 };
 const CO_ILE_SZTUCZKA = 6; // liczone w turach bossa, bez tury potężnego ciosu

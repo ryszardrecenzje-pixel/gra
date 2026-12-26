@@ -8,6 +8,7 @@ const ZASADY_WYPRAWY = {
   decyzje: { nazwa: "Decyzje", opcje: { bezpieczne: "Bezpieczne", dobre: "Dobre uczynki", zle: "Złe uczynki" } },
   powrot: { nazwa: "Wróć z lochu, gdy", opcje: { nigdy: "Nigdy", mikstury: "Skończą się mikstury", zycie: "Zostanie mało życia", oba: "Jedno albo drugie" } },
   tajne: { nazwa: "Ukryte komnaty", opcje: { omijaj: "Omijaj", wchodz: "Wchodź" } },
+  koszmar: { nazwa: "Koszmar po wygranej", opcje: { zostan: "Ten sam poziom", podnos: "Podnoś o jeden" } },
   punkty: { nazwa: "Punkty statystyk", opcje: { czekaj: "Zostaw mi", rozdaj: "Rozdawaj same" } },
 };
 const MALO_ZYCIA = 0.4;
@@ -80,6 +81,7 @@ function krokWyprawy() {
       return wrocNaMape;
     case "zwycięstwo":
       autoWyprawa.ukonczone++;
+      if (wyprawa.koszmar && zasadaWyprawy("koszmar") === "podnos") postac.wybranyKoszmar = Math.min(maksKoszmar(), wyprawa.koszmar + 1);
       if (--autoWyprawa.zostalo) return wejdzDoLochu;
       zakonczAutoWyprawe("Gotowe!");
       return null;

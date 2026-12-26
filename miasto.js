@@ -90,6 +90,7 @@ function zapasyNaWyprawe() {
   const zapasy = { mikstury: ZASADY.miksturyNaWyprawe + postac.zapas + miksturyZObozu(), wplyw: postac.posilek ? { zycieProc: PREMIA_POSILKU } : {} };
   for (const premie of eliksiry) for (const [id, ile] of Object.entries(premie)) zapasy.wplyw[id] = (zapasy.wplyw[id] || 0) + ile;
   zapasy.wypite = postac.eliksiry;
+  zapasy.najedzony = postac.posilek;
   Object.assign(postac, { eliksiry: [], zapas: 0, posilek: false, sklep: null });
   return zapasy;
 }

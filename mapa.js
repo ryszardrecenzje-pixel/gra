@@ -29,17 +29,22 @@ const WARUNKI = {
   elita: () => wyprawa.licznik.elity > 0,
   ciekawski: () => (wyprawa.byleWydarzenia || []).length >= 2,
   bezObrony: () => !wyprawa.licznik.obrony,
+  samotnik: () => !postac.druzyna.length,
+  najedzony: () => Boolean(wyprawa.najedzony),
+  bezElit: () => !wyprawa.licznik.elity,
+  sniacy: () => postac.koszmar >= 5,
   wyrazisty: () => Math.abs(postac.reputacja) >= 30,
 };
 
 function opisLochu() {
-  const { opis } = loch(), poziom = poziomLochu(wyprawa.loch);
+  const { opis } = loch(), poziom = poziomNaMapie(wyprawa.loch);
   const ostrzezenie = postac.poziom < poziom ? " Masz niższy, będzie trudno!" : "";
   return `${opis} Sugerowany poziom postaci: ${poziom}.${ostrzezenie}`;
 }
 
 // Opowieść: przed pierwszym ukończeniem lochu i zaraz po nim.
 function opowiesc() {
+  if (wyprawa.koszmar) return "";
   if (wyprawa.etap === "obóz" && !postac.ukonczone[wyprawa.loch]) return loch().wstep;
   return wyprawa.etap === "zwycięstwo" && (wyprawa.stopien === 1 || loch().zakonczenie) ? (loch().zakonczenie ? zakonczenie() : loch().final) : "";
 }
@@ -57,8 +62,9 @@ function rysujMape() {
   element("opowiesc").hidden = !opowiesc();
   element("mapa").hidden = !naMapie;
   element("krainy").hidden = !naMapie || !krainaOtwarta("polnoc");
+  rysujKoszmar();
   element("pole").hidden = naMapie || wyprawa.etap === "miasto";
-  narysujTlo(element("tlo"), ...(wyprawa.arena ? ["arena", ARENA.podloga] : wyprawa.otchlan ? ["otchlan", OTCHLAN.podloga] : [wyprawa.loch, loch().podloga]));
+  narysujTlo(element("tlo"), ...(wyprawa.arena ? ["arena", ARENA.podloga] : wyprawa.otchlan || wyprawa.tytan ? ["otchlan", OTCHLAN.podloga] : [wyprawa.loch, loch().podloga]));
   element("plotka").hidden = !naMapie;
   if (!naMapie) return;
   const kraina = krainaLochu(wyprawa.loch);
@@ -74,14 +80,14 @@ function rysujMape() {
     const b = przycisk("", () => wybierzLoch(id));
     const obraz = document.createElement("canvas");
     narysujWroga(obraz, boss(id));
-    b.className = "miejsce" + (postac.poziom < poziomLochu(id) ? " trudne" : "");
+    b.className = "miejsce" + (postac.poziom < poziomNaMapie(id) ? " trudne" : "");
     b.style.setProperty("--x", l.x + "%");
     b.style.setProperty("--y", l.y + "%");
     b.setAttribute("aria-pressed", id === wyprawa.loch);
     b.dataset.klucz = "loch-" + id;
     const podpis = napis("div", "", "podpis");
-    podpis.append(napis("strong", l.nazwa), napis("span", `Poziom: ${poziomLochu(id)}`),
-      napis("small", (postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony") + (postac.tajne[id] ? " ★" : "")));
+    podpis.append(napis("strong", l.nazwa), napis("span", `Poziom: ${poziomNaMapie(id)}`),
+      napis("small", postac.wybranyKoszmar ? `Rekord: ${postac.koszmary[id] ? "Koszmar " + postac.koszmary[id] : "brak"}` : (postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony") + (postac.tajne[id] ? " ★" : "")));
     b.append(obraz, podpis);
     return b;
   }), przyciskMiasta(kraina));
@@ -91,10 +97,10 @@ function przyciskMiasta(kraina) {
   const b = przycisk("", () => wykonaj(wejdzDoMiasta, -1), zajete);
   b.className = "miejsce wioska";
   b.style.setProperty("--x", "50%");
-  b.style.setProperty("--y", kraina === "polnoc" ? "66%" : "34%");
+  b.style.setProperty("--y", kraina === "poludnie" ? "34%" : "66%");
   b.dataset.klucz = "loch-miasto";
   const podpis = napis("div", "", "podpis");
-  podpis.append(napis("strong", kraina === "polnoc" ? "Ostatni Ogień" : "Rozdroże"), napis("span", "Miasto"));
+  podpis.append(napis("strong", MIASTA[kraina]), napis("span", "Miasto"));
   b.append(podpis);
   return b;
 }

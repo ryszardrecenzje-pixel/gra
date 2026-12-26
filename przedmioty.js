@@ -20,11 +20,16 @@ const MATERIALY = {
   zywica: { nazwa: "Żywica pradrzewa", ikona: "🍯", skad: "Niemy las" },
   atrament: { nazwa: "Żywy atrament", ikona: "🖋️", skad: "Biblioteka głosów" },
   szept: { nazwa: "Uwięziony szept", ikona: "💨", skad: "Tron Ciszy" },
+  szklo: { nazwa: "Śpiewające szkło", ikona: "🔸", skad: "Szklane wydmy" },
+  platek: { nazwa: "Płatek duszy", ikona: "🌸", skad: "Wiszące ogrody" },
+  trybik: { nazwa: "Trybik czasu", ikona: "⚙️", skad: "Zegar bez wskazówek" },
+  okruch: { nazwa: "Okruch pustki", ikona: "🔮", skad: "Serce Pustki" },
   pyl: { nazwa: "Pył Otchłani", ikona: "🌌", skad: "Otchłań i ukryci bossowie" },
 };
 const PRZETWORZONE = { ruda: "stal", skora: "garbowana", krysztal: "klejnot" };
 const SUROWCE_LOCHOW = { krypta: "kosc", jaskinia: "jedwab", swiatynia: "perla", kuznia: "zar", twierdza: "luska",
-  lodowiec: "lod", las: "zywica", biblioteka: "atrament", tron: "szept" };
+  lodowiec: "lod", las: "zywica", biblioteka: "atrament", tron: "szept",
+  wydmy: "szklo", ogrody: "platek", zegar: "trybik", pustka: "okruch" };
 
 const MIEJSCA = {
   bron: "Broń", druga: "Druga ręka", glowa: "Głowa", zbroja: "Zbroja",
@@ -205,5 +210,9 @@ const ZESTAWY = {
   lodowiec: { nazwa: "Zestaw Zimy", progi: { 2: { opis: "pancerz +4%", premie: { pancerz: 0.04 } }, 4: { opis: "życie +10%", premie: { zycieProc: 0.1 } }, 6: { opis: "oddawane obrażenia +30%", premie: { kolce: 0.3 } } } },
   las: { nazwa: "Zestaw Puszczy", progi: { 2: { opis: "leczenie po zabójstwie +3%", premie: { leczenieProc: 0.03 } }, 4: { opis: "trucizna przy trafieniu +12%", premie: { zatrucie: 0.12 } }, 6: { opis: "wampiryzm +7%", premie: { wampiryzm: 0.07 } } } },
   biblioteka: { nazwa: "Zestaw Mędrca", progi: { 2: { opis: "energia +10", premie: { energia: 10 } }, 4: { opis: "krytyk +7%", premie: { krytyk: 0.07 } }, 6: { opis: "obrażenia +15%", premie: { obrazenia: 0.15 } } } },
+  wydmy: { nazwa: "Zestaw Pustyni", progi: { 2: { opis: "obrażenia +8%", premie: { obrazenia: 0.08 } }, 4: { opis: "trucizna przy trafieniu +12%", premie: { zatrucie: 0.12 } }, 6: { opis: "siła trucizny +100%", premie: { mocTrucizny: 1 } } } },
+  ogrody: { nazwa: "Zestaw Ogrodu", progi: { 2: { opis: "życie +10%", premie: { zycieProc: 0.1 } }, 4: { opis: "wampiryzm +5%", premie: { wampiryzm: 0.05 } }, 6: { opis: "życie +25%", premie: { zycieProc: 0.25 } } } },
+  zegar: { nazwa: "Zestaw Czasu", progi: { 2: { opis: "energia +15", premie: { energia: 15 } }, 4: { opis: "obrażenia +12%", premie: { obrazenia: 0.12 } }, 6: { opis: "krytyk +15%", premie: { krytyk: 0.15 } } } },
+  pustka: { nazwa: "Zestaw Pustki", progi: { 2: { opis: "krytyk +7%", premie: { krytyk: 0.07 } }, 4: { opis: "pancerz +7%", premie: { pancerz: 0.07 } }, 6: { opis: "obrażenia +25%", premie: { obrazenia: 0.25 } } } },
   tron: { nazwa: "Zestaw Ciszy", progi: { 2: { opis: "obrażenia +7%", premie: { obrazenia: 0.07 } }, 4: { opis: "unik +5%", premie: { unik: 0.05 } }, 6: { opis: "krytyki o 70% mocniejsze", premie: { mnoznikKrytyka: 0.7 } } } },
 };

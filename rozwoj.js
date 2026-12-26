@@ -95,7 +95,8 @@ const BIEGLOSCI = {
 
 const drogaRozwoju = (i) => SPECJALIZACJE[postac.klasa].drogi[i];
 const punktyWDrodze = (i) => UMIEJETNOSCI[postac.klasa][i].lista.reduce((suma, u) => suma + (postac.umiejetnosci[u.id] || 0), 0);
-const drogaPelna = (i, ile = Infinity) => UMIEJETNOSCI[postac.klasa][i].lista.slice(0, ile).every((u) => postac.umiejetnosci[u.id] === u.maks);
+// Mistrzostwo nie wymaga szczytów, bo są na wybór.
+const drogaPelna = (i, ile = DLUGOSC_DROGI) => UMIEJETNOSCI[postac.klasa][i].lista.slice(0, ile).every((u) => postac.umiejetnosci[u.id] === u.maks);
 const poziomBieglosci = (id) => Math.floor(Math.sqrt((postac.bieglosci[id] || 0) / ROZWOJ.uzyciaBieglosci));
 const wolneTalenty = () => Math.floor(postac.poziom / ROZWOJ.coIleTalent) - Object.values(postac.talenty).reduce((a, b) => a + b, 0);
 const wymaganiaTalentu = (id) => Object.entries(TALENTY[id].wymaga).map(([s, ile]) => [s, ile + (postac.talenty[id] || 0) * ROZWOJ.wzrostWymagan]);
@@ -187,7 +188,7 @@ function rysujRozwoj() {
   element("mistrzostwo").replaceChildren(...drogi.map(({ galaz }, i) => {
     const mam = postac.mistrzostwo[i] || 0, { dalej } = drogaRozwoju(i);
     return kartaPrzedmiotu("♾️", `${galaz}, mistrzostwo ${mam}`, [`Każdy poziom: ${opisRodzajow(dalej)}`, mam ? `Razem: ${opisRodzajow(dalej, mam)}` : "",
-      drogaPelna(i) ? "" : "✘ Najpierw rozwiń w pełni całą drogę w drzewku"],
+      drogaPelna(i) ? "" : "✘ Najpierw rozwiń w pełni 8 pierwszych umiejętności tej drogi"],
     [przyciskSprzetu("+1", "Mistrzostwo: " + galaz, "mistrzostwo-" + i, () => rozwinMistrzostwo(i), zajete || !postac.punktyUmiejetnosci || !drogaPelna(i))], mam ? "zalozony" : "");
   }));
 
