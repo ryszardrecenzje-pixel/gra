@@ -59,7 +59,7 @@ function losowyLup(najmniej) {
   // W Otchłani limit rośnie powoli razem z rekordem.
   const ranga = wyprawa.arena || wyprawa.otchlan ? Math.min(wyprawa.ranga, stopienRzemiosla() + (wyprawa.otchlan ? Math.floor(postac.rekordOtchlani / 5) : 0)) : wyprawa.ranga;
   const p = stworzPrzedmiot(losowyTyp(), ranga, losujJakosc(najmniej));
-  if (!["zwykly", "solidny"].includes(p.jakosc)) p.zestaw = wyprawa.arena || wyprawa.otchlan ? losowy(Object.keys(ZESTAWY)) : wyprawa.loch;
+  if (!["zwykly", "solidny"].includes(p.jakosc)) p.zestaw = wyprawa.arena || wyprawa.otchlan ? losowy(otwarteLochy()) : wyprawa.loch;
   return p;
 }
 

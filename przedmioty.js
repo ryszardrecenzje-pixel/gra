@@ -16,10 +16,15 @@ const MATERIALY = {
   perla: { nazwa: "Perła głębin", ikona: "🫧", skad: "Zatopiona świątynia" },
   zar: { nazwa: "Wieczny żar", ikona: "🔥", skad: "Ognista kuźnia" },
   luska: { nazwa: "Smocza łuska", ikona: "🐉", skad: "Smocza twierdza" },
+  lod: { nazwa: "Wieczny lód", ikona: "🧊", skad: "Płaczący lodowiec" },
+  zywica: { nazwa: "Żywica pradrzewa", ikona: "🍯", skad: "Niemy las" },
+  atrament: { nazwa: "Żywy atrament", ikona: "🖋️", skad: "Biblioteka głosów" },
+  szept: { nazwa: "Uwięziony szept", ikona: "💨", skad: "Tron Ciszy" },
   pyl: { nazwa: "Pył Otchłani", ikona: "🌌", skad: "Otchłań i ukryci bossowie" },
 };
 const PRZETWORZONE = { ruda: "stal", skora: "garbowana", krysztal: "klejnot" };
-const SUROWCE_LOCHOW = { krypta: "kosc", jaskinia: "jedwab", swiatynia: "perla", kuznia: "zar", twierdza: "luska" };
+const SUROWCE_LOCHOW = { krypta: "kosc", jaskinia: "jedwab", swiatynia: "perla", kuznia: "zar", twierdza: "luska",
+  lodowiec: "lod", las: "zywica", biblioteka: "atrament", tron: "szept" };
 
 const MIEJSCA = {
   bron: "Broń", druga: "Druga ręka", glowa: "Głowa", zbroja: "Zbroja",
@@ -197,4 +202,8 @@ const ZESTAWY = {
   swiatynia: { nazwa: "Zestaw Głębin", progi: { 2: { opis: "życie +5%", premie: { zycieProc: 0.05 } }, 4: { opis: "leczenie po zabójstwie +4%", premie: { leczenieProc: 0.04 } }, 6: { opis: "wampiryzm +6%", premie: { wampiryzm: 0.06 } } } },
   kuznia: { nazwa: "Zestaw Żaru", progi: { 2: { opis: "obrażenia +5%", premie: { obrazenia: 0.05 } }, 4: { opis: "oddawane obrażenia +20%", premie: { kolce: 0.2 } }, 6: { opis: "obrażenia +12%", premie: { obrazenia: 0.12 } } } },
   twierdza: { nazwa: "Zestaw Smoka", progi: { 2: { opis: "krytyk +5%", premie: { krytyk: 0.05 } }, 4: { opis: "obrażenia +8%", premie: { obrazenia: 0.08 } }, 6: { opis: "krytyki o 50% mocniejsze", premie: { mnoznikKrytyka: 0.5 } } } },
+  lodowiec: { nazwa: "Zestaw Zimy", progi: { 2: { opis: "pancerz +4%", premie: { pancerz: 0.04 } }, 4: { opis: "życie +10%", premie: { zycieProc: 0.1 } }, 6: { opis: "oddawane obrażenia +30%", premie: { kolce: 0.3 } } } },
+  las: { nazwa: "Zestaw Puszczy", progi: { 2: { opis: "leczenie po zabójstwie +3%", premie: { leczenieProc: 0.03 } }, 4: { opis: "trucizna przy trafieniu +12%", premie: { zatrucie: 0.12 } }, 6: { opis: "wampiryzm +7%", premie: { wampiryzm: 0.07 } } } },
+  biblioteka: { nazwa: "Zestaw Mędrca", progi: { 2: { opis: "energia +10", premie: { energia: 10 } }, 4: { opis: "krytyk +7%", premie: { krytyk: 0.07 } }, 6: { opis: "obrażenia +15%", premie: { obrazenia: 0.15 } } } },
+  tron: { nazwa: "Zestaw Ciszy", progi: { 2: { opis: "obrażenia +7%", premie: { obrazenia: 0.07 } }, 4: { opis: "unik +5%", premie: { unik: 0.05 } }, 6: { opis: "krytyki o 70% mocniejsze", premie: { mnoznikKrytyka: 0.7 } } } },
 };

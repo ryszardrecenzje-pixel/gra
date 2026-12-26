@@ -7,7 +7,8 @@ const polaWrogow = () => element("wrogowie").children;
 function stworzWrogow(lista, wIlu = lista.length) {
   const grupa = ZASADY.wrogWGrupie[wIlu - 1];
   const ranga = 1 + (wyprawa.ranga - 1) * ZASADY.wzmocnienieStopnia;
-  const { zycie: twardosc = 1, atak: sila = 1 } = wyprawa.otchlan || {};
+  const { trudnosc = 1 } = wyprawa.arena || wyprawa.otchlan ? {} : loch();
+  const { zycie: twardosc = trudnosc, atak: sila = trudnosc } = wyprawa.otchlan || {};
   // Na arenie i w Otchłani doświadczenie i złoto nie rosną bez końca razem z siłą wrogów.
   const bezKonca = wyprawa.arena || wyprawa.otchlan;
   const rangaNauki = 1 + ((bezKonca ? Math.min(wyprawa.ranga, stopienRzemiosla() + 2) : wyprawa.ranga) - 1) * ZASADY.wzrostNauki;
@@ -248,6 +249,7 @@ const odzyskajEnergie = (ile) => { wyprawa.energia = Math.min(maksEnergia(), wyp
 
 async function bronSie() {
   zapisz("Przyjmujesz postawę obronną.");
+  wyprawa.licznik.obrony = (wyprawa.licznik.obrony || 0) + 1;
   cwicz("garda");
   dymek(element("bohater"), "🛡️", "");
   odzyskajEnergie(ZASADY.energiaObrony);
@@ -499,6 +501,7 @@ function nagrodaZaZabojstwo(wrog) {
   zglos("wrog", wrog.id);
   if (wrog.elita) {
     dodajWyczyn("elity");
+    wyprawa.licznik.elity = (wyprawa.licznik.elity || 0) + 1;
     zglos("elita");
   }
   zapisz(`Pokonano: ${wrog.nazwa}. Doświadczenie +${wrog.doswiadczenie}.`, "nagroda");

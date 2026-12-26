@@ -33,11 +33,36 @@ const PRZECIWNICY = {
   czarnoksieznik: { slabosc: ["ostrze", "swiatlo"], odpornosc: ["mrok"], zDystansu: true, nazwa: "Czarnoksiężnik", zycie: 44, atak: [7, 11], doswiadczenie: 30, lupy: { krysztal: [2, 3] } },
   smok: { slabosc: ["lod", "trucizna"], odpornosc: ["ogien"], boss: true, faza: "szal", nazwa: "Czerwony smok", zycie: 125, atak: [10, 15], doswiadczenie: 70, rozmiar: 1.5, lupy: { skora: [2, 3], krysztal: [2, 2], serce: [1, 2] } },
 
+  // ---------- Północ ----------
+  wilkLodowy: { slabosc: ["ogien", "ostrze"], odpornosc: ["lod"], nazwa: "Lodowy wilk", zycie: 20, atak: [4, 6], doswiadczenie: 10, lupy: { skora: [2, 3] } },
+  skrzat: { slabosc: ["ogien", "obuch"], odpornosc: ["lod"], nazwa: "Śnieżny skrzat", zycie: 30, atak: [4, 7], doswiadczenie: 20, lupy: { skora: [1, 1], ruda: [1, 2] } },
+  zamarzniety: { slabosc: ["obuch", "ogien"], odpornosc: ["lod"], nazwa: "Zamarznięty wojownik", zycie: 52, atak: [6, 10], doswiadczenie: 30, lupy: { ruda: [2, 3] } },
+  zamiec: { slabosc: ["ogien", "swiatlo"], odpornosc: ["lod"], zDystansu: true, boss: true, faza: ["wilkLodowy"], nazwa: "Matka zamieci", zycie: 112, atak: [9, 14], doswiadczenie: 65, rozmiar: 1.4, lupy: { krysztal: [2, 3], serce: [1, 1] } },
+
+  ciern: { slabosc: ["ogien", "ostrze"], odpornosc: ["trucizna"], nazwa: "Cierniowy pająk", zycie: 22, atak: [4, 6], doswiadczenie: 10, lupy: { skora: [2, 3] } },
+  upior: { slabosc: ["swiatlo", "ogien"], odpornosc: ["mrok"], zDystansu: true, nazwa: "Leśny upiór", zycie: 30, atak: [5, 8], doswiadczenie: 20, lupy: { krysztal: [1, 2] } },
+  drzewiec: { slabosc: ["ogien", "ostrze"], odpornosc: ["obuch"], ciezki: true, nazwa: "Martwy drzewiec", zycie: 56, atak: [6, 9], doswiadczenie: 30, lupy: { skora: [1, 2], ruda: [1, 2] } },
+  pradab: { slabosc: ["ogien", "ostrze"], odpornosc: ["obuch", "trucizna"], ciezki: true, boss: true, faza: "regeneracja", nazwa: "Pradąb", zycie: 122, atak: [9, 13], doswiadczenie: 65, rozmiar: 1.5, lupy: { skora: [2, 3], krysztal: [1, 2], serce: [1, 1] } },
+
+  ksiazka: { slabosc: ["ogien", "ostrze"], odpornosc: ["mrok"], nazwa: "Drapieżna księga", zycie: 20, atak: [4, 7], doswiadczenie: 10, lupy: { skora: [1, 2], krysztal: [0, 1] } },
+  szeptacz: { slabosc: ["swiatlo", "ostrze"], odpornosc: ["mrok"], zDystansu: true, nazwa: "Szeptacz", zycie: 32, atak: [5, 8], doswiadczenie: 20, lupy: { krysztal: [1, 3] } },
+  straznikWiedzy: { slabosc: ["obuch", "lod"], odpornosc: ["trucizna"], ciezki: true, nazwa: "Strażnik wiedzy", zycie: 54, atak: [7, 10], doswiadczenie: 30, lupy: { ruda: [2, 3], krysztal: [1, 1] } },
+  bibliotekarz: { slabosc: ["ostrze", "ogien"], odpornosc: ["mrok", "swiatlo"], zDystansu: true, boss: true, faza: ["ksiazka", "ksiazka"], nazwa: "Arcybibliotekarz", zycie: 116, atak: [10, 15], doswiadczenie: 65, rozmiar: 1.35, lupy: { krysztal: [3, 4], serce: [1, 1] } },
+
+  echo: { slabosc: ["swiatlo"], odpornosc: ["mrok", "trucizna"], zDystansu: true, nazwa: "Echo", zycie: 22, atak: [4, 7], doswiadczenie: 10, lupy: { krysztal: [1, 2] } },
+  bezimienny: { slabosc: ["obuch", "swiatlo"], odpornosc: ["mrok"], nazwa: "Bezimienny rycerz", zycie: 36, atak: [6, 9], doswiadczenie: 20, lupy: { ruda: [2, 3] } },
+  kat: { slabosc: ["lod", "swiatlo"], odpornosc: ["ostrze"], nazwa: "Kat Ciszy", zycie: 54, atak: [7, 11], doswiadczenie: 30, lupy: { ruda: [2, 3], krysztal: [1, 1] } },
+  krolCiszy: { slabosc: ["swiatlo", "ogien"], odpornosc: ["mrok", "trucizna"], boss: true, faza: "szal", nazwa: "Król Ciszy", zycie: 130, atak: [10, 16], doswiadczenie: 80, rozmiar: 1.5, lupy: { krysztal: [2, 3], ruda: [2, 3], serce: [2, 2] } },
+
   // Ukryci bossowie: czekają za głównym bossem, gdy spełnisz warunek lochu (tajny niżej).
   krolKosci: { slabosc: ["obuch", "swiatlo"], odpornosc: ["trucizna", "mrok"], boss: true, faza: ["szkielet"], coIleZamach: 2, nazwa: "Król kości", zycie: 161, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [3, 4], serce: [2, 2] } },
   tkaczka: { slabosc: ["ogien", "ostrze"], odpornosc: ["trucizna"], boss: true, faza: "szal", coIleZamach: 2, nazwa: "Tkaczka mroku", zycie: 168, atak: [12, 19], doswiadczenie: 100, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [2, 3], serce: [2, 2] } },
   kaplan: { slabosc: ["swiatlo"], odpornosc: ["mrok", "trucizna"], zDystansu: true, boss: true, faza: "regeneracja", coIleZamach: 2, nazwa: "Kapłan otchłani", zycie: 173, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { krysztal: [4, 5], serce: [2, 2] } },
   praKowal: { slabosc: ["lod", "trucizna"], odpornosc: ["ogien"], ciezki: true, boss: true, faza: "szal", coIleZamach: 2, nazwa: "Pradawny kowal", zycie: 185, atak: [12, 18], doswiadczenie: 100, rozmiar: 1.5, lupy: { ruda: [5, 6], krysztal: [2, 2], serce: [2, 2] } },
+  pierwszyMroz: { slabosc: ["ogien"], odpornosc: ["lod", "trucizna"], boss: true, faza: "regeneracja", coIleZamach: 2, nazwa: "Pierwszy mróz", zycie: 176, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.5, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [2, 2] } },
+  dzikaPani: { slabosc: ["ostrze", "mrok"], odpornosc: ["trucizna", "swiatlo"], boss: true, faza: ["ciern", "ciern"], coIleZamach: 2, nazwa: "Dzika pani", zycie: 172, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.4, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [2, 2] } },
+  wymazany: { slabosc: ["swiatlo"], odpornosc: ["mrok", "ostrze"], zDystansu: true, boss: true, faza: "szal", coIleZamach: 2, nazwa: "Wymazany", zycie: 176, atak: [12, 18], doswiadczenie: 110, rozmiar: 1.5, lupy: { krysztal: [5, 6], serce: [2, 2] } },
+  cien: { slabosc: ["swiatlo"], odpornosc: ["mrok"], boss: true, faza: "szal", coIleZamach: 2, nazwa: "Twój cień", zycie: 190, atak: [13, 19], doswiadczenie: 130, rozmiar: 1.3, lupy: { ruda: [4, 5], krysztal: [4, 5], serce: [3, 3] } },
   prasmok: { slabosc: ["swiatlo", "trucizna"], odpornosc: ["mrok", "lod"], boss: true, faza: ["piskle", "piskle"], coIleZamach: 2, nazwa: "Prastary smok", zycie: 192, atak: [13, 19], doswiadczenie: 120, rozmiar: 1.55, lupy: { skora: [4, 5], krysztal: [3, 4], serce: [3, 3] } },
 };
 
@@ -46,6 +71,8 @@ const PRZECIWNICY = {
 // pokoje: jeden wróg, grupa w nawiasie [ ] (najwyżej 3) albo "skarb". Ostatni jest boss.
 // tajny: ukryty boss, warunek jego pojawienia się (WARUNKI w mapa.js) i podpowiedź na mapie.
 // wstep i final: opowieść przed pierwszym wejściem i po pierwszym ukończeniu.
+// kraina: "polnoc" otwiera się po pokonaniu smoka (KRAINY w krainy.js). Bez wpisu loch leży na południu.
+// trudnosc: tyle razy silniejsi są wrogowie, bez zmiany nagród.
 // x, y: miejsce na mapie w procentach. podloga: kolor posadzki.
 const LOCHY = {
   krypta: {
@@ -83,9 +110,41 @@ const LOCHY = {
   twierdza: {
     nazwa: "Smocza twierdza", opis: "Na szczycie śpi czerwony smok.",
     wstep: "Na szczycie śpi ten, którego imię szeptały orki. Rozdroże liczy na ciebie.",
-    final: "Smok pada, a w Rozdrożu biją dzwony. Lecz w głębi lochów coś silniejszego już się budzi…",
+    final: "Smok pada, a w Rozdrożu biją dzwony. Konając, szepcze: „Głupcze. To ja nie pozwalałem mu się obudzić”. Droga na Północ jest wolna.",
     poziom: 20, ranga: 10, x: 88, y: 74, podloga: "#5c4450",
     pokoje: [["piskle", "piskle", "piskle"], ["upadly", "upadly"], "skarb", ["czarnoksieznik", "upadly", "upadly"], "smok"],
     tajny: { boss: "prasmok", warunek: "zdrowyZwyciezca", plotka: "Prastary smok wyjdzie do tego, kto pokona czerwonego i prawie nie krwawi." },
+  },
+  lodowiec: {
+    nazwa: "Płaczący lodowiec", opis: "Pod lodem ktoś śpiewa kołysankę.", kraina: "polnoc",
+    wstep: "Za górami nie słychać nawet wiatru. Uciekinierzy mówią o Królu Ciszy, który zabiera ludziom głosy.",
+    final: "W lodzie tkwią setki śpiących. Ich głosy ktoś zapisał w księgach. Ślad prowadzi przez las.",
+    poziom: 25, ranga: 13, trudnosc: 1.5, x: 14, y: 72, podloga: "#8fb0c6",
+    pokoje: [["wilkLodowy", "wilkLodowy"], ["skrzat", "wilkLodowy", "wilkLodowy"], "skarb", ["zamarzniety", "skrzat"], "zamiec"],
+    tajny: { boss: "pierwszyMroz", warunek: "elita", plotka: "Pierwszy mróz staje tylko do walki z kimś, kto pokonał w lodowcu elitę." },
+  },
+  las: {
+    nazwa: "Niemy las", opis: "Drzewa pamiętają każdego, kto tu wszedł.", kraina: "polnoc",
+    wstep: "Liście spadają tu bez szelestu. Pradąb służy Królowi, bo ten obiecał mu spokój.",
+    final: "W korzeniach leży klucz do biblioteki, a na nim napis: „Imię Króla brzmi głośniej niż miecz”.",
+    poziom: 30, ranga: 16, trudnosc: 1.8, x: 33, y: 28, podloga: "#4f5a48",
+    pokoje: [["ciern", "ciern"], ["upior", "ciern", "ciern"], "skarb", ["drzewiec", "upior"], "pradab"],
+    tajny: { boss: "dzikaPani", warunek: "ciekawski", plotka: "Dzika pani pokazuje się temu, kto zajrzał w lesie do dwóch nieznanych korytarzy." },
+  },
+  biblioteka: {
+    nazwa: "Biblioteka głosów", opis: "Każda księga to czyjś skradziony głos.", kraina: "polnoc",
+    wstep: "Gdzieś między regałami zapisano imię Króla. Arcybibliotekarz zrobi wszystko, żeby nikt go nie przeczytał.",
+    final: "Znasz już imię Króla. Kiedyś bronił ludzi przed smokiem i zapłacił za to własnym głosem.",
+    poziom: 35, ranga: 19, trudnosc: 2.1, x: 66, y: 28, podloga: "#6d4f3a",
+    pokoje: [["ksiazka", "ksiazka", "ksiazka"], ["szeptacz", "ksiazka"], "skarb", ["straznikWiedzy", "szeptacz"], "bibliotekarz"],
+    tajny: { boss: "wymazany", warunek: "bezObrony", plotka: "Wymazany szanuje tylko tych, którzy w całej bibliotece ani razu nie użyli Obrony." },
+  },
+  tron: {
+    nazwa: "Tron Ciszy", opis: "Nawet twoje kroki nie wydają tu dźwięku.", kraina: "polnoc",
+    wstep: "Król czeka na końcu długiej sali. Od tego, kim się stajesz, zależy, co mu powiesz.",
+    final: "Wypowiadasz imię Króla i cisza pęka. Na całej Północy ludzie odzyskują głosy.",
+    poziom: 40, ranga: 23, trudnosc: 2.3, x: 86, y: 72, podloga: "#3b3550",
+    pokoje: [["echo", "echo", "echo"], ["bezimienny", "bezimienny"], "skarb", ["kat", "echo", "bezimienny"], "krolCiszy"],
+    tajny: { boss: "cien", warunek: "wyrazisty", plotka: "Twój cień wyjdzie z lustra, gdy świat wyrobi sobie o tobie zdanie: dobre albo złe (reputacja co najmniej 30 lub −30)." },
   },
 };

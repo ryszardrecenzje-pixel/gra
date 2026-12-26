@@ -178,6 +178,15 @@ function duch(o, w, p) {
   if (w.glowa) GLOWY[w.glowa](o, c, y - 1, 7, w.czapka, w.oczy);
 }
 
+function zywaKsiega(o, w, p) {
+  const { n = 0, t = 0, x = 0, f = 0 } = p, c = 22 + x, y = 22 + t * 2 + f * 4, m = n ? n * 4 : t ? 3 : -3;
+  for (const [s, h, kolor] of [[15, 9, w.kolor], [13, 7, "#f1ecdf"]]) for (const k of [-1, 1]) wielokat(o, [[c, y - h + 3], [c + k * s, y - h + m], [c + k * s, y + h + m], [c, y + h + 3]], kolor);
+  for (const k of [-1, 1]) for (const d of [-2, 1, 4]) kreska(o, c + k * 4, y + d + m * 0.3, c + k * 10, y + d + m * 0.8, 0.4, "#8d7a5a", true);
+  for (const k of [-3, 3]) { elipsa(o, c + k, y - 2, 2.6, 2.6, "#ffffff"); punkt(o, c + k, y - 3, p.boli ? OBRYS : w.oczy, 2, 2); }
+  wielokat(o, [[c - 6, y + 5], [c + 6, y + 5], [c, y + 9 + Math.max(0, f) * 4]], "#a8323c");
+  for (const k of [-4, 0, 4]) punkt(o, c + k, y + 5, "#ffffff", 1, 2);
+}
+
 function golem(o, w, p) {
   const { n = 0, t = 0, x = 0, r = 65, b = -80 } = p, c = 22 + x, y = 22 + t, k1 = w.kolor, k2 = w.kolor2;
   for (const k of [-1, 1]) wielokat(o, [[c + k * 7, 35], [c + k * 1.5, 35], [c + k * 1.5 + k * n * 2, 45], [c + k * 8 + k * n * 3, 45]], k2);
@@ -254,7 +263,28 @@ const WYGLADY = {
   jadowity: [pajak, { kolor: "#4f8a34", nogi: "#355f24", oczy: "#ffe14a" }],
   piskle: [smok, { kolor: "#6fb84a", kolor2: "#3f7a2c", brzuch: "#dff0a0", kolce: "#f0e6c8", oczy: "#ff9d3b", skrzydla: 0.65, szyja: 10, glowaR: 5.8 }],
 
+  wilkLodowy: [czworonog, { wilk: true, kolor: "#b8d4e8", brzuch: "#f4fbff", pysk: "#dcecf6", ogon: "#b8d4e8", oczy: "#3fb8ff" }],
+  skrzat: [czlowiek, { szer: 4.6, glowaR: 5.8, wzrost: -4, uszy: true, nos: true, skora: "#9cc8e0", oczy: "#1f3f8a", broda: "#f4fbff", tunika: "#3f6f8a", bron: "tasak" }],
+  zamarzniety: [czlowiek, { szer: 5.8, skora: "#a8c8dc", oczy: "#e8fbff", tunika: "#4a6a86", zbroja: "kolczuga", glowa: "rogaty", metal: "#b5d8ea", bron: "topor", druga: "puklerz" }],
+  ciern: [pajak, { kolor: "#5a4a30", nogi: "#3a4f24", oczy: "#ffb03b" }],
+  upior: [duch, { kolor: "#5f8a5a", twarz: "#22361f", oczy: "#e8ff7a" }],
+  drzewiec: [golem, { kolor: "#6b5238", kolor2: "#4a3826", blask: "#b8e05a", mech: true }],
+  ksiazka: [zywaKsiega, { kolor: "#8d2230", oczy: "#a81c1c" }],
+  szeptacz: [duch, { kolor: "#4a3f6a", twarz: "#17122a", oczy: "#7de0ff", druga: "ksiega" }],
+  straznikWiedzy: [golem, { kolor: "#a88a5a", kolor2: "#7a623e", blask: "#7de0ff" }],
+  echo: [duch, { kolor: "#c3bce0", twarz: "#4f4870", oczy: "#ffffff" }],
+  bezimienny: [czlowiek, { szer: 5.8, skora: "#17122a", oczy: "#cfc3f0", tunika: "#3a3550", zbroja: "pancerz", glowa: "helm", metal: "#8a84a8", bron: "miecz", druga: "pawez" }],
+  kat: [czlowiek, { szer: 6.8, wzrost: 1, reka: 2.6, noga: 2.6, skora: "#8f8494", oczy: "#ffffff", tunika: "#2a2540", rekaw: "#8f8494", glowa: "kaptur", czapka: "#17122a", bron: "dwureczny" }],
+
   // Bossowie mają własną budowę i ozdoby.
+  zamiec: [duch, { kolor: "#d4ecf8", twarz: "#5f8aa8", oczy: "#ffffff", obszycie: "#6cc9ff", glowa: "korona", czapka: "#b5f0ff", bron: "pastoral" }],
+  pradab: [golem, { kolor: "#5a4430", kolor2: "#3f2f20", blask: "#ffd257", koral: "#5f9a3f", mech: true, bron: "maczuga" }],
+  bibliotekarz: [czlowiek, { szer: 5, szata: true, skora: "#d8c8b0", oczy: "#7de0ff", broda: "#f4efe2", dlugaBroda: true, tunika: "#5a2a3f", obszycie: ZLOTO, plaszcz: "#33182a", glowa: "mitra", czapka: "#8d2230", bron: "pastoral", druga: "ksiega" }],
+  krolCiszy: [czlowiek, { szer: 7, wzrost: 3, skora: "#cfc3f0", oczy: "#17122a", tunika: "#211d33", plaszcz: "#4a3f6a", zbroja: "runiczna", glowa: "korona", magia: "#cfc3f0", metal: "#6c6490", bron: "kosa", naramienniki: "#8a84a8" }],
+  pierwszyMroz: [smok, { kolor: "#a8d4ec", kolor2: "#6fa8cc", brzuch: "#f4fbff", kolce: "#ffffff", oczy: "#1f5fff", skrzydla: 1.1, rogi: 3 }],
+  dzikaPani: [czlowiek, { szer: 5, wzrost: 2, skora: "#b8c890", oczy: "#ff7a2c", wlosy: "#4f7a2c", tunika: "#3f5a2c", plaszcz: "#5a4430", glowa: "czaszkaHelm", metal: "#d8e0b0", bron: "wlocznia" }],
+  wymazany: [duch, { kolor: "#17141f", twarz: "#f1ecdf", oczy: "#17141f", obszycie: "#3a3a66", bron: "sierp", druga: "ksiega" }],
+  cien: [czlowiek, { szer: 6, wzrost: 2, skora: "#0f0c18", oczy: "#ff5a8a", tunika: "#1d1830", plaszcz: "#0f0c18", rekaw: "#1d1830", spodnie: "#0f0c18", metal: "#4a3f6a", bron: "miecz", druga: "egida", magia: "#ff5a8a" }],
   ork: [czlowiek, { szer: 7.4, glowaR: 6.4, wzrost: 3, szyja: 0, reka: 2.8, noga: 2.8, skora: "#6fa544", kly: true, oczy: "#ff3d30", tunika: "#842536", rekaw: "#6fa544", naramienniki: "#6b4a34", glowa: "rogaty", metal: "#9aa3b5", bron: "dwureczny", plaszcz: "#5a2a24" }],
   krolowa: [pajak, { kolor: "#7d2230", nogi: "#4f1520", oczy: "#ffe14a", gruby: 10, znak: "#ff7a5c", korona: true }],
   straznik: [golem, { kolor: "#3f7f9c", kolor2: "#2c5d75", blask: "#b5fff0", koral: "#f0788a", bron: "wlocznia", metal: "#f0c04a" }],

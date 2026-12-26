@@ -9,7 +9,7 @@ const rangaFali = (fala) => Math.ceil(fala / 2 * ARENA.wzrost ** fala);
 const pierwszaFala = () => Math.max(1, Math.floor(postac.rekordAreny / 2));
 
 function losujFale(fala) {
-  const wrogowie = Object.values(LOCHY).flatMap((l) => l.pokoje.filter((p) => p !== "skarb").flat());
+  const wrogowie = otwarteLochy().flatMap((id) => LOCHY[id].pokoje.filter((p) => p !== "skarb").flat());
   const wybierz = (czyBoss) => losowy(wrogowie.filter((id) => Boolean(PRZECIWNICY[id].boss) === czyBoss));
   if (fala % ARENA.coIleBoss === 0) return [wybierz(true)];
   return Array.from({ length: Math.min(3, Math.ceil((fala % ARENA.coIleBoss) / 1.5)) }, () => wybierz(false));

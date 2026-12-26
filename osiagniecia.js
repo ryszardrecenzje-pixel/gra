@@ -3,12 +3,16 @@
 const czesciZestawu = () => Object.values(postac.ekwipunek).reduce((ile, p) => (p?.zestaw ? { ...ile, [p.zestaw]: (ile[p.zestaw] || 0) + 1 } : ile), {});
 const najlepszyTowarzysz = () => Math.max(0, ...Object.values(postac.towarzysze).map((t) => t.poziom));
 
+const ileW = (lochy, kraina) => Object.keys(lochy).filter((id) => krainaLochu(id) === kraina).length;
+
 const OSIAGNIECIA = {
   poczatek: { ikona: "🩸", tytul: "Nowicjusz", opis: "Pokonaj pierwszego wroga.", nagroda: 10, cel: 1, stan: () => postac.zabojstwa },
   setka: { ikona: "⚔️", tytul: "Weteran", opis: "Pokonaj 100 wrogów.", nagroda: 60, cel: 100, stan: () => postac.zabojstwa },
   tysiac: { ikona: "🗡️", tytul: "Postrach lochów", opis: "Pokonaj 500 wrogów.", nagroda: 250, cel: 500, stan: () => postac.zabojstwa },
-  lochy: { ikona: "🗺️", tytul: "Odkrywca", opis: "Ukończ każdy loch.", nagroda: 200, cel: 5, stan: () => Object.keys(postac.ukonczone).length },
-  sekrety: { ikona: "🔮", tytul: "Łowca tajemnic", opis: "Pokonaj wszystkich ukrytych bossów.", nagroda: 300, cel: 5, stan: () => Object.keys(postac.tajne).length },
+  lochy: { ikona: "🗺️", tytul: "Odkrywca", opis: "Ukończ każdy loch Południa.", nagroda: 200, cel: 5, stan: () => ileW(postac.ukonczone, "poludnie") },
+  sekrety: { ikona: "🔮", tytul: "Łowca tajemnic", opis: "Pokonaj wszystkich ukrytych bossów Południa.", nagroda: 300, cel: 5, stan: () => ileW(postac.tajne, "poludnie") },
+  polnoc: { ikona: "❄️", tytul: "Głos Północy", opis: "Ukończ każdy loch Północy.", nagroda: 500, cel: 4, stan: () => ileW(postac.ukonczone, "polnoc") },
+  sekretyPolnocy: { ikona: "👁️", tytul: "Znający imiona", opis: "Pokonaj wszystkich ukrytych bossów Północy.", nagroda: 800, cel: 4, stan: () => ileW(postac.tajne, "polnoc") },
   smok: { ikona: "🐉", tytul: "Pogromca smoka", opis: "Ukończ Smoczą twierdzę bez użycia mikstury.", nagroda: 200, cel: 1, stan: () => postac.wyczyny.smokBezMikstur || 0 },
   elity: { ikona: "💀", tytul: "Łowca elit", opis: "Pokonaj 10 elitarnych wrogów.", nagroda: 100, cel: 10, stan: () => postac.wyczyny.elity || 0 },
   ciekawski: { ikona: "❓", tytul: "Ciekawski", opis: "Wejdź do 15 nieznanych korytarzy.", nagroda: 60, cel: 15, stan: () => postac.wyczyny.wydarzenia || 0 },

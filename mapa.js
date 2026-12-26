@@ -26,6 +26,10 @@ const WARUNKI = {
   nietknietaSkrzynia: () => wyprawa.licznik.skrzynie === 0,
   pelnyStroj: () => Object.keys(MIEJSCA).every((m) => postac.ekwipunek[m]),
   zdrowyZwyciezca: () => wyprawa.licznik.zycieNaKoniec >= 0.5,
+  elita: () => wyprawa.licznik.elity > 0,
+  ciekawski: () => (wyprawa.byleWydarzenia || []).length >= 2,
+  bezObrony: () => !wyprawa.licznik.obrony,
+  wyrazisty: () => Math.abs(postac.reputacja) >= 30,
 };
 
 function opisLochu() {
@@ -52,13 +56,21 @@ function rysujMape() {
   element("opowiesc").textContent = opowiesc();
   element("opowiesc").hidden = !opowiesc();
   element("mapa").hidden = !naMapie;
+  element("krainy").hidden = !naMapie || !krainaOtwarta("polnoc");
   element("pole").hidden = naMapie || wyprawa.etap === "miasto";
   narysujTlo(element("tlo"), ...(wyprawa.arena ? ["arena", ARENA.podloga] : wyprawa.otchlan ? ["otchlan", OTCHLAN.podloga] : [wyprawa.loch, loch().podloga]));
   element("plotka").hidden = !naMapie;
   if (!naMapie) return;
-  narysujMape(element("teren"));
+  const kraina = krainaLochu(wyprawa.loch);
+  narysujMape(element("teren"), kraina);
+  element("krainy").replaceChildren(...Object.entries(KRAINY).filter(([id]) => krainaOtwarta(id)).map(([id, nazwa]) => {
+    const b = przycisk(nazwa, () => wybierzLoch(Object.keys(LOCHY).find((l) => krainaLochu(l) === id)));
+    b.setAttribute("aria-pressed", id === kraina);
+    b.dataset.klucz = "kraina-" + id;
+    return b;
+  }));
   element("plotka").textContent = plotka();
-  element("miejsca").replaceChildren(...Object.entries(LOCHY).map(([id, l]) => {
+  element("miejsca").replaceChildren(...Object.entries(LOCHY).filter(([id]) => krainaLochu(id) === kraina).map(([id, l]) => {
     const b = przycisk("", () => wybierzLoch(id));
     const obraz = document.createElement("canvas");
     narysujWroga(obraz, boss(id));
@@ -72,17 +84,17 @@ function rysujMape() {
       napis("small", (postac.ukonczone[id] ? `Ukończony ${postac.ukonczone[id]}×` : "Nieukończony") + (postac.tajne[id] ? " ★" : "")));
     b.append(obraz, podpis);
     return b;
-  }), przyciskMiasta());
+  }), przyciskMiasta(kraina));
 }
 
-function przyciskMiasta() {
+function przyciskMiasta(kraina) {
   const b = przycisk("", () => wykonaj(wejdzDoMiasta, -1), zajete);
   b.className = "miejsce wioska";
   b.style.setProperty("--x", "50%");
-  b.style.setProperty("--y", "34%");
+  b.style.setProperty("--y", kraina === "polnoc" ? "66%" : "34%");
   b.dataset.klucz = "loch-miasto";
   const podpis = napis("div", "", "podpis");
-  podpis.append(napis("strong", "Rozdroże"), napis("span", "Miasto"));
+  podpis.append(napis("strong", kraina === "polnoc" ? "Ostatni Ogień" : "Rozdroże"), napis("span", "Miasto"));
   b.append(podpis);
   return b;
 }

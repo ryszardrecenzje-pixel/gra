@@ -9,6 +9,10 @@ const MOTYWY = {
   swiatynia: { sciana: "#2f5563", fuga: "#264652", ozdoby: (p) => { kolumny(p, "#6c97a3", "#4a7482"); woda(p); } },
   kuznia: { sciana: "#53342c", fuga: "#402720", ozdoby: (p) => { piece(p); lawa(p); } },
   twierdza: { sciana: "#46323d", fuga: "#36262f", ozdoby: (p) => { okna(p); sztandary(p); } },
+  lodowiec: { sciana: "#6f94b0", fuga: "#5f84a2", ozdoby: (p) => { stalaktyty(p, "#d4ecf8"); woda(p); } },
+  las: { sciana: "#26332c", fuga: "#1f2a24", ozdoby: (p) => pnie(p) },
+  biblioteka: { sciana: "#4f3626", fuga: "#422c1e", ozdoby: (p) => regaly(p) },
+  tron: { sciana: "#2a2540", fuga: "#211d33", ozdoby: (p) => { kolumny(p, "#6c6490", "#4a4468"); luki(p, "#100d1c"); } },
   arena: { sciana: "#6e5c3a", fuga: "#5c4c2f", ozdoby: (p) => publicznosc(p) },
   otchlan: { sciana: "#1c1430", fuga: "#140e24", ozdoby: (p) => { gwiazdy(p); portale(p); } },
 };
@@ -33,6 +37,18 @@ const okna = (p) => co(40, 12, (x) => { prostokat(p, "#1d1526", x, 3, 8, 11); pr
 const sztandary = (p) => co(40, 31, (x) => { prostokat(p, "#8d2230", x, 1, 7, 11); prostokat(p, "#8d2230", x, 12, 2, 2); prostokat(p, "#8d2230", x + 5, 12, 2, 2); prostokat(p, "#e5b454", x + 2, 4, 3, 3); });
 const gwiazdy = (p) => { for (let i = 0; i < 50; i++) prostokat(p, i % 3 ? "#8d7bd0" : "#ffffff", Math.floor(ziarno(i + 5) * 160), Math.floor(ziarno(i + 300) * 16), 1, 1); };
 const portale = (p) => co(54, 24, (x) => { for (const [r, k] of [[7, "#3a2578"], [5, "#7a4fd8"], [3, "#c9a5ff"]]) { p.fillStyle = k; for (let a = 0; a < 40; a++) p.fillRect(Math.round(x + Math.cos(a) * r * 0.8), Math.round(9 + Math.sin(a) * r), 1, 1); } });
+const pnie = (p) => {
+  co(17, 3, (x) => { const s = 3 + Math.floor(ziarno(x) * 4); prostokat(p, "#4a3b30", x, 0, s, 18); prostokat(p, "#6a5644", x, 0, 1, 18); prostokat(p, "#4a3b30", x - 4, 5 + s, 5, 1); prostokat(p, "#4a3b30", x + s, 3 + s, 4, 1); });
+  for (let i = 0; i < 24; i++) prostokat(p, "#8a5a3a", Math.floor(ziarno(i + 20) * 156), 20 + Math.floor(ziarno(i + 90) * 18), 2, 1);
+};
+const regaly = (p) => {
+  const okladki = ["#8d2230", "#3f6fa8", "#4f8a34", "#c9973a", "#6b49b8", "#d8d0e0"];
+  for (const y of [1, 9]) {
+    co(3, 1, (x) => { if (x % 40 > 34) return; const h = 4 + Math.floor(ziarno(x + y) * 3); prostokat(p, okladki[Math.floor(ziarno(x * 3 + y) * okladki.length)], x, y + 7 - h, 2, h); });
+    prostokat(p, "#8a5a34", 0, y + 7, TLO.szerokosc, 1);
+  }
+  co(40, 36, (x) => prostokat(p, "#8a5a34", x, 0, 3, 17));
+};
 const publicznosc = (p) => {
   const ubrania = ["#cc3f3f", "#4f8fe0", "#78b84c", "#7d57cc", "#f0c04a", "#bcc4d2"];
   for (let rzad = 0; rzad < 3; rzad++) co(5, rzad * 2, (x) => {

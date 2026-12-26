@@ -69,7 +69,7 @@ function przeniesZWersji5(stan) {
 }
 
 // Pola dodane razem z miastem, areną i osiągnięciami.
-const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0,
+const NOWA_POSTAC_W_MIESCIE = () => ({ sklep: null, zapas: 0, posilek: false, towarzysz: null, towarzysze: {}, rekordAreny: 0, osiagniecia: {}, wyczyny: {}, tytul: null, zlecenia: [], rekordOtchlani: 0, reputacja: 0,
   specjalizacja: [], talenty: {}, mistrzostwo: {}, bieglosci: {},
   warsztat: { poziom: 1, doswiadczenie: 0 }, runy: {}, bomby: {}, eliksiry: [], szkielet: {} });
 
@@ -102,7 +102,7 @@ function stanZTekstu(tekst) {
 
 // Kod mógł zostać ucięty albo zmieniony ręcznie, więc sprawdzamy najważniejsze pola.
 function poprawnaPostac(postac) {
-  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, postac.warsztat.poziom, postac.warsztat.doswiadczenie, ...Object.values(postac.statystyki)];
+  const liczby = [postac.poziom, postac.doswiadczenie, postac.punkty, postac.punktyUmiejetnosci, postac.zycie, postac.zloto, postac.warsztat.poziom, postac.warsztat.doswiadczenie, postac.reputacja, ...Object.values(postac.statystyki)];
   const sprzet = [...postac.plecak, ...Object.values(postac.ekwipunek)];
   return liczby.every(Number.isFinite)
     && Object.keys(KLASY[postac.klasa].statystyki).every((id) => id in postac.statystyki)
