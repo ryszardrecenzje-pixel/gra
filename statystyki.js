@@ -50,6 +50,37 @@ function opisPochodnych() {
   ].join(" · ") + (klasa().moc.naPoziom ? ` · moc czarów ${procent(mocKlasy())}` : "");
 }
 
+// ---------- Automatyczne rozdawanie ----------
+
+// Jedna liczba opisująca siłę postaci: obrażenia, trwałość i energia, razem z umiejętnościami i sprzętem.
+function ocenaPostaci() {
+  const obrazenia = (silaAtaku() + ZASADY.rozrzutObrazen / 2) * szansaTrafienia() * (1 + szansaKrytyka() * (ZASADY.mnoznikKrytyka - 1 + premia("mnoznikKrytyka")));
+  const trwalosc = maksZycie() / ((1 - pancerz()) * (1 - szansaUniku()) * (1 - zastraszenie()));
+  return obrazenia * trwalosc ** ZASADY.wagaTrwalosci * maksEnergia() ** ZASADY.wagaEnergii;
+}
+
+// Każdy punkt trafia tam, gdzie w tej chwili najbardziej wzmacnia postać.
+function rozdajAutomatycznie() {
+  if (zajete || postac.punkty < 1) return;
+  const { statystyki } = postac, przed = maksZycie(), dodane = {};
+  while (postac.punkty > 0) {
+    let najlepsza = "", wynik = -1;
+    for (const id of Object.keys(statystyki)) {
+      statystyki[id]++;
+      const ocena = ocenaPostaci();
+      statystyki[id]--;
+      if (ocena > wynik) [najlepsza, wynik] = [id, ocena];
+    }
+    statystyki[najlepsza]++;
+    postac.punkty--;
+    dodane[najlepsza] = (dodane[najlepsza] || 0) + 1;
+  }
+  postac.zycie += maksZycie() - przed;
+  zapisz(`Rozdano punkty: ${opisPremii(dodane)}.`, "nagroda");
+  rysuj();
+  zapiszPostep();
+}
+
 // Oddaje wszystkie punkty, żeby można było zbudować postać inaczej.
 function rozdajOdNowa() {
   postac.statystyki = { ...klasa().statystyki };

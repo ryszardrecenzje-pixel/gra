@@ -2,9 +2,23 @@
 
 let bezAnimacji = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Tempo gry: 1, 2 albo 4. Dawne ustawienie "szybko" oznaczało dwa razy szybciej.
+const TEMPA = [1, 2, 4];
+const tempo = () => (TEMPA.includes(ustawienia.tempo) ? ustawienia.tempo : ustawienia.szybko ? 2 : 1);
+
+function rysujTempo() {
+  element("tempo").replaceChildren(...TEMPA.map((ile) => {
+    const b = przycisk("×" + ile, () => { zmienUstawienia({ tempo: ile }); rysujTempo(); document.querySelector(`[data-klucz="tempo-${ile}"]`).focus({ preventScroll: true }); });
+    b.setAttribute("aria-pressed", ile === tempo());
+    b.setAttribute("aria-label", `Tempo gry razy ${ile}`);
+    b.dataset.klucz = "tempo-" + ile;
+    return b;
+  }));
+}
+
 async function animuj(cel, klatki, czas, przebieg = "ease-in-out") {
   if (bezAnimacji) return;
-  await cel.animate(klatki, { duration: ustawienia.szybko ? czas / 2 : czas, easing: przebieg }).finished;
+  await cel.animate(klatki, { duration: czas / tempo(), easing: przebieg }).finished;
 }
 
 // Przejście postaci do pozycji podanej w procentach szerokości pola.

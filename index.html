@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl" data-wersja="19">
+<html lang="pl" data-wersja="20">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,6 +29,7 @@
   #doswiadczenie::-moz-progress-bar { background: var(--niebieski); }
   #energia::-webkit-progress-value { background: #6fc26a; }
   #energia::-moz-progress-bar { background: #6fc26a; }
+  #rozdaj-automatycznie { width: 100%; margin-top: 8px; }
   #pochodne { margin-top: 8px; font-size: .95rem; }
   #od-nowa { margin-top: 20px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -112,8 +113,10 @@
 
   #sluga progress::-webkit-progress-value { background: #8fe0c8; }
   #sluga progress::-moz-progress-bar { background: #8fe0c8; }
-  #auto-walka { margin-bottom: 10px; background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
-  #auto-walka[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
+  #sterowanie { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+  #tempo { display: flex; gap: 4px; }
+  #auto-walka, #tempo button { background: var(--tlo); color: var(--tekst); border: 2px solid var(--ramka); }
+  #auto-walka[aria-pressed="true"], #tempo button[aria-pressed="true"] { border-color: var(--zloty); color: var(--zloty); }
 
   /* Miasto */
   .budynek { position: relative; height: 200px; margin-bottom: 12px; overflow: hidden; border: 2px solid #0d0a12; border-radius: 6px; background: linear-gradient(#5f86b8, #a9c4d8 70%, #6f9a52 70%, #557d40); }
@@ -288,7 +291,10 @@
       <button id="porada-ok">Rozumiem</button>
     </div>
     <div id="cele" role="group" aria-label="Wybierz cel"></div>
-    <button id="auto-walka" hidden></button>
+    <div id="sterowanie" hidden>
+      <button id="auto-walka"></button>
+      <div id="tempo" role="group" aria-label="Tempo gry"></div>
+    </div>
     <div id="energia-ramka">
       <div class="pasek"><span>⚡ Energia</span><span id="energia-opis"></span></div>
       <progress id="energia" aria-label="Energia"></progress>
@@ -311,6 +317,7 @@
     <p id="zloto"></p>
     <p id="punkty"></p>
     <ul id="statystyki"></ul>
+    <button id="rozdaj-automatycznie" hidden>Rozdaj automatycznie</button>
     <p id="pochodne" class="przygaszony"></p>
   </section>
 
@@ -404,7 +411,6 @@
       <div class="dwie-kolumny">
         <div>
           <h2>Ustawienia</h2>
-          <p><label><input type="checkbox" id="szybko"> Szybkie walki (animacje ×2)</label></p>
           <p><label><input type="checkbox" id="porady-wlaczone"> Pokazuj porady w trakcie gry</label></p>
           <h2>Przenieś postać na inne urządzenie</h2>
           <p class="przygaszony">Kod zawiera całą postać. Warto go też zachować jako kopię zapasową.</p>
@@ -422,34 +428,34 @@
     </div>
   </section>
 </main>
-<script src="dane.js?v=19"></script>
-<script src="umiejetnosci.js?v=19"></script>
-<script src="zapis.js?v=19"></script>
-<script src="rysik.js?v=19"></script>
-<script src="bron.js?v=19"></script>
-<script src="postacie.js?v=19"></script>
-<script src="ikony.js?v=19"></script>
-<script src="efekty.js?v=19"></script>
-<script src="animacje.js?v=19"></script>
-<script src="statystyki.js?v=19"></script>
-<script src="przedmioty.js?v=19"></script>
-<script src="ekwipunek.js?v=19"></script>
-<script src="warsztat.js?v=19"></script>
-<script src="lochy.js?v=19"></script>
-<script src="mapa.js?v=19"></script>
-<script src="wydarzenia.js?v=19"></script>
-<script src="miasto.js?v=19"></script>
-<script src="arena.js?v=19"></script>
-<script src="tla.js?v=19"></script>
-<script src="krainy.js?v=19"></script>
-<script src="zywioly.js?v=19"></script>
-<script src="rozwoj.js?v=19"></script>
-<script src="zlecenia.js?v=19"></script>
-<script src="otchlan.js?v=19"></script>
-<script src="osiagniecia.js?v=19"></script>
-<script src="walka.js?v=19"></script>
-<script src="pomoc.js?v=19"></script>
-<script src="auto.js?v=19"></script>
-<script src="gra.js?v=19"></script>
+<script src="dane.js?v=20"></script>
+<script src="umiejetnosci.js?v=20"></script>
+<script src="zapis.js?v=20"></script>
+<script src="rysik.js?v=20"></script>
+<script src="bron.js?v=20"></script>
+<script src="postacie.js?v=20"></script>
+<script src="ikony.js?v=20"></script>
+<script src="efekty.js?v=20"></script>
+<script src="animacje.js?v=20"></script>
+<script src="statystyki.js?v=20"></script>
+<script src="przedmioty.js?v=20"></script>
+<script src="ekwipunek.js?v=20"></script>
+<script src="warsztat.js?v=20"></script>
+<script src="lochy.js?v=20"></script>
+<script src="mapa.js?v=20"></script>
+<script src="wydarzenia.js?v=20"></script>
+<script src="miasto.js?v=20"></script>
+<script src="arena.js?v=20"></script>
+<script src="tla.js?v=20"></script>
+<script src="krainy.js?v=20"></script>
+<script src="zywioly.js?v=20"></script>
+<script src="rozwoj.js?v=20"></script>
+<script src="zlecenia.js?v=20"></script>
+<script src="otchlan.js?v=20"></script>
+<script src="osiagniecia.js?v=20"></script>
+<script src="walka.js?v=20"></script>
+<script src="pomoc.js?v=20"></script>
+<script src="auto.js?v=20"></script>
+<script src="gra.js?v=20"></script>
 </body>
 </html>

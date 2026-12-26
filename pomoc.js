@@ -71,7 +71,6 @@ function zmienUstawienia(zmiany) {
 }
 
 function rysujUstawienia() {
-  element("szybko").checked = Boolean(ustawienia.szybko);
   element("porady-wlaczone").checked = !ustawienia.bezPorad;
 }
 
@@ -155,7 +154,6 @@ function wczytajKod() {
 
 function przygotujPomoc() {
   element("lista-porad").replaceChildren(...PORADY.map((p) => napis("li", p.tekst)));
-  element("szybko").onchange = (z) => zmienUstawienia({ szybko: z.target.checked });
   element("porady-wlaczone").onchange = (z) => {
     zmienUstawienia(z.target.checked ? { bezPorad: false, poznane: [] } : { bezPorad: true });
     rysuj();

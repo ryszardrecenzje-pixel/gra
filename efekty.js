@@ -56,7 +56,7 @@ function pokazEfekt(cel, styl) {
 }
 
 function rysujEfekty(teraz) {
-  const plotno = element("efekty"), p = plotno.getContext("2d"), dt = Math.min(0.05, Math.max(0, teraz - ostatniCzas) / 1000);
+  const plotno = element("efekty"), p = plotno.getContext("2d"), dt = Math.min(0.05, Math.max(0, teraz - ostatniCzas) / 1000) * tempo();
   ostatniCzas = teraz;
   p.clearRect(0, 0, plotno.width, plotno.height);
   for (const c of czastki) {
@@ -90,5 +90,5 @@ function rysujEfekty(teraz) {
 function wstrzas(sila) {
   if (bezAnimacji) return;
   const ruch = [[0, 0], [-1, 0.5], [1, -0.6], [-0.7, -0.4], [0.5, 0.4], [0, 0]];
-  element("pole").animate(ruch.map(([x, y]) => ({ transform: `translate(${x * sila}px, ${y * sila}px)` })), { duration: 260 });
+  element("pole").animate(ruch.map(([x, y]) => ({ transform: `translate(${x * sila}px, ${y * sila}px)` })), { duration: 260 / tempo() });
 }

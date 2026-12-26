@@ -1,6 +1,6 @@
 // Walka automatyczna: gra sama wybiera ruchy. Bomb nie używa, a poza walką decyduje gracz.
 
-const AUTO = { przerwa: 350, przerwaSzybka: 120, malaZdrowia: 0.45 };
+const AUTO = { przerwa: 350, malaZdrowia: 0.45 };
 let zegarAuto = 0;
 
 const najmocniejszy = (ciosy) => ciosy.reduce((a, b) => (silaCiosu(b) > silaCiosu(a) ? b : a), ciosy[0]);
@@ -43,7 +43,7 @@ function zaplanujAuto() {
   if (!autoDziala()) return;
   zegarAuto = setTimeout(() => {
     if (autoDziala() && !zajete) wykonaj(() => ruchAutomatyczny()(), -1);
-  }, ustawienia.szybko ? AUTO.przerwaSzybka : AUTO.przerwa);
+  }, AUTO.przerwa / tempo());
 }
 
 function przelaczAuto() {
@@ -54,7 +54,8 @@ function przelaczAuto() {
 
 function rysujAuto() {
   const b = element("auto-walka");
-  b.hidden = wyprawa.etap !== "walka";
+  element("sterowanie").hidden = wyprawa.etap !== "walka";
+  rysujTempo();
   b.setAttribute("aria-pressed", Boolean(ustawienia.auto));
   b.textContent = ustawienia.auto ? "⏸️ Zatrzymaj walkę automatyczną" : "▶️ Walka automatyczna";
 }

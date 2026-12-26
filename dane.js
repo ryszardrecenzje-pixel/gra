@@ -87,6 +87,8 @@ const ZASADY = {
   ],
   doswiadczenieNaPoziom: 20,   // próg = ta liczba razy obecny poziom
   punktyZaPoziom: 3,
+  wagaTrwalosci: 0.8,          // jak ważne przy automatycznym rozdawaniu są życie i obrona (obrażenia = 1)
+  wagaEnergii: 0.3,
   doswiadczenieZaSkarb: 15,
   wzmocnienieStopnia: 1.2,     // każdy stopień lochu i każda ranga to wrogowie silniejsi o 120% podstawy
   wzrostNauki: 0.9,            // a doświadczenie i złoto większe o 90% podstawy

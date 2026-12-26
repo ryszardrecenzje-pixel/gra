@@ -2,7 +2,7 @@
 
 // Ta sama liczba musi być w index.html (data-wersja i ?v=). Gdy przeglądarka poda z pamięci
 // starą stronę do nowych skryptów, pobieramy świeżą stronę zamiast pokazywać zepsutą grę.
-const WERSJA = "19";
+const WERSJA = "20";
 if (document.documentElement.dataset.wersja !== WERSJA && !location.search.includes("swieza")) {
   location.replace("?swieza=" + Date.now());
 }
@@ -348,6 +348,8 @@ function rysuj() {
     }
     return wiersz;
   }));
+  element("rozdaj-automatycznie").hidden = !postac.punkty;
+  element("rozdaj-automatycznie").disabled = zajete;
   element("pochodne").textContent = opisPochodnych();
   document.body.classList.toggle("w-walce", wyprawa.etap === "walka");
   rysujMape();
@@ -463,6 +465,7 @@ przygotujPlecak();
 przygotujPomoc();
 uruchomRuch();
 przygotujWarsztat();
+element("rozdaj-automatycznie").onclick = rozdajAutomatycznie;
 element("auto-walka").onclick = przelaczAuto;
 element("od-nowa").onclick = kliknijOdNowa;
 pokazZakladke("ekwipunek");

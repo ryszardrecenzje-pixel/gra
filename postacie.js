@@ -341,11 +341,11 @@ const uruchomRuch = () => setInterval(() => {
     if (!plotno.isConnected) { ruchome.delete(plotno); continue; }
     const p = plotno.postac;
     if (teraz < p.nastepna) continue;
-    p.nastepna = teraz + CZAS_KLATKI[p.stan] / (ustawienia.szybko && p.stan !== "stoi" ? 2 : 1);
+    p.nastepna = teraz + CZAS_KLATKI[p.stan] / (p.stan === "stoi" ? 1 : tempo());
     const ostatnia = p.nr === POZY[p.stan].length - 1;
     if (ostatnia && p.stan === "pada") continue;
     if (ostatnia && !["stoi", "idzie"].includes(p.stan)) p.stan = "stoi";
     p.nr = ostatnia ? 0 : p.nr + 1;
     pokazKlatke(plotno);
   }
-}, 40);
+}, 20);
